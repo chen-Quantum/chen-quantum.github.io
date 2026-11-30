@@ -1,0 +1,73 @@
+name: Validate tutorial 6 recordings (temporary)
+on:
+  push:
+    branches: [sync/tutorial6-20261130]
+    paths: [.github/workflows/temporary-validate-tutorial6-20261130.yml]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/tests/teaching-order.mjs && node scripts/check-teaching-playlists.mjs
+      - name: Verify new recording placement, URLs, and PDF safeguards
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          from html.parser import HTMLParser
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.active=None; self.data={}
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='article' and re.fullmatch(r'(?:archive-current-recordings|new-recordings)-(?:biomedical|electrical)-tutorial-\d+',a.get('id','')):
+                      self.active=a['id']; self.data[self.active]=[]
+                  if self.active:
+                      self.data[self.active].append(a)
+              def handle_endtag(self,tag):
+                  if tag=='article': self.active=None
+          expected={'biomedical':['c9o9GCvNWag','-J6ucUuA56A'],'electrical':['hGOBsQx1oNY']}
+          for route,prefix in [('teaching','archive-current-recordings'),('teaching/2026-2027','new-recordings')]:
+              a=Audit(); html=Path('dist',route,'index.html').read_text(); a.feed(html)
+              for track,ids in expected.items():
+                  key=prefix+'-'+track+'-tutorial-6'
+                  assert [k for k in a.data if k.startswith(prefix+'-'+track+'-tutorial-')][0]==key
+                  attrs=a.data[key]
+                  assert {x.get('data-embed') for x in attrs if x.get('data-embed')}=={'https://www.youtube-nocookie.com/embed/'+v for v in ids}
+                  assert {'https://www.youtube.com/watch?v='+v for v in ids} <= {x.get('href') for x in attrs}
+                  assert not any(x.get('data-pdf-path') or x.get('data-video-practice') for x in attrs)
+                  for v in ids: assert html.count('data-embed="https://www.youtube-nocookie.com/embed/'+v+'"')==1
+          archive=Path('dist/teaching/playlists/index.html').read_text()
+          intl=Path('dist/teaching/international-engineering/index.html').read_text()
+          for ids in expected.values():
+              for v in ids:
+                  assert archive.count('data-embed="https://www.youtube-nocookie.com/embed/'+v+'"')==1
+                  assert v not in intl
+          print('PASS: three separate tutorial 6 players, correct tracks, links, order and no unverified PDF matches')
+          PY
+      - name: Verify current recording search entries and destinations
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          entries=json.loads(Path('dist/search-index.json').read_text())
+          year=Path('dist/teaching/2026-2027/index.html').read_text()
+          for v in ['c9o9GCvNWag','-J6ucUuA56A','hGOBsQx1oNY']:
+              url='/teaching/2026-2027/#new-recordings-video-'+v
+              assert sum(e['url']==url for e in entries)==1
+              assert year.count('id="new-recordings-video-'+v+'"')==1
+          print('PASS: all three new recordings searchable with unique valid anchors')
+          PY

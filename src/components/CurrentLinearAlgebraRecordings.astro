@@ -140,6 +140,7 @@ const tracks = [
                 <p class="content-label">Watch the recording</p>
                 <div class="recording-videos">
                   {session.videos.map((video) => (
+                    <div id={anchorBase + "-video-" + video.videoId} class="scroll-mt-24">
                     <LiteYouTube
                       videoId={video.videoId}
                       title={video.title}
@@ -150,6 +151,7 @@ const tracks = [
                       track={video.track}
                       note={video.sessionNote}
                     />
+                    </div>
                   ))}
                 </div>
               </div>
