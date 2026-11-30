@@ -14,6 +14,7 @@ export interface RecordingPracticeSheet {
 export const CURRENT_LINEAR_ALGEBRA_PLAYLIST = "PLEvis3LHS9Ks";
 
 export function practiceSheetsForRecording(video: YouTubeVideo): RecordingPracticeSheet[] {
+  if (video.practiceSheetUnverified) return [];
   if (video.category === "hedva2" && video.relatedPractice) {
     const tutorial = tirgulim.find((entry) =>
       entry.id === video.relatedPractice && entry.videoIds.includes(video.videoId)
