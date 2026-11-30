@@ -259,7 +259,7 @@ test("the public index contains only explicit page metadata with live local dest
       assert.ok(!entries.some((entry) => entry.url === target), "draft remains excluded");
     }
   }
-  assert.ok(entries.some((entry) => entry.url === "/students"));
+  assert.ok(!entries.some((entry) => entry.url.replace(/\/$/, "") === "/students"), "closed Hub is absent from discovery");
   assert.equal(entries.filter((entry) => entry.url.startsWith("/teaching/2026-2027#tutorial-")).length, 13);
   const page = new JSDOM(readHtml("/search/"));
   const cards = [...page.window.document.querySelectorAll("[data-search-entry]")];

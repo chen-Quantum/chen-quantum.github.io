@@ -1,62 +1,21 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import "../styles/portal.css";
+import { moodle, contactHref, siteContact } from "../data/sitePolicies";
 ---
-
-<Layout
-  title="Student Hub"
-  description="Chen Gadi's student hub. Class questions shown without names, peer answers, and private logistics requests with required email and course. Replies stay on the website."
->
-  <div id="student-portal" class="portal" dir="ltr" lang="en">
-    <section class="portal-hero">
-      <div class="portal-wrap">
-        <div class="portal-topline">
-          <a href="/teaching">Teaching materials ↗</a><a
-            href="/students?mode=requests">My private requests ↗</a>
-        </div>
-        <p class="portal-eyebrow">CHEN GADI · STUDENT HUB</p>
-        <h1>Student Hub</h1>
-        <p class="portal-intro">
-          Course questions, help from classmates, and private requests. Read replies in the Hub.
-        </p>
-        <div class="portal-promises">
-          <span>Class posts shown without names</span><span
-            >Private course logistics</span
-          ><span>No email correspondence</span>
-        </div>
+<Layout title="Student Hub temporarily closed" description="Find course materials and contact the course team while the Student Hub is closed." robots="noindex, follow">
+  <section class="page-intro" data-hub-status="paused">
+    <div class="mx-auto max-w-4xl px-6">
+      <h1>Student Hub temporarily closed</h1>
+      <p>For course questions or help with an earlier request, use your university course on Moodle. Recordings and practice materials are available under Teaching.</p>
+      <div lang="he" dir="rtl" class="my-6">
+        <h2 class="text-2xl font-semibold">מרחב הסטודנטים סגור זמנית</h2>
+        <p>לשאלה על הקורס או לבירור פנייה קודמת אפשר לפנות לצוות הקורס במודל. ההקלטות ודפי התרגול זמינים בעמוד ההוראה.</p>
       </div>
-    </section>
-    <div class="portal-wrap portal-body">
-      <div
-        id="portal-notice"
-        class="portal-notice"
-        role="status"
-        aria-live="polite"
-        hidden
-      >
-      </div>
-      <section id="portal-entry" class="portal-card" aria-labelledby="portal-entry-title">
-        <h2 id="portal-entry-title">Before entering the Student Hub</h2>
-        <p>Using the Hub is optional. Entering connects to Supabase and saves a recovery key in this browser so you can return to your class and requests. The service uses a technical identifier for your activity and an IP-derived identifier to limit abuse.</p>
-        <p>Classmates can read class posts without seeing your name. Private requests go to teaching staff. For medical records, exam accommodations or official course requests, use the designated university channel.</p>
-        <p><a href="/privacy/#english">Privacy and cookies (English and Hebrew)</a> · <a href="/terms/#english">Class posting rules</a> · <a href="https://moodle.tau.ac.il/">University Moodle</a></p>
-        <button type="button" id="portal-enter" class="portal-button">Enter the Student Hub</button>
-        <a href="/teaching/">Continue to teaching materials</a>
-      </section>
-      <div id="portal-content" aria-busy="false"></div>
-      <noscript
-        ><p class="portal-notice">
-          Enable JavaScript to use the student hub.
-        </p></noscript
-      >
-      <footer class="portal-footnote">
-        <p>
-          Class posts are displayed without names or email addresses. Logistics requests require your course and email. You can contact Chen directly for privacy or access help at <a href="mailto:chengadi@tauex.tau.ac.il">chengadi@tauex.tau.ac.il</a>.
-        </p><button type="button" id="portal-staff" hidden>Instructor sign in</button>
-      </footer>
+      <nav class="academic-actions" aria-label="Course resources">
+        <a href={moodle} class="academic-primary">Moodle</a>
+        <a href="/teaching/" class="academic-secondary">Teaching · חומרי הוראה</a>
+      </nav>
+      <p class="mt-6"><a class="text-link" href={contactHref}>{siteContact}</a></p>
     </div>
-  </div>
+  </section>
 </Layout>
-<script>
-  import "../scripts/student-portal";
-</script>

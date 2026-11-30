@@ -1,5 +1,8 @@
 # Student Hub
 
+The Student Hub is temporarily closed. The public students page is a static notice, and the deployed function returns HTTP 503 for all requests. Existing records were retained. The sections below describe the implementation while active. The former page is retained in `src/components/StudentHubActive.astro` and the former function in `supabase/functions/student-portal/active.ts`. Deploy the current `index.ts` to keep the pause in effect.
+
+
 The public site stays on GitHub Pages. `/students` provides an English interface for
 class discussions and private conversations. `/contact` routes all inquiries
 into this system. Messages and replies stay on the site; no outgoing email is sent.

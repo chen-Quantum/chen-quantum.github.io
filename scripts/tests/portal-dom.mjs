@@ -14,6 +14,17 @@ const dom = new JSDOM(html, {
   runScripts: "outside-only",
 });
 const { window } = dom;
+if (window.document.querySelector('[data-hub-status="paused"]')) {
+  assert.equal(window.document.querySelector("form, #portal-enter, #portal-staff"), null);
+  assert.equal(window.document.querySelector('meta[name="robots"]').content, "noindex, follow");
+  assert.ok(window.document.querySelector('a[href="https://moodle.tau.ac.il/"]'));
+  for (const script of window.document.scripts) {
+    assert.doesNotMatch(script.src + script.textContent, /student-portal|supabase/i);
+  }
+  console.log("PASS closed Hub is an informational page without the portal client");
+  dom.window.close();
+  process.exit(0);
+}
 const courses = [
   {
     id: "international-engineering",

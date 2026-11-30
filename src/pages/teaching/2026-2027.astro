@@ -39,7 +39,7 @@ const courses = (
       <p class="edition-label">Teaching · Academic year 5787</p>
       <h1>Courses <span class="cv-title-dot">2026–2027</span></h1>
       <p>
-        Find your classroom, browse the tutorial notes, or open an activity in
+        Find your course, browse the tutorial notes, or open an activity in
         English or Hebrew.
       </p>
       <div class="academic-actions mt-6">
@@ -48,8 +48,7 @@ const courses = (
         <a class="text-link" href="#new-recordings">Recordings by track &amp; practice PDFs ↓</a>
         <a class="text-link" href="#tutorial-downloads">Individual tutorial PDFs ↓</a>
         <a class="text-link" href="#biomedical-tutorial-downloads">Biomedical booklet &amp; tutorial PDFs ↓</a>
-        <a class="text-link" href="#year-courses">Find your classroom ↓</a>
-        <a class="text-link" href="/students">Student Hub ↗</a>
+        <a class="text-link" href="#year-courses">Find your course ↓</a>
       </div>
     </div>
   </section>
@@ -59,7 +58,7 @@ const courses = (
         id="year-courses"
         class="font-display text-3xl mb-7"
       >
-        Courses &amp; classrooms
+        Courses
       </h2>
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {
@@ -71,12 +70,6 @@ const courses = (
               <h3 class="font-display text-2xl mt-4 mb-4">{c.title}</h3>
               <p class="flex-1">{c.description}</p>
               <div class="academic-actions mt-6">
-                <a
-                  class="academic-primary"
-                  href={`/students?course=${c.courseId}`}
-                >
-                  Enter classroom ↗
-                </a>
                 {c.courseId === "international-engineering" && (
                   <>
                     <a class="text-link" href="/teaching/#international-engineering-2026-2027">
@@ -156,8 +149,8 @@ const courses = (
             rel="noopener">Full booklet · English PDF ↗</a>
           <a class="academic-secondary" href={engineeringNotesPdf} target="_blank" rel="noopener">
             Full booklet · Hebrew PDF ↗
-          </a><a class="academic-secondary" href="/students?mode=logistics"
-            >Course logistics ↗</a>
+          </a><a class="academic-secondary" href="https://moodle.tau.ac.il/"
+            >Course logistics on Moodle</a>
         </div>
       </div>
       <nav class="study-tools" aria-label="Linear Algebra activities">

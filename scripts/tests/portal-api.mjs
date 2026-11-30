@@ -1,4 +1,4 @@
-// Runs the actual Edge Function against an in-memory REST boundary.
+// Exercises the retained active handler against an in-memory REST boundary.
 // No accounts, messages, emails, or test rows are created in production.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -94,10 +94,22 @@ async function boundary(url, opts = {}) {
     );
   return json(rows);
 }
+let closedHandler;
+vm.runInNewContext(fs.readFileSync("supabase/functions/student-portal/index.ts", "utf8"), {
+  Deno: { serve: (fn) => { closedHandler = fn; } },
+  Response,
+});
+for (const method of ["GET", "POST", "OPTIONS"]) {
+  const result = await closedHandler(new Request(project, { method }));
+  assert.equal(result.status, 503);
+  assert.equal((await result.json()).error, "hub_paused");
+}
+console.log("PASS deployed entry point is closed without auth or storage access");
+
 let handler;
 vm.runInNewContext(
   stripTypeScriptTypes(
-    fs.readFileSync("supabase/functions/student-portal/index.ts", "utf8"),
+    fs.readFileSync("supabase/functions/student-portal/active.ts", "utf8"),
     { mode: "transform" },
   ),
   {

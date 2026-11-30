@@ -1,6 +1,6 @@
 ---
 title: "International Engineering Program"
-description: "Lecturer in the International Engineering Program at Tel Aviv University. Teaching in English, with course questions and student support available through the Student Hub."
+description: "Lecturer in the International Engineering Program at Tel Aviv University. Teaching in English, with course questions and student support available through University Moodle."
 courseId: "international-engineering"
 audience:
   - International Engineering Program
@@ -11,4 +11,4 @@ status: "active"
 featured: true
 ---
 
-Questions and private requests are handled through the Student Hub.
+For course questions, contact the teaching team through University Moodle.

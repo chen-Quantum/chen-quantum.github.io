@@ -99,7 +99,7 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
       <p class="edition-label">Tel Aviv University</p>
       <h1>Teaching &amp; course materials</h1>
       <p>
-        Course classrooms, tutorial notes, recordings, and interactive
+        Course information, tutorial notes, recordings, and interactive
         activities for engineering students.
       </p>
       <div class="academic-actions mt-6">
@@ -108,7 +108,6 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
         <a href="/teaching/linear-algebra/matrices/" class="academic-secondary" lang="he">מעבדת המטריצות</a>
         <a href="/teaching/linear-algebra/matrices/en/" class="text-link">Matrix workshop</a>
         <a href="/teaching/linear-algebra/matrices/#matrix-drop" class="text-link" lang="he">קפטריית המטריצות</a>
-        <a href="/students" class="text-link">Student Hub ↗</a>
         <a href="#previous-years-courses" class="text-link">Earlier courses ↓</a>
       </div>
     </div>
@@ -266,9 +265,9 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
     <div class="course-heading">
       <div>
         <p class="edition-label">Academic year 5787 · 2026–2027</p>
-        <h2 class="font-display text-3xl">Find your classroom</h2>
+        <h2 class="font-display text-3xl">Find your course</h2>
       </div>
-      <p>Questions and private requests are answered in the Student Hub.</p>
+      <p>Choose your course for the corresponding notes and recordings.</p>
     </div>
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {
@@ -343,9 +342,6 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
                   Electrical Engineering · 2026–2027 recordings &amp; PDFs ↓
                 </a>
               )}
-              <a class="academic-primary self-start mb-5" href={`/students?course=${c.data.courseId}`}>
-                Enter classroom ↗
-              </a>
               {(materials > 0 || videos > 0) && <div class="mt-auto pt-3 border-t border-slate-100 flex items-center gap-4 text-xs text-slate-500">
                 <span>
                   {c.data.courseId.startsWith("linear-algebra-")
@@ -706,15 +702,13 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
           Questions, missing materials, or course logistics?
         </h2>
         <p class="text-sm text-slate-600 leading-relaxed mb-5">
-          Ask your class without a displayed name, or open a private request for a
-          missing sheet, recording, schedule change, or personal matter. Replies
-          appear in the Student Hub.
+          For course questions or requests, contact the teaching team through your university course on Moodle.
         </p>
         <a
-          href="/students"
+          href="https://moodle.tau.ac.il/"
           class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors"
         >
-          Open the Student Hub →
+          Open University Moodle
         </a>
       </div>
     </section>
