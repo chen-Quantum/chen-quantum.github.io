@@ -37,7 +37,9 @@ const tracks = [
         sessionVideos.every((video) => video.title.includes("שדות ושדות סופיים"));
       const electricalFieldsAndComplex = track.id === "electrical" && number === 4 &&
         sessionVideos.some((video) => /שדות/.test(video.title) && /מרוכבים/.test(video.title));
-      const chapterNumbers = electricalFieldsAndComplex ? [3, 1] : [number];
+      const chapterNumbers = sessionVideos.every((video) => video.practiceSheetUnverified)
+        ? []
+        : electricalFieldsAndComplex ? [3, 1] : [number];
       const tutorialRegistry = track.id === "biomedical" ? biomedicalTutorials : engineeringTutorials;
       const practicePdf = track.id === "biomedical" ? biomedicalTutorialPdf : engineeringTutorialPdf;
       const practiceTutorials = chapterNumbers.flatMap((chapterNumber) => {
@@ -138,6 +140,7 @@ const tracks = [
                 <p class="content-label">Watch the recording</p>
                 <div class="recording-videos">
                   {session.videos.map((video) => (
+                    <div id={anchorBase + "-video-" + video.videoId} class="scroll-mt-24">
                     <LiteYouTube
                       videoId={video.videoId}
                       title={video.title}
@@ -148,6 +151,7 @@ const tracks = [
                       track={video.track}
                       note={video.sessionNote}
                     />
+                    </div>
                   ))}
                 </div>
               </div>
@@ -200,7 +204,7 @@ const tracks = [
                 <div class="session-material">
                   <p class="content-label">Practice sheet</p>
                   <p class="material-help">
-                    <a href="/teaching/2026-2027/#tutorial-downloads" class="track-back">Browse all tutorial PDFs ↗</a>
+                    A matching practice sheet has not been verified for this recording. <a href={track.id === "biomedical" ? "/teaching/2026-2027/#biomedical-tutorial-downloads" : "/teaching/2026-2027/#tutorial-downloads"} class="track-back">Browse all tutorial PDFs ↗</a>
                   </p>
                 </div>
               )}
