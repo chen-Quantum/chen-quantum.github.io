@@ -677,3 +677,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+#portal-entry p,.portal-data-note p {margin-block:.7rem;}
+#portal-entry a,.portal-data-note a,.portal-footnote a {color:#164e3d;text-decoration:underline;text-underline-offset:.16em;}
+#portal-entry > a {display:inline-block;margin:.5rem;}
+.portal-data-note {padding:.65rem 1rem;background:#f0f6ee;color:#254a3d;border-inline-start:3px solid #517e63;font-size:.95rem;}

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import MatrixDrop from './MatrixDrop.astro';
 import '../../styles/matrix-workshop.css';
 const {locale = 'he'} = Astro.props;
 const he = locale === 'he';
@@ -17,7 +18,7 @@ const sizes = [1,2,3,4,5,6];
         <div><h1>{title}</h1><p>{t('מה קורה למטריצה אחרי כל פעולת שורה? בוחרים שדה, מחשבים צעד אחר צעד ואז מנסים לבד.', 'What changes after each row operation? Choose a field, work through a matrix, then try a challenge.')}</p></div>
         <div class="mw-identity" aria-hidden="true" dir="ltr"><span>[ A | I ]</span><i>∼</i><span>[ I | A⁻¹ ]</span><small>{t("כאשר A הפיכה", "for invertible A")}</small></div>
       </div>
-      <nav aria-label={t('ניווט במעבדה','Workshop navigation')}><a href="#calculator">{t('מחשבונים','Calculators')}</a><a href="#games">{t('משחקי מטריצות','Matrix games')}</a><a class="mw-language" href={he ? '/teaching/linear-algebra/matrices/en/' : '/teaching/linear-algebra/matrices/'} lang={he ? 'en' : 'he'}>{he ? 'English' : 'עברית'}</a></nav>
+      <nav aria-label={t('ניווט במעבדה','Workshop navigation')}><a href="#calculator">{t('מחשבונים','Calculators')}</a><a href="#games">{t('משחקי מטריצות','Matrix games')}</a><a href="#matrix-drop">{t('קפטריית המטריצות','Matrix Canteen')}</a><a class="mw-language" href={he ? '/teaching/linear-algebra/matrices/en/' : '/teaching/linear-algebra/matrices/'} lang={he ? 'en' : 'he'}>{he ? 'English' : 'עברית'}</a></nav>
     </div>
   </header>
   <div class="mw-wrap mw-body">
@@ -26,7 +27,7 @@ const sizes = [1,2,3,4,5,6];
       <div class="mw-sectionhead"><h2 id="calc-title">{t('מחשבון מטריצות','Matrix calculator')}</h2>
         <label class="mw-inline">{t('שדה החישוב','Number field')} <select id="mw-field" dir="ltr" aria-describedby="mw-field-note"><option value="R">ℝ</option><option value="C">ℂ</option><option value="3">ℤ₃</option><option value="5">ℤ₅</option><option value="7">ℤ₇</option><option value="11">ℤ₁₁</option></select></label>
       </div>
-      <p id="mw-field-note">{t('השדה הנבחר משמש גם במשחקים.','The selected field also applies to the games.')}</p>
+      <p id="mw-field-note">{t('השדה הנבחר משמש גם במשחקי התרגול.','The selected field also applies to the practice games.')}</p>
       <div class="mw-panel">
         <div class="mw-modes" role="group" aria-label={t('בחירת פעולה','Choose an operation')}>
           <button type="button" data-mode="reduce" aria-pressed="true">{t('דירוג מטריצה','Row reduction')}</button>
@@ -48,6 +49,7 @@ const sizes = [1,2,3,4,5,6];
       </div>
       <div id="mw-results" hidden tabindex="-1"></div>
     </section>
+    <MatrixDrop locale={locale} />
     <section id="games" aria-labelledby="games-title">
       <div class="mw-sectionhead"><h2 id="games-title">{t('משחקי מטריצות','Matrix games')}</h2><span id="mw-game-field" dir="ltr"></span></div>
       <p>{t('בכל משחק חמישה סיבובים. פגיעה בניסיון הראשון בלי רמז שווה נקודה. אפשר לנסות שוב ולפתוח את הפתרון.', 'Play five rounds. Earn a point for a first-try answer without a hint. You can retry or reveal the solution.')}</p>

@@ -5,7 +5,7 @@ import "../styles/portal.css";
 
 <Layout
   title="Student Hub"
-  description="Chen Gadi's student hub. Anonymous course questions, peer answers, and private logistics requests with required email and course. Replies stay on the website."
+  description="Chen Gadi's student hub. Class questions shown without names, peer answers, and private logistics requests with required email and course. Replies stay on the website."
 >
   <div id="student-portal" class="portal" dir="ltr" lang="en">
     <section class="portal-hero">
@@ -17,11 +17,10 @@ import "../styles/portal.css";
         <p class="portal-eyebrow">CHEN GADI · STUDENT HUB</p>
         <h1>Student Hub</h1>
         <p class="portal-intro">
-          Course questions, help from classmates, and private requests. Every
-          conversation stays here.
+          Course questions, help from classmates, and private requests. Read replies in the Hub.
         </p>
         <div class="portal-promises">
-          <span>Anonymous questions &amp; replies</span><span
+          <span>Class posts shown without names</span><span
             >Private course logistics</span
           ><span>No email correspondence</span>
         </div>
@@ -36,9 +35,15 @@ import "../styles/portal.css";
         hidden
       >
       </div>
-      <div id="portal-content" aria-busy="true">
-        <p class="portal-loading">Loading the Student Hub...</p>
-      </div>
+      <section id="portal-entry" class="portal-card" aria-labelledby="portal-entry-title">
+        <h2 id="portal-entry-title">Before entering the Student Hub</h2>
+        <p>Using the Hub is optional. Entering connects to Supabase and saves a recovery key in this browser so you can return to your class and requests. The service uses a technical identifier for your activity and an IP-derived identifier to limit abuse.</p>
+        <p>Classmates can read class posts without seeing your name. Private requests go to teaching staff. For medical records, exam accommodations or official course requests, use the designated university channel.</p>
+        <p><a href="/privacy/#english">Privacy and cookies (English and Hebrew)</a> · <a href="/terms/#english">Class posting rules</a> · <a href="https://moodle.tau.ac.il/">University Moodle</a></p>
+        <button type="button" id="portal-enter" class="portal-button">Enter the Student Hub</button>
+        <a href="/teaching/">Continue to teaching materials</a>
+      </section>
+      <div id="portal-content" aria-busy="false"></div>
       <noscript
         ><p class="portal-notice">
           Enable JavaScript to use the student hub.
@@ -46,10 +51,8 @@ import "../styles/portal.css";
       >
       <footer class="portal-footnote">
         <p>
-          Class discussions show no names or email addresses. Private requests
-          are visible only to you and Chen. Logistics requests require your
-          email and course. Class discussions require a code shared in class.
-        </p><button type="button" id="portal-staff">Instructor sign in</button>
+          Class posts are displayed without names or email addresses. Logistics requests require your course and email. You can contact Chen directly for privacy or access help at <a href="mailto:chengadi@tauex.tau.ac.il">chengadi@tauex.tau.ac.il</a>.
+        </p><button type="button" id="portal-staff" hidden>Instructor sign in</button>
       </footer>
     </div>
   </div>

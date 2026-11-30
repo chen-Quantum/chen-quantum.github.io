@@ -4,7 +4,7 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout
   title="Contact"
-  description="Contact Chen Gadi for research and collaboration, anonymous course discussions, or private course requests through the Student Hub."
+  description="Contact Chen Gadi for research and collaboration, class discussions without displayed names, or private course requests through the Student Hub."
 >
   <section class="page-intro">
     <div class="mx-auto max-w-6xl px-6">
@@ -12,12 +12,17 @@ import Layout from "../layouts/Layout.astro";
       <h1>Contact</h1>
       <p>
         For research enquiries, collaboration, or a question about your course.
-        Choose a route below; conversations and replies stay on this website.
+        Choose the contact route that suits your question.
       </p>
     </div>
   </section>
 
   <div class="contact-content mx-auto max-w-6xl px-6 py-14 md:py-16">
+    <section class="contact-general mb-8" aria-label="Privacy, accessibility and content rights">
+      <div><h2>Privacy, accessibility or a content report</h2><p class="contact-description">Contact Chen Gadi directly for a privacy request, an accessible version of course material, or review of an image or recording. A Student Hub account is not required.</p>
+      <a href="mailto:chengadi@tauex.tau.ac.il" class="text-link">chengadi@tauex.tau.ac.il</a></div>
+      <nav aria-label="Site help"><ul><li><a href="/privacy/#english" class="text-link">Privacy and cookies</a></li><li><a href="/accessibility/#english" class="text-link">Accessibility statement</a></li><li><a href="/terms/#english" class="text-link">Terms and content reports</a></li></ul></nav>
+    </section>
     <section id="general" class="contact-general" aria-labelledby="general-heading">
       <div>
         <p class="edition-label">Research, collaboration &amp; general enquiries</p>
@@ -45,10 +50,10 @@ import Layout from "../layouts/Layout.astro";
       </div>
       <div class="contact-course-grid">
         <section class="contact-route" aria-labelledby="discussion-heading">
-          <p class="academic-kicker">ANONYMOUS CLASS DISCUSSION</p>
+          <p class="academic-kicker">CLASS DISCUSSION</p>
           <h3 id="discussion-heading" class="font-display">Discuss the course material</h3>
           <p>
-            Ask anonymously, read the class discussions, and join in with your
+            Ask without displaying a name, read the class discussions, and join in with your
             own replies. Enter your classroom with the code shared in class.
           </p>
           <a href="/students" class="academic-secondary">
@@ -60,8 +65,7 @@ import Layout from "../layouts/Layout.astro";
           <h3 id="logistics-heading" class="font-display">Arrange something practical</h3>
           <p>
             For deadlines, absences, or other course arrangements, send a
-            private logistics request. Select your course and enter your email
-            address; both are required. The request is visible only to you and Chen.
+            private logistics request. Your course and email are required. Staff use them to handle the request. For formal decisions, medical documentation or accommodations, use the designated university channel.
           </p>
           <a href="/students?mode=logistics" class="academic-secondary">
             Write a course request <span aria-hidden="true">→</span>

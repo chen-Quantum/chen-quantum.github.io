@@ -1,8 +1,5 @@
 ---
-import {
-  teachingPlaylistGroups,
-  coverForTeachingPlaylist,
-} from "../data/teachingPlaylistCatalog";
+import { teachingPlaylistGroups } from "../data/teachingPlaylistCatalog";
 ---
 
 <section id="teaching-playlists" class="mx-auto max-w-6xl px-6 pt-8 scroll-mt-24" aria-labelledby="teaching-playlists-title">
@@ -25,11 +22,7 @@ import {
           {group.cards.map((playlist) => (
             <article class="playlist-card" data-teaching-playlist={playlist.id}>
               <a href={`/teaching/playlists/#${playlist.id}`} class="playlist-card-main" aria-label={`${playlist.title} - צפייה בהקלטות`}>
-                {coverForTeachingPlaylist(playlist) ? (
-                  <img src={coverForTeachingPlaylist(playlist)} alt="" width="320" height="180" loading="lazy" decoding="async" />
-                ) : (
-                  <span class="playlist-card-placeholder" aria-hidden="true">▶</span>
-                )}
+                <span class="playlist-card-placeholder" aria-hidden="true">▶</span>
                 <span class="playlist-card-copy">
                   <strong lang="he" dir="rtl">{playlist.title}</strong>
                   <small>{playlist.videoIds.length} הקלטות · {playlist.year}</small>
@@ -64,7 +57,7 @@ import {
   .playlist-directory-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0.8rem; }
   .playlist-card { border: 1px solid #dce5db; border-radius: 12px; overflow: hidden; min-width: 0; background: #fdfefd; display: flex; flex-direction: column; }
   .playlist-card-main { text-decoration: none; color: inherit; display: grid; grid-template-columns: 6.5rem minmax(0,1fr); gap: 0.75rem; padding: 0.7rem; flex: 1; }
-  .playlist-card-main img, .playlist-card-placeholder { width: 6.5rem; aspect-ratio: 16/9; object-fit: cover; border-radius: 7px; background: #e8efeb; display: grid; place-items: center; }
+  .playlist-card-placeholder { width: 6.5rem; aspect-ratio: 16/9; object-fit: cover; border-radius: 7px; background: #e8efeb; display: grid; place-items: center; }
   .playlist-card-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 0.4rem; }
   .playlist-card-copy strong { font-size: 0.87rem; color: #273e34; line-height: 1.45; font-weight: 760; }
   .playlist-card-copy small { color: #6b7d70; font-size: 0.72rem; }

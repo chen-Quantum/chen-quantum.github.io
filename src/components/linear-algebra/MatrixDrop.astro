@@ -1,0 +1,58 @@
+---
+import "../../styles/matrix-drop.css";
+const {locale = "he"} = Astro.props as {locale?: "he"|"en"};
+const he=locale==="he";
+const t=(h:string,e:string)=>he?h:e;
+---
+<section id="matrix-drop" class="md-game" data-matrix-drop data-language={locale} dir={he?'rtl':'ltr'} lang={locale} aria-labelledby="matrix-drop-title">
+  <header class="md-head">
+    <div>
+      <h2 id="matrix-drop-title">{t('קפטריית המטריצות','Matrix Canteen')}</h2>
+      <p>{t('יש תור לצהריים. מגשים נופלים מהמטבח, וכל סועד הזמין מטריצה בגודל אחר. הגישו שמונה מנות לפני ששלוש ינחתו בפח.', 'Lunch rush! Trays fall from the kitchen and everyone has ordered a different matrix. Serve eight dishes before three hit the scrap bin.')}</p>
+    </div>
+    <span class="md-sign" aria-hidden="true">A × B</span>
+  </header>
+  <form class="md-settings" data-setup>
+    <label>{t('משמרת','Shift')}<select data-kind><option value="product">{t('עסקית כפל','Multiplication lunch')}</option><option value="mirror">{t('ספיישל סימטריה','Symmetry special')}</option></select></label>
+    <label>{t('קצב','Pace')}<select data-pace><option value="arcade">{t('מגשים נופלים','Falling trays')}</option><option value="manual">{t('ללא שעון','Untimed')}</option></select></label>
+    <button class="md-primary" type="submit" data-start>{t('פותחים את המטבח','Open the kitchen')}</button>
+  </form>
+  <noscript><p>{t('יש להפעיל JavaScript בדפדפן כדי לשחק.','Enable JavaScript in your browser to play.')}</p></noscript>
+  <p class="md-instructions" data-instructions></p>
+  <div class="md-hud">
+    <span>{t('הוגשו','Served')} <b data-served>0 / 8</b></span>
+    <span>{t('מנות בפח','Scraps')} <b data-misses>0 / 3</b></span>
+    <span>{t('ניקוד','Score')} <b data-score>0</b></span>
+  </div>
+  <div class="md-order"><span>{t('פתק מהמלצר','Order ticket')}</span><strong data-ticket></strong></div>
+  <div class="md-board" data-board tabindex="0" role="group" aria-label={t('לוח המשחק. חצים לתנועה, חץ למעלה לשחלוף, רווח להגשה ו-P להשהיה.','Game board. Arrow keys to move, up to transpose, space to serve and P to pause.')}>
+    <div class="md-awning" aria-hidden="true"></div>
+    <div class="md-floor" aria-hidden="true">
+      <div class="md-rail"></div><div class="md-rail"></div><div class="md-rail"></div>
+      <div class="md-tray" data-tray>
+        <div class="md-cap"></div>
+        <div class="md-pot"><b data-plate-name>A</b><span class="md-cells" data-cells></span><strong data-shape></strong></div>
+        <div class="md-saucer"></div>
+      </div>
+    </div>
+    <div class="md-stations" dir="ltr" data-stations></div>
+  </div>
+  <p class="md-position" data-position></p>
+  <div class="md-controls" data-controls>
+    <button type="button" data-act="left" aria-label={t('שמאלה מסילה אחת','Move one lane left')}>◀ <span>{t('שמאלה','Left')}</span></button>
+    <button type="button" data-act="right" aria-label={t('ימינה מסילה אחת','Move one lane right')}>▶ <span>{t('ימינה','Right')}</span></button>
+    <button type="button" data-act="flip">{t('שחלוף','Transpose')} <bdi>Aᵀ</bdi></button>
+    <button class="md-primary" type="button" data-act="serve">{t('להגיש!','Serve!')}</button>
+    <button type="button" data-act="pause">{t('השהיה','Pause')}</button>
+  </div>
+  <p class="md-feedback" role="status" aria-live="polite" aria-atomic="true" data-feedback></p>
+  <button class="md-next md-primary" type="button" data-act="next" hidden>{t('המנה הבאה','Next dish')}</button>
+  <details class="md-rules"><summary>{t('איך המטבח עובד?','How does the kitchen work?')}</summary>
+    <p>{t('במשמרת הכפל המגש הוא הגורם השמאלי, ובעמדת ההגשה מחכה הגורם הימני. אפשר לשחלף את המגש כדי להחליף בין מספר השורות למספר העמודות. הגדלים הפנימיים חייבים להתאים. הגדלים החיצוניים צריכים להתאים להזמנה.', 'In the lunch shift, the tray is the left factor and your station supplies the right factor. Transposing swaps the rows and columns of your tray. The inner sizes must match, and the outer sizes must match the order.')}</p>
+    <p>{t('בספיישל ממיינים מטריצה ריבועית לסימטרית, אנטי-סימטרית או אף אחת מהן. מגש האפס לא מוגש כאן כי הוא שייך לשתי הקבוצות. המגשים משתמשים רק ב-0, 1 ומינוס 1, והמסלולים תקפים בכל ששת השדות של המעבדה.', 'In the special, sort each square matrix into symmetric, skew-symmetric or neither. The zero matrix stays off the menu because it fits both categories. Entries are 0, 1 and -1. The rules work in all six workshop fields.')}</p>
+    <p>{t('כשהלוח במיקוד, חצים ימינה ושמאלה מזיזים לפי הכיוון על המסך, חץ למעלה משחלף, רווח מגיש ו-P משהה. אפשר גם ללחוץ על עמדה או על כפתורי המשחק. כל מנה מוצלחת שווה 100 נקודות, ועוד 25 לכל הצלחה רצופה קודמת. טעות מאפסת את הרצף.', 'With the board focused, use the left and right arrows to move, up to transpose, space to serve and P to pause. You can also tap a station or use the buttons. A correct dish earns 100 points plus 25 for each preceding dish in your current streak. A miss resets the streak.')}</p>
+  </details>
+</section>
+<script>
+  import "../../scripts/matrix-drop.js";
+</script>

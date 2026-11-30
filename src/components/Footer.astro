@@ -1,5 +1,6 @@
 ---
 const year = new Date().getFullYear();
+const englishCourse = /\/en\/?$|\/international-engineering(?:\/|$)/.test(Astro.url.pathname);
 const groups = [
   { title: "For students", links: [
     { href: "/teaching/2026-2027", label: "Courses · 2026–2027" },
@@ -42,8 +43,19 @@ const groups = [
     </div>
     <div class="site-footer-bottom">
       <p>&copy; {year} Chen Gadi</p>
-      <p>Physics · Teaching · Quantum Community</p>
+      <nav class="footer-policies" aria-label="Site policies">
+        <a href="/privacy/#english">Privacy &amp; cookies</a>
+        <a href="/terms/#english">Terms &amp; rights</a>
+        <a href="/accessibility/#english">Accessibility</a>
+        {!englishCourse && <>
+        <a href="/accessibility/#hebrew" lang="he">נגישות</a>
+        <a href="/terms/#hebrew" lang="he" dir="rtl">תנאי שימוש</a>
+        <a href="/privacy/#hebrew" lang="he">פרטיות</a>
+        </>}
+      </nav>
       <a href="#top">Back to top ↑</a>
     </div>
   </div>
 </footer>
+
+<style>.footer-policies{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem}.footer-policies a{display:inline-flex;align-items:center;min-height:2rem;font-size:.875rem;text-decoration:underline;text-underline-offset:.2em}</style>

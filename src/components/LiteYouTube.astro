@@ -1,5 +1,5 @@
 ---
-// Lightweight YouTube facade: shows the thumbnail + play button, and only loads
+// Lightweight YouTube facade: shows a local play control, and only loads
 // the privacy-enhanced youtube-nocookie iframe when the user clicks. Always shows
 // a "Watch on YouTube" fallback (works even if embedding is disabled for a video).
 //
@@ -20,7 +20,7 @@ interface Props {
   track?: string;
   note?: string;
 }
-const { title: sourceTitle, videoId, thumbnail, embedUrl, url, duration, track, note } = Astro.props;
+const { title: sourceTitle, videoId, embedUrl, url, duration, track, note } = Astro.props;
 const sourceVideo = youtubeVideos.find(video => video.videoId === videoId);
 const title = sourceVideo ? englishVideoTitle(sourceVideo) : sourceTitle;
 const sheets = sourceVideo ? practiceSheetsForRecording(sourceVideo) : [];
@@ -34,19 +34,9 @@ const topicOnly = sheets.some((sheet) => sheet.match === "topic");
     data-embed={embedUrl}
     data-title={title}
   >
-    <button type="button" class="lite-yt-trigger absolute inset-0 w-full h-full" aria-label={`Play video: ${title}`}>
-      <img
-        src={thumbnail}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
-      />
-      <span class="absolute inset-0 flex items-center justify-center">
-        <span class="flex items-center justify-center w-14 h-14 rounded-full bg-black/60 group-hover:bg-red-600 transition-colors">
-          <svg class="w-6 h-6 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-        </span>
-      </span>
+    <button type="button" class="lite-yt-trigger absolute inset-0 w-full h-full" aria-label={`Load YouTube player: ${title}`}>
+      <span class="video-play-label"><span aria-hidden="true">▶</span> Load YouTube player</span>
+      <span class="video-choice">Connects to YouTube for this video</span>
       {duration && (
         <span class="absolute bottom-2 right-2 text-[0.65rem] font-semibold text-white bg-black/70 px-1.5 py-0.5 rounded">
           {duration}
@@ -55,6 +45,7 @@ const topicOnly = sheets.some((sheet) => sheet.match === "topic");
     </button>
   </div>
 
+  <button type="button" class="video-unload" hidden>Remove YouTube player</button>
   <div class="p-4 flex flex-col flex-1">
     <div class="flex items-center gap-2 mb-1.5 flex-wrap">
       {track && (
@@ -105,25 +96,44 @@ const topicOnly = sheets.some((sheet) => sheet.match === "topic");
 </div>
 
 <script>
-  // One delegated listener swaps the facade for the real iframe on click.
-  document.addEventListener("click", (e) => {
-    const target = e.target as HTMLElement;
-    const trigger = target.closest(".lite-yt-trigger");
-    if (!trigger) return;
-    const container = trigger.closest(".lite-yt") as HTMLElement | null;
-    if (!container || container.dataset.loaded === "true") return;
-    const embed = container.dataset.embed;
-    if (!embed) return;
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const close = target.closest<HTMLButtonElement>(".video-unload");
+    if (close) {
+      const player = close.previousElementSibling;
+      player?.querySelector("iframe")?.remove();
+      const trigger = player?.querySelector<HTMLButtonElement>(".lite-yt-trigger");
+      if (trigger) { trigger.hidden = false; trigger.focus(); }
+      close.hidden = true;
+      return;
+    }
+    const trigger = target.closest<HTMLButtonElement>(".lite-yt-trigger");
+    const container = trigger?.closest<HTMLElement>(".lite-yt");
+    if (!trigger || !container?.dataset.embed || container.querySelector("iframe")) return;
     const iframe = document.createElement("iframe");
-    iframe.src = embed + "?autoplay=1&rel=0";
+    const url = new URL(container.dataset.embed);
+    url.hostname = "www.youtube-nocookie.com";
+    url.searchParams.set("autoplay", "1");
+    url.searchParams.set("rel", "0");
+    iframe.src = url.href;
     iframe.title = container.dataset.title || "YouTube video";
-    iframe.allow =
-      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     iframe.allowFullscreen = true;
     iframe.className = "absolute inset-0 w-full h-full border-0";
-    container.innerHTML = "";
-    container.appendChild(iframe);
-    container.dataset.loaded = "true";
-    container.style.cursor = "default";
+    trigger.hidden = true;
+    container.append(iframe);
+    const unload = container.nextElementSibling as HTMLButtonElement;
+    unload.hidden = false;
+    unload.focus();
   });
 </script>
+<style>
+.lite-yt {background:linear-gradient(145deg,#12392f,#254f49);}
+.lite-yt-trigger:not([hidden]) {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;color:white;}
+.video-play-label {display:inline-flex;align-items:center;gap:.65rem;padding:.45rem .9rem;background:#f3f7ee;border-radius:1.5rem;color:#174535;font-weight:650;}
+.video-choice {font-size:.875rem;}
+.video-unload {margin:.45rem .8rem;align-self:start;text-decoration:underline;color:#224f3f;}
+.lite-yt-trigger:focus-visible,.video-unload:focus-visible {outline:3px solid #d77d35;outline-offset:-3px;}
+</style>

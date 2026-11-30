@@ -31,6 +31,12 @@ import {
           <h3 class="font-semibold text-slate-900" dir="rtl" lang="he">{tutorial.titleHe}</h3>
           <p class="biomedical-topic-english">{tutorial.title}</p>
           <TutorialPdfDownloads label={`Biomedical tutorial ${tutorial.number}`} englishPdf={biomedicalTutorialPdf(tutorial.number, "en")} hebrewPdf={biomedicalTutorialPdf(tutorial.number, "he")} />
+          {tutorial.number === 5 && (
+            <div class="biomedical-page-links">
+              <a lang="he" dir="rtl" href="/materials/accessible/biomedical-tutorial-05-he.html" hreflang="he">קריאת תרגול 5 בדפדפן בעברית</a>
+              <a href="/materials/accessible/biomedical-tutorial-05-en.html" hreflang="en">Read tutorial 5 in English (HTML)</a>
+            </div>
+          )}
           <div class="biomedical-page-links" aria-label={`Biomedical tutorial ${tutorial.number} in the full booklet`}>
             <span>Full booklet:</span>
             <a href={`${biomedicalNotesPdf}#page=${tutorial.page}`} target="_blank" rel="noopener">Hebrew p. {tutorial.page} ↗</a>

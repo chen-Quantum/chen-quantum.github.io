@@ -134,7 +134,3 @@ export function videosInTeachingPlaylist(card: TeachingPlaylistCard): YouTubeVid
     return video ? [video] : [];
   });
 }
-
-export function coverForTeachingPlaylist(card: TeachingPlaylistCard): string | undefined {
-  return videosInTeachingPlaylist(card)[0]?.thumbnail;
-}

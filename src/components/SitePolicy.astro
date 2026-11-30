@@ -1,0 +1,36 @@
+---
+import Layout from "../layouts/Layout.astro";
+import {policies, contactHref, siteContact, moodle} from "../data/sitePolicies";
+const {kind} = Astro.props as {kind: keyof typeof policies};
+const policy = policies[kind];
+const titles = {he:policy.title[0], en:policy.title[1]};
+---
+<Layout title={policy.title.join(" | ")} description={policy.en[0][1]}>
+  <div class="policy-body">
+    <nav aria-label="Page languages" class="policy-menu"><a href="#hebrew" lang="he">עברית</a><a href="#english">English</a></nav>
+    {(["he", "en"] as const).map((lang,i) => (
+      <article lang={lang} dir={lang === "he" ? "rtl" : "ltr"} id={i ? "english" : "hebrew"}>
+        {i ? <h2 class="policy-title">{titles[lang]}</h2> : <h1 class="policy-title">{titles[lang]}</h1>}
+        {policy[lang].map(([heading,text]) => <section>{i ? <h3>{heading}</h3> : <h2>{heading}</h2>}<p>{text}</p></section>)}
+        <p class="policy-contact"><strong>{i ? "Contact Chen Gadi" : "לפנייה ישירה לחן גדי"}</strong><br/><a href={contactHref} dir="ltr">{siteContact}</a></p>
+        <nav class="policy-menu" aria-label={i ? "Related pages" : "עמודים קשורים"}>
+          {Object.entries(policies).filter(([key]) => key !== kind).map(([key, related])=><a href={'/'+key+'/#'+(i?'english':'hebrew')}>{related.title[i]}</a>)}
+          {kind === 'accessibility' && <a href={`/materials/accessible/biomedical-tutorial-05-${lang}.html`}>{i ? "Biomedical tutorial 5 in HTML" : "תרגול 5 בביו-רפואה בגרסת דפדפן"}</a>}
+          <a href={moodle}>{i ? "University Moodle" : "Moodle של האוניברסיטה"}</a>
+          {kind === 'privacy' && <><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a><a href="https://supabase.com/privacy">Supabase</a><a href="https://policies.google.com/privacy">YouTube / Google</a></>}
+        </nav>
+      </article>
+    ))}
+  </div>
+</Layout>
+<style>
+.policy-body{max-width:52rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem;color:#183b32;font:1.04rem/1.75 Inter,Heebo,Arial,sans-serif}
+.policy-menu{display:flex;gap:.5rem 1.15rem;flex-wrap:wrap}
+.policy-body a{color:#12543f;text-decoration:underline;text-underline-offset:.17em}
+.policy-body :focus-visible{outline:3px solid #a5420f;outline-offset:3px}
+.policy-body article{scroll-margin-top:6rem;margin-block:1.6rem 3.2rem}
+.policy-title{font-size:clamp(2rem,5vw,3.15rem);line-height:1.2;font-weight:650}
+.policy-body section{margin-block:1.5rem}
+.policy-body section :is(h2,h3){font-size:1.28rem;font-weight:650;margin-block-end:.3rem}
+.policy-contact{margin-block:1.3rem;padding:1rem;border-inline-start:3px solid #3d7863;background:#f1f6f0}
+</style>

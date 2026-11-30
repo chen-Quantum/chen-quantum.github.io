@@ -252,6 +252,8 @@ window.eval(
     { mode: "transform" },
   ),
 );
+check(calls.length === 0 && !window.localStorage.getItem("cg-portal-key"), "no Hub connection or recovery key before entering");
+click("#portal-enter");
 await until(() => $$('[data-form="join"]').length === 3);
 check(
   $("#student-portal").dir === "ltr" && $("#student-portal").lang === "en",
@@ -335,8 +337,8 @@ set('[data-form="answer"] textarea', "An anonymous peer reply");
 submit('[data-form="answer"]');
 await until(() => $$(".portal-reply").length === 1);
 check(
-  $(".portal-reply").textContent.includes("Anonymous reply"),
-  "peer answer is labeled anonymous",
+  $(".portal-reply").textContent.includes("Class reply · name hidden"),
+  "peer answer explains that the name is hidden",
 );
 click('[data-action="vote"]');
 await until(() => $(".portal-vote").getAttribute("aria-pressed") === "true");
