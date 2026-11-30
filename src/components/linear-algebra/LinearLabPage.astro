@@ -46,6 +46,9 @@ const firstPlot = renderActivity(
             <a href="#workspace" class="la-button">
               Enter the lab ↓
             </a>
+            <a href={`/teaching/linear-algebra/matrices/${locale === "en" ? "en/" : ""}`} class="la-button la-secondary" lang={locale}>
+              {t("מחשבונים ומשחקי מטריצות", "Matrix calculators and games")}
+            </a>
             <a href={llmPath} class="la-button la-secondary">
               Guided LLM activities ↗
             </a>
