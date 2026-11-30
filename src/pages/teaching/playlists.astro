@@ -19,7 +19,7 @@ import { teachingPlaylistGroups, videosInTeachingPlaylist } from "../../data/tea
     </div>
   </section>
 
-  <main class="mx-auto max-w-6xl px-6 py-10 md:py-14">
+  <div class="mx-auto max-w-6xl px-6 py-10 md:py-14">
     {teachingPlaylistGroups.map((group) => (
       <section class="playlist-year scroll-mt-24" id={group.id} aria-labelledby={`group-title-${group.id}`}>
         <div class="playlist-year-title">
@@ -59,7 +59,7 @@ import { teachingPlaylistGroups, videosInTeachingPlaylist } from "../../data/tea
         ))}
       </section>
     ))}
-  </main>
+  </div>
 </Layout>
 
 <style>
