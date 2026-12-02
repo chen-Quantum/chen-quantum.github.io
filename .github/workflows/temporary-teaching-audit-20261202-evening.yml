@@ -1,0 +1,59 @@
+name: Temporary teaching metadata audit 2026-12-02
+on:
+  push:
+    branches: [audit/teaching-sync-20261202-evening]
+    paths: [.github/workflows/temporary-teaching-audit-20261202-evening.yml]
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet yt-dlp
+      - name: Read YouTube metadata only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re, json, subprocess, concurrent.futures, urllib.request
+          from pathlib import Path
+          urls=list(dict.fromkeys(re.findall(r'https://www\.youtube\.com/playlist\?list=([A-Za-z0-9_-]+)',Path('src/data/playlists.ts').read_text())))
+          known=set(re.findall(r'videoId:\s*"([^"]+)"',Path('src/data/youtubeVideos.ts').read_text()))
+          def get(args):
+              try:
+                  p=subprocess.run(['yt-dlp','--ignore-config','--skip-download','--no-warnings','--dump-single-json','--socket-timeout','12','--retries','1','--extractor-retries','1']+args,capture_output=True,text=True,timeout=60)
+                  if p.returncode or not p.stdout: return None,p.stderr.strip()[-650:]
+                  return json.loads(p.stdout),None
+              except Exception as e: return None,str(e)
+          def scan(pid):
+              d,err=get(['--flat-playlist','https://www.youtube.com/playlist?list='+pid])
+              if d is None: return {'id':pid,'error':err}
+              fields=('id','title','duration','upload_date','release_date','timestamp','description','availability','live_status','channel','channel_id')
+              return {'id':pid,'title':d.get('title'),'entries':[{k:e.get(k) for k in fields if e.get(k) is not None} for e in d.get('entries',[]) if e]}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool: reports=list(pool.map(scan,urls))
+          print('KNOWN_COUNT',len(known),flush=True)
+          for p in reports:
+              print('PLAYLIST',json.dumps(p,ensure_ascii=False),flush=True)
+          candidates=sorted({e['id'] for p in reports for e in p.get('entries',[]) if e.get('id') and e['id'] not in known})
+          def inspect(vid):
+              d,err=get(['--no-playlist','https://www.youtube.com/watch?v='+vid])
+              fields=('id','title','duration','upload_date','release_date','timestamp','description','availability','live_status','channel','channel_id','was_live')
+              o={'id':vid,'detail':{k:d.get(k) for k in fields} if d else None,'error':err}
+              try:
+                  with urllib.request.urlopen('https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D'+vid,timeout=15) as f:
+                      obj=json.load(f)
+                      o['oembed']={k:obj.get(k) for k in ('title','author_name','author_url')}
+              except Exception as e: o['oembed_error']=str(e)
+              return o
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool: details=list(pool.map(inspect,candidates))
+          for d in details: print('DETAIL',json.dumps(d,ensure_ascii=False),flush=True)
+          Path('teaching-metadata-audit.json').write_text(json.dumps({'known_count':len(known),'playlists':reports,'details':details},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teaching-metadata-audit
+          path: teaching-metadata-audit.json
+          retention-days: 7
