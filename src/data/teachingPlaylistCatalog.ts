@@ -61,7 +61,7 @@ export const teachingPlaylistGroups: TeachingPlaylistGroup[] = [
       fromYoutube(
         "PLEvis3LHS9Ks", "current-linear-algebra",
         "אלגברה לינארית להנדסות 2026-2027",
-        "חשמל וביו-רפואה · תרגולים 1-6", "2026-2027",
+        "חשמל וביו-רפואה · תרגולים 1-7", "2026-2027",
       ),
     ],
   },
