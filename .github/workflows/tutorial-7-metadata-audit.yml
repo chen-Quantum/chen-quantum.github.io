@@ -1,18 +1,49 @@
-name: Tutorial 7 metadata audit
+name: Tutorial 7 validation
 on:
   push:
     branches: ['audit/tutorial-7-metadata-2026-12-03']
 permissions:
   contents: read
 jobs:
-  audit:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Install metadata extractor
-        run: python3 -m pip install --quiet yt-dlp
-      - name: Scan current playlist metadata only
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify video links and data
         run: |
-          yt-dlp --flat-playlist --skip-download --dump-single-json 'https://www.youtube.com/playlist?list=PLEvis3LHS9Ks' > /tmp/playlist.json
-          python3 -c 'import json; d=json.load(open("/tmp/playlist.json")); print(json.dumps([{k:e.get(k) for k in ("id","title","duration","availability","upload_date")} for e in d.get("entries",[])],ensure_ascii=False,indent=2))'
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, json, re
+          from pathlib import Path
+          s=Path('src/data/youtubeVideos.ts').read_text()
+          p=Path('src/data/playlists.ts').read_text()
+          ids=re.findall(r'videoId:\s*"([^"]+)"',s)
+          assert len(ids)==len(set(ids)), 'Duplicate video IDs'
+          for vid in ['SWeMUCBTiZc','S_6V62Esxxk']:
+              row=next(l for l in s.splitlines() if f'videoId: "{vid}"' in l)
+              assert 'laTutorial: 7' in row and 'Biomedical Engineering' in row and 'practiceSheetUnverified: true' in row
+              assert p.count('"'+vid+'"')==1
+              u='https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':'https://www.youtube.com/watch?v='+vid,'format':'json'})
+              with urllib.request.urlopen(u, timeout=15) as r:
+                  data=json.load(r)
+              assert 'תרגול 7' in data['title'] and 'ביו' in data['title']
+              print(vid, data['title'])
+          PY
+      - name: Build website
+        run: |
+          npm ci
+          npm run build
+      - name: Check rendered current course and archive
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in ['dist/teaching/2026-2027/index.html','dist/teaching/index.html']:
+              s=Path(path).read_text()
+              for vid in ['SWeMUCBTiZc','S_6V62Esxxk']:
+                  assert vid in s, (path,vid)
+              assert 'Tutorial 7' in s
+              print(path, 'verified')
+          PY
