@@ -34,7 +34,7 @@ jobs:
           PY
       - name: Build website
         run: |
-          npm ci
+          npm install --no-package-lock --no-audit --no-fund
           npm run build
       - name: Check rendered current course and archive
         run: |
