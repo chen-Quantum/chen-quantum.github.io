@@ -10,6 +10,9 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -34,8 +37,8 @@ jobs:
           PY
       - name: Build website
         run: |
-          npm install --no-package-lock --no-audit --no-fund
-          npm run build
+          pnpm install --frozen-lockfile
+          pnpm run build
       - name: Check rendered current course and archive
         run: |
           python3 - <<'PY'
