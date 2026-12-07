@@ -1,0 +1,38 @@
+name: Temporary teaching metadata audit
+on:
+  push:
+    branches: [audit/teaching-metadata-2026-12-07]
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install yt-dlp
+      - name: Scan metadata only
+        run: |
+          node scripts/sync-teaching-content.mjs --report-only
+          cat reports/teaching-sync/latest.json
+          python - <<'PY'
+          import json, subprocess, urllib.request
+          d=json.load(open('reports/teaching-sync/latest.json'))
+          for p in d['playlists']:
+              for v in p.get('newVideos', []):
+                  id=v['videoId']
+                  url='https://www.youtube.com/watch?v='+id
+                  try:
+                      r=subprocess.run(['yt-dlp','--skip-download','--no-warnings','--dump-single-json','--no-playlist',url],capture_output=True,text=True,timeout=30)
+                      if r.returncode==0:
+                          data=json.loads(r.stdout)
+                          print('DETAIL',json.dumps({k:data.get(k) for k in ['id','title','duration','upload_date','release_date','description','availability','live_status']},ensure_ascii=False))
+                      else: print('DETAIL_ERROR',id,r.stderr[:500])
+                  except Exception as e: print('DETAIL_ERROR',id,str(e))
+                  try:
+                      import urllib.parse
+                      u='https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':url,'format':'json'})
+                      data=json.load(urllib.request.urlopen(u,timeout=15))
+                      print('OEMBED',id,json.dumps({k:data.get(k) for k in ['title','author_name']},ensure_ascii=False))
+                  except Exception as e: print('OEMBED_ERROR',id,str(e))
+          PY
