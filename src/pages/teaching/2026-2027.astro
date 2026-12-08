@@ -1,4 +1,5 @@
 ---
+import { printedBookletPage } from "../../data/bookletPages";
 import { newestNumberedFirst } from "../../data/teachingOrder";
 import Layout from "../../layouts/Layout.astro";
 import TutorialPdfDownloads from "../../components/TutorialPdfDownloads.astro";
@@ -237,10 +238,10 @@ const courses = (
                   <div class="booklet-page-links" aria-label={`Tutorial ${t.number} in the full booklet`}>
                     <span>Full booklet:</span>
                     <a href={`${engineeringNotesEnglishPdf}#page=${t.englishPage}`} target="_blank" rel="noopener">
-                      English p. {t.englishPage} ↗
+                      English p. <bdi dir="ltr">{printedBookletPage(engineeringNotesEnglishPdf, t.englishPage)}</bdi> ↗
                     </a>
                     <a lang="he" dir="rtl" hreflang="he" href={`${engineeringNotesPdf}#page=${t.page}`} target="_blank" rel="noopener">
-                      עברית · עמ' <bdi dir="ltr">{t.page}</bdi> <span aria-hidden="true">↗</span>
+                      עברית · עמ' <bdi dir="ltr">{printedBookletPage(engineeringNotesPdf, t.page)}</bdi> <span aria-hidden="true">↗</span>
                     </a>
                   </div>
                   <div class="tutorial-activity-links">
@@ -276,8 +277,8 @@ const courses = (
         <TutorialPdfDownloads label="the logic and proof methods appendix" englishPdf={engineeringLogicAppendixPdf.en} hebrewPdf={engineeringLogicAppendixPdf.he} />
         <div class="booklet-page-links">
           <span>Full booklet:</span>
-          <a href={`${engineeringNotesEnglishPdf}#page=${engineeringAppendixPages.en}`} target="_blank" rel="noopener">English p. {engineeringAppendixPages.en} ↗</a>
-          <a lang="he" dir="rtl" hreflang="he" href={`${engineeringNotesPdf}#page=${engineeringAppendixPages.he}`} target="_blank" rel="noopener">עברית · עמ' <bdi dir="ltr">{engineeringAppendixPages.he}</bdi> <span aria-hidden="true">↗</span></a>
+          <a href={`${engineeringNotesEnglishPdf}#page=${engineeringAppendixPages.en}`} target="_blank" rel="noopener">English p. <bdi dir="ltr">{printedBookletPage(engineeringNotesEnglishPdf, engineeringAppendixPages.en)}</bdi> ↗</a>
+          <a lang="he" dir="rtl" hreflang="he" href={`${engineeringNotesPdf}#page=${engineeringAppendixPages.he}`} target="_blank" rel="noopener">עברית · עמ' <bdi dir="ltr">{printedBookletPage(engineeringNotesPdf, engineeringAppendixPages.he)}</bdi> <span aria-hidden="true">↗</span></a>
         </div>
       </article>
       <div class="academic-actions mt-6">

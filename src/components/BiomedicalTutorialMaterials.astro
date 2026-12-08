@@ -1,4 +1,5 @@
 ---
+import { printedBookletPage } from "../data/bookletPages";
 import TutorialPdfDownloads from "./TutorialPdfDownloads.astro";
 import { newestNumberedFirst } from "../data/teachingOrder";
 import {
@@ -39,8 +40,8 @@ import {
           )}
           <div class="biomedical-page-links" aria-label={`Biomedical tutorial ${tutorial.number} in the full booklet`}>
             <span>Full booklet:</span>
-            <a lang="he" dir="rtl" hreflang="he" href={`${biomedicalNotesPdf}#page=${tutorial.page}`} target="_blank" rel="noopener">עברית · עמ' <bdi dir="ltr">{tutorial.page}</bdi> <span aria-hidden="true">↗</span></a>
-            <a href={`${biomedicalNotesEnglishPdf}#page=${tutorial.englishPage}`} target="_blank" rel="noopener">English p. {tutorial.englishPage} ↗</a>
+            <a lang="he" dir="rtl" hreflang="he" href={`${biomedicalNotesPdf}#page=${tutorial.page}`} target="_blank" rel="noopener">עברית · עמ' <bdi dir="ltr">{printedBookletPage(biomedicalNotesPdf, tutorial.page)}</bdi> <span aria-hidden="true">↗</span></a>
+            <a href={`${biomedicalNotesEnglishPdf}#page=${tutorial.englishPage}`} target="_blank" rel="noopener">English p. <bdi dir="ltr">{printedBookletPage(biomedicalNotesEnglishPdf, tutorial.englishPage)}</bdi> ↗</a>
           </div>
         </div>
       </li>
