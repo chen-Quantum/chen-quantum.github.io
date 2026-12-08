@@ -39,7 +39,7 @@ import {
           )}
           <div class="biomedical-page-links" aria-label={`Biomedical tutorial ${tutorial.number} in the full booklet`}>
             <span>Full booklet:</span>
-            <a href={`${biomedicalNotesPdf}#page=${tutorial.page}`} target="_blank" rel="noopener">Hebrew p. {tutorial.page} ↗</a>
+            <a lang="he" dir="rtl" hreflang="he" href={`${biomedicalNotesPdf}#page=${tutorial.page}`} target="_blank" rel="noopener">עברית · עמ' <bdi dir="ltr">{tutorial.page}</bdi> <span aria-hidden="true">↗</span></a>
             <a href={`${biomedicalNotesEnglishPdf}#page=${tutorial.englishPage}`} target="_blank" rel="noopener">English p. {tutorial.englishPage} ↗</a>
           </div>
         </div>
@@ -62,3 +62,4 @@ import {
   .biomedical-page-links { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; margin-top: 0.85rem; font-size: 0.75rem; color: #647067; }
   .biomedical-page-links a { color: #1b4e3f; text-decoration: underline; text-underline-offset: 3px; }
 </style>
+

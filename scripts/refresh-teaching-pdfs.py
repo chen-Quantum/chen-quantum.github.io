@@ -331,6 +331,57 @@ def cleanup_remaining_exam_sources(root: Path) -> dict:
     return report
 
 
+def apply_reading_layout(path: Path, language: str, *, full_book: bool) -> bool:
+    """Set viewer preferences without regenerating pages, links or page labels."""
+    direction, lang, spread = {
+        'he': ('R2L', 'he-IL', 'TwoPageLeft'),
+        'en': ('L2R', 'en', 'TwoPageRight'),
+    }[language]
+    with fitz.open(path) as doc:
+        catalog = doc.pdf_catalog()
+        pref_type, pref = doc.xref_get_key(catalog, 'ViewerPreferences')
+        if pref_type == 'xref':
+            pref_xref, direction_key = int(pref.split()[0]), 'Direction'
+        else:
+            pref_xref, direction_key = catalog, 'ViewerPreferences/Direction'
+        settings = [(catalog, 'Lang', 'string', lang),
+                    (pref_xref, direction_key, 'name', '/' + direction)]
+        if full_book:
+            settings.append((catalog, 'PageLayout', 'name', '/' + spread))
+        changed = False
+        for xref, key, kind, value in settings:
+            if doc.xref_get_key(xref, key) != (kind, value):
+                doc.xref_set_key(xref, key, fitz.get_pdf_str(value) if kind == 'string' else value)
+                changed = True
+        if changed:
+            # Only changed catalog/preferences objects are appended to the file.
+            doc.saveIncr()
+        return changed
+
+
+def update_release_reading_layout(root: Path) -> None:
+    materials = root / 'public' / 'materials' / '2026-2027'
+    for track in ('linear-algebra', 'linear-algebra-biomedical'):
+        manifest = materials / track / 'tutorial-downloads.json'
+        data = json.loads(manifest.read_text(encoding='utf-8'))
+        entries = [(lang, entry, True) for lang, entry in data['full_books'].items()]
+        entries.extend((entry['language'], entry, False) for entry in data['files'])
+        changed = 0
+        manifest_changed = False
+        for language, entry, full_book in entries:
+            path = root / 'public' / entry['url'].lstrip('/')
+            changed += apply_reading_layout(path, language, full_book=full_book)
+            checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+            if checksum != entry['sha256']:
+                entry['sha256'] = checksum
+                if 'bytes' in entry:
+                    entry['bytes'] = path.stat().st_size
+                manifest_changed = True
+        if manifest_changed:
+            manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(f'{track}: updated reading direction on {changed} PDFs')
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
@@ -379,7 +430,7 @@ def main():
                                 if any(k in t for k in ['מועד','מיום','ממבחן','צוות','עיבוד','MIT','הוחלף','Spring','המרצים','שאלה']):
                                     snippets.append({'text':t[:220], 'box':[round(v,1) for v in sp['bbox']], 'size':round(sp['size'],1),'color':sp['color']})
                     print(json.dumps({'pdf':fn,'page':pn,'spans':snippets[:30]},ensure_ascii=False))
-        print('PDF release already applied; no binary changes made.')
+        update_release_reading_layout(root)
         return
     manifests=['materials/2026-2027/linear-algebra/tutorial-downloads.json',
                'materials/2026-2027/linear-algebra-biomedical/tutorial-downloads.json']
@@ -406,5 +457,6 @@ def main():
                 assert part[i].get_label()==src[st+i].get_label(),f['url']
             part.close();src.close()
     mark.write_text(json.dumps({'version':MARKER,'files':log},ensure_ascii=False,indent=2)+'\n')
+    update_release_reading_layout(root)
     print(json.dumps(log,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

@@ -239,8 +239,8 @@ const courses = (
                     <a href={`${engineeringNotesEnglishPdf}#page=${t.englishPage}`} target="_blank" rel="noopener">
                       English p. {t.englishPage} ↗
                     </a>
-                    <a href={`${engineeringNotesPdf}#page=${t.page}`} target="_blank" rel="noopener">
-                      Hebrew p. {t.page} ↗
+                    <a lang="he" dir="rtl" hreflang="he" href={`${engineeringNotesPdf}#page=${t.page}`} target="_blank" rel="noopener">
+                      עברית · עמ' <bdi dir="ltr">{t.page}</bdi> <span aria-hidden="true">↗</span>
                     </a>
                   </div>
                   <div class="tutorial-activity-links">
@@ -277,7 +277,7 @@ const courses = (
         <div class="booklet-page-links">
           <span>Full booklet:</span>
           <a href={`${engineeringNotesEnglishPdf}#page=${engineeringAppendixPages.en}`} target="_blank" rel="noopener">English p. {engineeringAppendixPages.en} ↗</a>
-          <a href={`${engineeringNotesPdf}#page=${engineeringAppendixPages.he}`} target="_blank" rel="noopener">Hebrew p. {engineeringAppendixPages.he} ↗</a>
+          <a lang="he" dir="rtl" hreflang="he" href={`${engineeringNotesPdf}#page=${engineeringAppendixPages.he}`} target="_blank" rel="noopener">עברית · עמ' <bdi dir="ltr">{engineeringAppendixPages.he}</bdi> <span aria-hidden="true">↗</span></a>
         </div>
       </article>
       <div class="academic-actions mt-6">
@@ -339,3 +339,4 @@ const courses = (
   }
   @media (prefers-reduced-motion: reduce) { .tutorial-list > li { transition: none; } }
 </style>
+
