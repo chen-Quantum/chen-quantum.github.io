@@ -359,6 +359,89 @@ def apply_reading_layout(path: Path, language: str, *, full_book: bool) -> bool:
         return changed
 
 
+# These booklets use a subset of DejaVu Sans with Identity-H CIDs. XeTeX
+# emitted the number and full stop as one left-to-right text run. Exchange
+# their order in the original run, retaining its font, width and baseline.
+_ENUM_ITEM = re.compile(
+    rb'(?P<before>BT\s*/(?P<font>[A-Za-z0-9]+)\s+(?P<size>[\d.]+)\s+Tf\s+'
+    rb'[-\d.]+\s+[-\d.]+\s+Td\s*\[\s*<)'
+    rb'(?P<digits>001[4-9A-C](?:001[3-9A-C])*)0011(?P<after>>\s*\]\s*TJ\s*ET)',
+    re.IGNORECASE,
+)
+# The trace argument also has a pair of manually typeset item numbers
+# embedded in ordinary prose, following "שני דברים" and preceding "העקבה".
+_INLINE_ITEMS = (
+    re.compile(rb'(?P<before><053F052A0538>[-\d.]+<)(?P<digits>0014)0011'
+               rb'(?P<after>>[-\d.]+<001D05340530053F0528052A>)', re.I),
+    re.compile(rb'(?P<before><052B0528053E0539052B>[-\d.]+<)(?P<digits>0015)0011'
+               rb'(?P<after>>\s*\]\s*TJ)', re.I),
+)
+
+
+def hebrew_item_positions(page: fitz.Page) -> tuple[dict, dict]:
+    """Map printed item slots to their number, distinguishing both glyph orders."""
+    original, corrected = {}, {}
+    for span in page.get_texttrace():
+        if span['font'] != 'DejaVuSans' or abs(span['size'] - 10.9091) > .02:
+            continue
+        chars = span['chars']
+        label = ''.join(chr(c[0]) for c in chars)
+        if not re.fullmatch(r'(?:[1-9]\d*\.|\.[1-9]\d*)', label):
+            continue
+        right = span['bbox'][2]
+        # Outer, boxed, and nested numbered environments in the Hebrew template.
+        if not any(abs(right - column) < .15 for column in (518.7, 506.4, 494.7)):
+            continue
+        slot = (round(right, 1), round(chars[0][2][1], 2))
+        items = corrected if label.startswith('.') else original
+        items[slot] = label.strip('.')
+    return original, corrected
+
+
+def fix_hebrew_item_numbers(path: Path) -> int:
+    """Keep Latin digits LTR within Hebrew labels and place their dot on the left."""
+    total = 0
+    with fitz.open(path) as doc:
+        for page in doc:
+            regular_fonts = {f[4].encode() for f in page.get_fonts()
+                             if f[3].split('+')[-1] == 'DejaVuSans' and f[5] == 'Identity-H'}
+            before, already_correct = hebrew_item_positions(page)
+            numbers = []
+            inlines = 0
+            changed = {}
+            for xref in page.get_contents():
+                stream = doc.xref_stream(xref)
+                def rtl_item(m: re.Match) -> bytes:
+                    if m['font'] not in regular_fonts or abs(float(m['size']) - 10.9091) > .02:
+                        return m[0]
+                    glyphs = m['digits']
+                    number = ''.join(str(int(glyphs[i:i+4], 16) - 0x13)
+                                     for i in range(0, len(glyphs), 4))
+                    numbers.append(number)
+                    return m['before'] + b'0011' + glyphs + m['after']
+                updated = _ENUM_ITEM.sub(rtl_item, stream)
+                if regular_fonts:
+                    for pattern in _INLINE_ITEMS:
+                        updated, count = pattern.subn(rb'\g<before>0011\g<digits>\g<after>', updated)
+                        inlines += count
+                if updated != stream:
+                    changed[xref] = updated
+            if Counter(numbers) != Counter(before.values()):
+                raise ValueError(f'Unmatched printed item in {path.name}, page {page.number + 1}')
+            if not changed:
+                continue
+            for xref, updated in changed.items():
+                doc.update_stream(xref, updated)
+            page = doc.reload_page(page)
+            remaining, actual = hebrew_item_positions(page)
+            if remaining or actual != {**already_correct, **before}:
+                raise ValueError(f'Item moved or changed value in {path.name}, page {page.number + 1}')
+            total += len(numbers) + inlines
+        if total:
+            doc.saveIncr()
+    return total
+
+
 def update_release_reading_layout(root: Path) -> None:
     materials = root / 'public' / 'materials' / '2026-2027'
     for track in ('linear-algebra', 'linear-algebra-biomedical'):
@@ -367,9 +450,12 @@ def update_release_reading_layout(root: Path) -> None:
         entries = [(lang, entry, True) for lang, entry in data['full_books'].items()]
         entries.extend((entry['language'], entry, False) for entry in data['files'])
         changed = 0
+        item_numbers = 0
         manifest_changed = False
         for language, entry, full_book in entries:
             path = root / 'public' / entry['url'].lstrip('/')
+            if language == 'he':
+                item_numbers += fix_hebrew_item_numbers(path)
             changed += apply_reading_layout(path, language, full_book=full_book)
             checksum = hashlib.sha256(path.read_bytes()).hexdigest()
             if checksum != entry['sha256']:
@@ -379,7 +465,7 @@ def update_release_reading_layout(root: Path) -> None:
                 manifest_changed = True
         if manifest_changed:
             manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        print(f'{track}: updated reading direction on {changed} PDFs')
+        print(f'{track}: updated reading direction on {changed} PDFs and corrected {item_numbers} printed item numbers')
 
 
 def main():
