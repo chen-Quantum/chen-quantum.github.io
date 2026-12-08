@@ -5,14 +5,14 @@
     "he": {
       "url": "/materials/2026-2027/linear-algebra-biomedical-notes-he.pdf",
       "pages": 405,
-      "sha256": "a8a33e27d3ebe3a51e5300a8188b256d22604738171bf2c0579b662057b7d34f",
-      "bytes": 5263300
+      "sha256": "0b2c514d03a01c609c54382e280f7997799d4efb39ea18c358804a2d624a167c",
+      "bytes": 5263731
     },
     "en": {
       "url": "/materials/2026-2027/linear-algebra-biomedical-notes-en.pdf",
       "pages": 412,
-      "sha256": "efe3cb69aa3376b808ec95c357c2f5207725042c8b1c6ac665625e8e2dc4d7dc",
-      "bytes": 5423020
+      "sha256": "7f8e7b88d78dd35f1610066e650f1aac887e9c4fd027156997300590478336f9",
+      "bytes": 5423449
     }
   },
   "files": [
@@ -28,8 +28,8 @@
       "pages": 20,
       "original_page_label_start": "3",
       "original_page_label_end": "22",
-      "sha256": "1519dbac8fbbcbfa37cbbac39774cd601ab7a18ce81a8f1a8fe7acbbc9fbee22",
-      "bytes": 287055,
+      "sha256": "37e2c5e0280f68ad03074c162a98d95cc8fe124d50ff2fab8d5f34b929e723c8",
+      "bytes": 287357,
       "internal_links": 0,
       "external_links": 21
     },
@@ -45,8 +45,8 @@
       "pages": 5,
       "original_page_label_start": "23",
       "original_page_label_end": "27",
-      "sha256": "5ab3aae0bb20f46d56f61ca81469fcf72ef0959c55e05fbf2e1fd4bb25de1103",
-      "bytes": 156661,
+      "sha256": "e3b81879589a3925097c92ee00665445b69cdeacb2a0289fe5a7a0693604a878",
+      "bytes": 156964,
       "internal_links": 0,
       "external_links": 5
     },
@@ -62,8 +62,8 @@
       "pages": 17,
       "original_page_label_start": "28",
       "original_page_label_end": "44",
-      "sha256": "35bdc3740b4fb72bd9f11c56d428a82b5994707c73f663595c04a5bd5afcad9a",
-      "bytes": 211018,
+      "sha256": "1ab2d52502e2697eb8d58366b6bc70f746fed8017043ca3fb163ea27d8fc8af6",
+      "bytes": 211321,
       "internal_links": 0,
       "external_links": 17
     },
@@ -79,8 +79,8 @@
       "pages": 20,
       "original_page_label_start": "45",
       "original_page_label_end": "64",
-      "sha256": "a370e927f4eea142f1226cae02dbaa624d3d727e737debdaceda92cd17d00eee",
-      "bytes": 245475,
+      "sha256": "225e54d3668057acfa94259a3d6b370950934af444b4bb6697ffbb384fc1f6aa",
+      "bytes": 245778,
       "internal_links": 0,
       "external_links": 20
     },
@@ -96,8 +96,8 @@
       "pages": 20,
       "original_page_label_start": "65",
       "original_page_label_end": "84",
-      "sha256": "1566c0d21dd092c0b4e6857de2a09ec5ca5ce08e53a98fc283d3a451de53954e",
-      "bytes": 274449,
+      "sha256": "199b8c38347f0a076ab51a0e2cd4e251ba185a4c7391a93179ed00e66a14f578",
+      "bytes": 274752,
       "internal_links": 0,
       "external_links": 20
     },
@@ -113,8 +113,8 @@
       "pages": 21,
       "original_page_label_start": "85",
       "original_page_label_end": "105",
-      "sha256": "21bae3ec068b4d9e77185f9e31e71e39541c37d6165f2c10aee2cd384805392f",
-      "bytes": 234205,
+      "sha256": "2aae93eaa44a7716fe3dd9a51870e3e672d23138f9bde5723e5d36d8ef589be2",
+      "bytes": 234508,
       "internal_links": 0,
       "external_links": 21
     },
@@ -130,8 +130,8 @@
       "pages": 19,
       "original_page_label_start": "106",
       "original_page_label_end": "124",
-      "sha256": "9a73a145ac88c05d12108c18d4c5833037d2a73cc7410cca002c421afef53c20",
-      "bytes": 203096,
+      "sha256": "38e040678dc7c5c7de3210d1b02e64cd9bcae9006868e160ed1759f16849d104",
+      "bytes": 203400,
       "internal_links": 0,
       "external_links": 19
     },
@@ -147,8 +147,8 @@
       "pages": 22,
       "original_page_label_start": "125",
       "original_page_label_end": "146",
-      "sha256": "7bce32b005024ed6efa214ff9283e3fca5f17d8bc2320cb5ad6adfaeebfa140d",
-      "bytes": 227751,
+      "sha256": "f08844e631e810e18be31772d29c0277aef08ff5742ca3e900fb98e9e899f054",
+      "bytes": 228055,
       "internal_links": 0,
       "external_links": 22
     },
@@ -164,8 +164,8 @@
       "pages": 27,
       "original_page_label_start": "147",
       "original_page_label_end": "173",
-      "sha256": "2efec66b0b9347d61b8b71aa4d3b9cae559537e9f59bbcbdacf72c3feda05eeb",
-      "bytes": 297643,
+      "sha256": "b3183243bb3220374cdfb238ccb2acdef4ee7b021b83e1043d674533e1ffa236",
+      "bytes": 297947,
       "internal_links": 0,
       "external_links": 27
     },
@@ -181,8 +181,8 @@
       "pages": 34,
       "original_page_label_start": "174",
       "original_page_label_end": "207",
-      "sha256": "edc7784f884ff23cc1d9c1ab9a1dfde9529657a44bc0b26fc14a6a02c908d8fd",
-      "bytes": 328575,
+      "sha256": "f8af9064de89724087798d0209da45fd75d47ec02e4cc725c7ebb18fd4abdb5e",
+      "bytes": 328879,
       "internal_links": 0,
       "external_links": 34
     },
@@ -198,8 +198,8 @@
       "pages": 25,
       "original_page_label_start": "208",
       "original_page_label_end": "232",
-      "sha256": "210fdc53844bcba40501faf6b0b6c697c7866e16c64fd097d6cd52af22d8a7e1",
-      "bytes": 292505,
+      "sha256": "116d2cda8cb4685c3d2be95f897f6923e31ba8e4e992fd45cc9fc3ae26c8d36e",
+      "bytes": 292809,
       "internal_links": 0,
       "external_links": 25
     },
@@ -215,8 +215,8 @@
       "pages": 25,
       "original_page_label_start": "233",
       "original_page_label_end": "257",
-      "sha256": "a8cd59798c76e04d90bd535e886f9e06ef212c04f6d55cac4ccc3597aa31b965",
-      "bytes": 255354,
+      "sha256": "faa0eed775ae63821b88086f06efc11a3091e89166a98f2fd066e2c21438fb8f",
+      "bytes": 255658,
       "internal_links": 0,
       "external_links": 25
     },
@@ -232,8 +232,8 @@
       "pages": 50,
       "original_page_label_start": "258",
       "original_page_label_end": "307",
-      "sha256": "8439ff0c976e55ca772b50f3bc8251c280d0a7407cad567f7d83a3f06675aeac",
-      "bytes": 370163,
+      "sha256": "89eb78912b0a5af8acd028b21dde402773805f4a15cb57a111fde8ad0cc371fa",
+      "bytes": 370467,
       "internal_links": 0,
       "external_links": 50
     },
@@ -249,8 +249,8 @@
       "pages": 40,
       "original_page_label_start": "308",
       "original_page_label_end": "347",
-      "sha256": "9b3e95838271af6d039c015fba3dcbd51b19b72b46ee15b82078f5fd5c614737",
-      "bytes": 371593,
+      "sha256": "4d08a21bc630255b2123058f742354bace0cfeccad9bbdaa0a6e82c30a1c6899",
+      "bytes": 371897,
       "internal_links": 0,
       "external_links": 40
     },
@@ -266,8 +266,8 @@
       "pages": 18,
       "original_page_label_start": "348",
       "original_page_label_end": "365",
-      "sha256": "7c2637e5fb3da61d3b1a0d26beee3d1b1033006afbe3bddccaaac2f586d855e7",
-      "bytes": 200345,
+      "sha256": "e3c0ddaf30315ef28a2f5af6bade1aa8f3cebad29d49510508bcd8b5ea343846",
+      "bytes": 200649,
       "internal_links": 0,
       "external_links": 18
     },
@@ -283,8 +283,8 @@
       "pages": 37,
       "original_page_label_start": "366",
       "original_page_label_end": "402",
-      "sha256": "f347861acd9054e9bbd4ec4bf18757047b3f659f7b77ced3fa3c5b27c155879e",
-      "bytes": 309209,
+      "sha256": "9e0b8aa077a2bb16cef8f2cc97424e96cf6c1bef5ca72c0749ff7ccf4426473d",
+      "bytes": 309513,
       "internal_links": 0,
       "external_links": 37
     },
@@ -300,8 +300,8 @@
       "pages": 21,
       "original_page_label_start": "3",
       "original_page_label_end": "23",
-      "sha256": "4cd5482ef96e284a7472b3a549ae837b45ba643b43d34c2d07a2ad133ae98d3b",
-      "bytes": 293860,
+      "sha256": "05eedd4f85ba5422b5dbbfe3e6125ebad8a08d388a785d22329d3580f41d3d00",
+      "bytes": 294159,
       "internal_links": 0,
       "external_links": 22
     },
@@ -317,8 +317,8 @@
       "pages": 6,
       "original_page_label_start": "24",
       "original_page_label_end": "29",
-      "sha256": "9949169c3cd0af6a3cbfd856374528b82e0bd26010164462907762b3fe15e7ae",
-      "bytes": 156233,
+      "sha256": "57b07e4bd7851b618a4777b5a86e6568df8db0b0491ba1fb9ed406735b3a9f64",
+      "bytes": 156533,
       "internal_links": 0,
       "external_links": 6
     },
@@ -334,8 +334,8 @@
       "pages": 17,
       "original_page_label_start": "30",
       "original_page_label_end": "46",
-      "sha256": "846391be1b9ed57bdc87087b64e4ec51b3c62af243b13e855355f845b91f3cd8",
-      "bytes": 218287,
+      "sha256": "b119bd45bb24d16ea3ffdef41272ca9683345aac4569e932ed78786a8963279d",
+      "bytes": 218587,
       "internal_links": 0,
       "external_links": 17
     },
@@ -351,8 +351,8 @@
       "pages": 20,
       "original_page_label_start": "47",
       "original_page_label_end": "66",
-      "sha256": "40feb1c11888abbfc6fc31bc1275270a6c5f4e6293a64c87e5e10b49777d5bf9",
-      "bytes": 233679,
+      "sha256": "32c903cdb5251d8ce48289b2dbd0f2b07b0f62fc9ac0e79a4e07f175191a7347",
+      "bytes": 233979,
       "internal_links": 0,
       "external_links": 22
     },
@@ -368,8 +368,8 @@
       "pages": 21,
       "original_page_label_start": "67",
       "original_page_label_end": "87",
-      "sha256": "6372d18c393cddc48e5223f6898e2a463a23f7b170f5f467a039b6a013489b2a",
-      "bytes": 278387,
+      "sha256": "1a03da1fff134e0a8f7f2f6f13b7e3c053b97f1ff54c38978edc9a8ba8be05a3",
+      "bytes": 278687,
       "internal_links": 0,
       "external_links": 21
     },
@@ -385,8 +385,8 @@
       "pages": 19,
       "original_page_label_start": "88",
       "original_page_label_end": "106",
-      "sha256": "b39543b7c348f87c9ef87daf453cf11a75f7881e6106fae2be9d66b7a03f23dd",
-      "bytes": 234813,
+      "sha256": "b9539d47549c1e5375825d6e3ffb1936e843f6cf3f94408c74cde7ea82ff2068",
+      "bytes": 235113,
       "internal_links": 0,
       "external_links": 19
     },
@@ -402,8 +402,8 @@
       "pages": 19,
       "original_page_label_start": "107",
       "original_page_label_end": "125",
-      "sha256": "9c3744fe8df4fa3a25685e6ff635e75904f99138f127044ffcf8b96e16e57411",
-      "bytes": 204462,
+      "sha256": "94b7898119274576c1887db888b7510e4e62b624c17297e354bcd1a6c844b68b",
+      "bytes": 204763,
       "internal_links": 0,
       "external_links": 19
     },
@@ -419,8 +419,8 @@
       "pages": 22,
       "original_page_label_start": "126",
       "original_page_label_end": "147",
-      "sha256": "59396b6d16e84aab90f1a468d2c8417f6f64d06f8d94c3070bd3c6a9d3e11e5b",
-      "bytes": 234617,
+      "sha256": "be87ccfca15368edb2313a06cadf023271d3af0214b22d0caedd5aa1989d1d8f",
+      "bytes": 234918,
       "internal_links": 0,
       "external_links": 22
     },
@@ -436,8 +436,8 @@
       "pages": 26,
       "original_page_label_start": "148",
       "original_page_label_end": "173",
-      "sha256": "23b5f5cdd99b33b34aa11ef3fc0f382045fa2ae62c53d30a88815d686202518c",
-      "bytes": 300343,
+      "sha256": "3d89bfa798b3d21ed6b1f6b9189cfe8d26ec75a069ce8c2b7d00bac6d21ba772",
+      "bytes": 300644,
       "internal_links": 0,
       "external_links": 26
     },
@@ -453,8 +453,8 @@
       "pages": 35,
       "original_page_label_start": "174",
       "original_page_label_end": "208",
-      "sha256": "e484183698741fc03a0f23f4a2e9a3391c9150d0c86efa6560a47bcfe7d7fa44",
-      "bytes": 342678,
+      "sha256": "8c0f4bf92ecae54af7dcfcac70843049b2e341d1ebcd2629868056ed5b0d220e",
+      "bytes": 342979,
       "internal_links": 0,
       "external_links": 35
     },
@@ -470,8 +470,8 @@
       "pages": 25,
       "original_page_label_start": "209",
       "original_page_label_end": "233",
-      "sha256": "d18bd5254db1f19a169ce777258184a23917ff4ed4b62d11d2774e4118e962a0",
-      "bytes": 296585,
+      "sha256": "b33e0757b4ab464a73fcad0dcfc31a99cfe222b429cfc0e49bde2224982f09a9",
+      "bytes": 296886,
       "internal_links": 0,
       "external_links": 25
     },
@@ -487,8 +487,8 @@
       "pages": 25,
       "original_page_label_start": "234",
       "original_page_label_end": "258",
-      "sha256": "2e267ae6ca4bb0216def7c90af76fe50e9dc8e63a2ded54dae69c23017425d48",
-      "bytes": 260084,
+      "sha256": "3828f3c9223700743c699562a535f64f2f3749db56c316249fb72a10464c468d",
+      "bytes": 260385,
       "internal_links": 0,
       "external_links": 25
     },
@@ -504,8 +504,8 @@
       "pages": 52,
       "original_page_label_start": "259",
       "original_page_label_end": "310",
-      "sha256": "dfa34a7d9ddfe464b6594e3dfcc49d9f213a0382f8022bd123d03afbd5d80732",
-      "bytes": 391533,
+      "sha256": "7bfb8f3a248e46a4609b4ba6c0d44224c3228e8a504fa5b3443b10d1401bd54a",
+      "bytes": 391834,
       "internal_links": 0,
       "external_links": 52
     },
@@ -521,8 +521,8 @@
       "pages": 41,
       "original_page_label_start": "311",
       "original_page_label_end": "351",
-      "sha256": "1c08f0d6fffe41e2884820abf2032264e37c8a90353ec120894014b1ac5ce25f",
-      "bytes": 381304,
+      "sha256": "d8bf36bb3b6f2ec28bda6b27459955952e349909be5cfc4d5d53b2993965c4e8",
+      "bytes": 381605,
       "internal_links": 0,
       "external_links": 41
     },
@@ -538,8 +538,8 @@
       "pages": 19,
       "original_page_label_start": "352",
       "original_page_label_end": "370",
-      "sha256": "08686eb52eb53fe4f0aa86736ee413a73ea978f0509b4f1c268350c0b928b4be",
-      "bytes": 203483,
+      "sha256": "fac29f0bf253a9939be286c481b494023a677d334490b1a07e02240e36ad6cd2",
+      "bytes": 203784,
       "internal_links": 0,
       "external_links": 19
     },
@@ -555,8 +555,8 @@
       "pages": 39,
       "original_page_label_start": "371",
       "original_page_label_end": "409",
-      "sha256": "a481e665b58075d574574c5ae95b3b6d4308c1173e1954b4b3e1e1e54ec0ef04",
-      "bytes": 327424,
+      "sha256": "287b3a863dd917c46b206886f93f12557103743d2900e26b4428e7e9e1dddd1b",
+      "bytes": 327725,
       "internal_links": 0,
       "external_links": 39
     }
