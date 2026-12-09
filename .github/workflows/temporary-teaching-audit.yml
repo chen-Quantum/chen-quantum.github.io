@@ -1,0 +1,43 @@
+name: Temporary teaching metadata audit
+on:
+  push:
+    branches: [audit/teaching-metadata-2026-12-09]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet yt-dlp
+      - name: Scan all playlists and verify new candidates
+        shell: python
+        run: |
+          import re, json, subprocess, urllib.request, urllib.parse, concurrent.futures
+          from pathlib import Path
+          p = Path('src/data/playlists.ts').read_text()
+          v = Path('src/data/youtubeVideos.ts').read_text()
+          ids = re.findall(r'videoId:\s*"([\w-]{11})"', v)
+          urls = list(dict.fromkeys(re.findall(r'https://www\.youtube\.com/playlist\?list=[\w-]+',p)))
+          print('DATABASE', len(ids), len(set(ids)), 'PLAYLISTS',len(urls), flush=True)
+          def fetch(args, url):
+              try:
+                  r = subprocess.run(['yt-dlp','--skip-download','--no-warnings','--dump-single-json','--socket-timeout','15','--retries','1']+args+[url],capture_output=True,text=True,timeout=75)
+                  return json.loads(r.stdout) if r.returncode == 0 and r.stdout else {'error':r.stderr.strip()[:400]}
+              except Exception as e: return {'error':str(e)}
+          def scan(url):
+              d=fetch(['--flat-playlist'],url)
+              entries=[{k:e.get(k) for k in ('id','title','duration','upload_date','timestamp','availability','live_status','description')} for e in (d.get('entries') or []) if e]
+              print('PLAYLIST',json.dumps({'url':url,'title':d.get('title'),'error':d.get('error'),'total':len(entries),'new':[e for e in entries if e['id'] not in ids], 'current':entries if url.endswith('PLEvis3LHS9Ks') else []},ensure_ascii=False),flush=True)
+              return [e['id'] for e in entries if e['id'] and e['id'] not in ids]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              candidates=set(i for group in pool.map(scan,urls) for i in group)
+          for i in sorted(candidates):
+              u='https://www.youtube.com/watch?v='+i
+              d=fetch(['--no-playlist'],u)
+              print('DETAIL',i,json.dumps({k:d.get(k) for k in ('id','title','duration','upload_date','timestamp','availability','live_status','description','error')},ensure_ascii=False),flush=True)
+              try:
+                  with urllib.request.urlopen('https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':u,'format':'json'}),timeout=15) as f: o=json.load(f)
+                  print('OEMBED',i,json.dumps({k:o.get(k) for k in ('title','author_name','author_url')},ensure_ascii=False),flush=True)
+              except Exception as e: print('OEMBED_ERROR',i,str(e),flush=True)
