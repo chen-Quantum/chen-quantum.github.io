@@ -59,7 +59,7 @@ const laTutorialNumbers = [13, 12, 11, 10, 9, 8];
 const laGroups = laTutorialNumbers
   .map((n) => ({
     n,
-    videos: linearAlgebraVideos.filter((v) => v.laTutorial === n),
+    videos: linearAlgebraVideos.filter((v) => v.laTutorial === n && v.playlistId !== "PLEvis3LHS9Ks"),
   }))
   .filter((g) => g.videos.length > 0);
 const laExam = linearAlgebraVideos.filter((v) => v.isExamQuestion);
