@@ -1,43 +1,72 @@
-name: Temporary teaching metadata audit
+name: Temporary teaching validation
 on:
   push:
     branches: [audit/teaching-metadata-2026-12-09]
 permissions:
   contents: read
 jobs:
-  scan:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install --quiet yt-dlp
-      - name: Scan all playlists and verify new candidates
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/tests/teaching-order.mjs
+      - run: node scripts/check-teaching-playlists.mjs
+      - run: node scripts/tests/site-discovery.mjs
+      - name: Verify new recording and links
         shell: python
         run: |
-          import re, json, subprocess, urllib.request, urllib.parse, concurrent.futures
+          import re,json
           from pathlib import Path
-          p = Path('src/data/playlists.ts').read_text()
-          v = Path('src/data/youtubeVideos.ts').read_text()
-          ids = re.findall(r'videoId:\s*"([\w-]{11})"', v)
-          urls = list(dict.fromkeys(re.findall(r'https://www\.youtube\.com/playlist\?list=[\w-]+',p)))
-          print('DATABASE', len(ids), len(set(ids)), 'PLAYLISTS',len(urls), flush=True)
-          def fetch(args, url):
+          v=Path('src/data/youtubeVideos.ts').read_text()
+          ids=re.findall(r'videoId:\s*"([\w-]{11})"',v)
+          assert len(ids)==len(set(ids))==97
+          for page,prefix in [('teaching/index.html','archive-current-recordings'),('teaching/2026-2027/index.html','new-recordings')]:
+              h=Path('dist',page).read_text()
+              start=h.index('id="'+prefix+'-biomedical-tutorial-8"')
+              end=h.index('</article>',start)
+              assert 'youtube-nocookie.com/embed/sv5s_fz6FKA' in h[start:end]
+              assert 'https://www.youtube.com/watch?v=sv5s_fz6FKA' in h[start:end]
+              assert '1:38:21' in h[start:end]
+              assert 'A matching practice sheet has not been verified' in h[start:end]
+              assert h.count('data-embed="https://www.youtube-nocookie.com/embed/sv5s_fz6FKA"')==1
+              assert h.count('id="'+prefix+'-biomedical-tutorial-8"')==1
+          intl=Path('dist/teaching/international-engineering/index.html').read_text()
+          assert 'sv5s_fz6FKA' not in intl and 'W9fhbX-Of_k' not in intl
+          archive=Path('dist/teaching/playlists/index.html').read_text()
+          assert 'youtube-nocookie.com/embed/sv5s_fz6FKA' in archive
+          assert 'sv5s_fz6FKA' in Path('dist/search-index.json').read_text()
+          print('PASS: verified recording, track, no duplicate IDs, player, duration, watch link, no PDF inference, archive, search, international isolation')
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - run: python3 -m pip install --quiet yt-dlp
+      - name: Retry missing electrical metadata
+        shell: python
+        run: |
+          import subprocess,json,urllib.request,re
+          i='W9fhbX-Of_k'
+          urls=['https://www.youtube.com/playlist?list=PLEvis3LHS9Ks','https://www.youtube.com/watch?v='+i,'https://www.youtube.com/embed/'+i]
+          p=subprocess.run(['yt-dlp','--skip-download','--flat-playlist','--dump-single-json',urls[0]],capture_output=True,text=True,timeout=60)
+          if p.returncode==0:
+              d=json.loads(p.stdout)
+              print('RETRY_PLAYLIST',json.dumps([{k:e.get(k) for k in ('id','title','duration','upload_date','availability','live_status')} for e in d.get('entries',[]) if e and e.get('id')==i],ensure_ascii=False))
+          for u in urls[1:]:
               try:
-                  r = subprocess.run(['yt-dlp','--skip-download','--no-warnings','--dump-single-json','--socket-timeout','15','--retries','1']+args+[url],capture_output=True,text=True,timeout=75)
-                  return json.loads(r.stdout) if r.returncode == 0 and r.stdout else {'error':r.stderr.strip()[:400]}
-              except Exception as e: return {'error':str(e)}
-          def scan(url):
-              d=fetch(['--flat-playlist'],url)
-              entries=[{k:e.get(k) for k in ('id','title','duration','upload_date','timestamp','availability','live_status','description')} for e in (d.get('entries') or []) if e]
-              print('PLAYLIST',json.dumps({'url':url,'title':d.get('title'),'error':d.get('error'),'total':len(entries),'new':[e for e in entries if e['id'] not in ids], 'current':entries if url.endswith('PLEvis3LHS9Ks') else []},ensure_ascii=False),flush=True)
-              return [e['id'] for e in entries if e['id'] and e['id'] not in ids]
-          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-              candidates=set(i for group in pool.map(scan,urls) for i in group)
-          for i in sorted(candidates):
-              u='https://www.youtube.com/watch?v='+i
-              d=fetch(['--no-playlist'],u)
-              print('DETAIL',i,json.dumps({k:d.get(k) for k in ('id','title','duration','upload_date','timestamp','availability','live_status','description','error')},ensure_ascii=False),flush=True)
-              try:
-                  with urllib.request.urlopen('https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':u,'format':'json'}),timeout=15) as f: o=json.load(f)
-                  print('OEMBED',i,json.dumps({k:o.get(k) for k in ('title','author_name','author_url')},ensure_ascii=False),flush=True)
-              except Exception as e: print('OEMBED_ERROR',i,str(e),flush=True)
+                  req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+                  with urllib.request.urlopen(req,timeout=20) as f: h=f.read().decode('utf8','replace')
+                  m=re.search(r'ytInitialPlayerResponse\s*=\s*',h)
+                  if m:
+                      d=json.JSONDecoder().raw_decode(h[m.end():])[0]
+                      details=d.get('videoDetails',{}); micro=d.get('microformat',{}).get('playerMicroformatRenderer',{})
+                      print('PLAYER_METADATA',json.dumps({'url':u,'playability':d.get('playabilityStatus',{}).get('status'),'videoId':details.get('videoId'),'title':details.get('title'),'lengthSeconds':details.get('lengthSeconds'),'isLive':details.get('isLive'),'uploadDate':micro.get('uploadDate'),'publishDate':micro.get('publishDate')},ensure_ascii=False))
+                  else: print('NO_PLAYER_METADATA',u)
+              except Exception as e: print('METADATA_ERROR',u,str(e))

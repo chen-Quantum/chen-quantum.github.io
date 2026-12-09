@@ -174,10 +174,10 @@ export const teachingPlaylists: TeachingPlaylist[] = [
     title: "אלגברה לינארית להנדסות 2026-2027",
     courseId: "linear-algebra",
     contentType: "tutorial",
-    description: "Tutorials 1–7: biomedical and electrical engineering, recorded in 2026–2027.",
-    videoIds: ["SWeMUCBTiZc", "S_6V62Esxxk", "c9o9GCvNWag", "-J6ucUuA56A", "hGOBsQx1oNY", "rujieps4isc", "rKNRT8A5ymY", "jGjGSJFibiM", "4-6uFqHX-yw", "2tMrNminZ9Y", "KJ9rZ7OP17k", "MYP2y5KKN4s", "ZINkpAfA3dk", "Cc9AKi4tkHs", "Xy7s8vz1kk4", "xL5B6qhW6g0", "QSUn0l4b33w", "lpHbtmZLqZ4"],
+    description: "Tutorials 1–8: biomedical and electrical engineering, recorded in 2026–2027.",
+    videoIds: ["sv5s_fz6FKA", "SWeMUCBTiZc", "S_6V62Esxxk", "c9o9GCvNWag", "-J6ucUuA56A", "hGOBsQx1oNY", "rujieps4isc", "rKNRT8A5ymY", "jGjGSJFibiM", "4-6uFqHX-yw", "2tMrNminZ9Y", "KJ9rZ7OP17k", "MYP2y5KKN4s", "ZINkpAfA3dk", "Cc9AKi4tkHs", "Xy7s8vz1kk4", "xL5B6qhW6g0", "QSUn0l4b33w", "lpHbtmZLqZ4"],
     confidence: "high",
-    notes: "Video titles, IDs and durations retrieved from the instructor-provided YouTube playlist on 2026-10-27, 2026-10-29, 2026-11-03, 2026-11-05, and 2026-11-11. Individual upload date of KJ9rZ7OP17k verified 2026-11-11; dates of 4-6uFqHX-yw and 2tMrNminZ9Y unavailable due to YouTube sign-in restriction. 2026-11-30: three tutorial 6 recordings verified by playlist metadata and oEmbed; individual publication dates and descriptions unavailable. 2026-12-03: two biomedical tutorial 7 recordings verified by playlist metadata; individual publication dates and descriptions unavailable.",
+    notes: "Video titles, IDs and durations retrieved from the instructor-provided YouTube playlist on 2026-10-27, 2026-10-29, 2026-11-03, 2026-11-05, and 2026-11-11. Individual upload date of KJ9rZ7OP17k verified 2026-11-11; dates of 4-6uFqHX-yw and 2tMrNminZ9Y unavailable due to YouTube sign-in restriction. 2026-11-30: three tutorial 6 recordings verified by playlist metadata and oEmbed; individual publication dates and descriptions unavailable. 2026-12-03: two biomedical tutorial 7 recordings verified by playlist metadata; individual publication dates and descriptions unavailable. 2026-12-09: biomedical tutorial 8 Monday verified by playlist metadata and oEmbed; publication date and description unavailable. Electrical tutorial 8 W9fhbX-Of_k withheld pending duration and availability verification.",
   },
 ];
 
