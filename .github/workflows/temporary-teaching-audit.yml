@@ -20,7 +20,9 @@ jobs:
       - run: pnpm build
       - run: node scripts/tests/teaching-order.mjs
       - run: node scripts/check-teaching-playlists.mjs
-      - run: node scripts/tests/site-discovery.mjs
+      - name: Install isolated DOM test dependency
+        run: npm install --prefix "$RUNNER_TEMP/portal-qa" --no-audit --no-fund jsdom@26
+      - run: PORTAL_QA_ROOT="$RUNNER_TEMP/portal-qa" node scripts/tests/site-discovery.mjs
       - name: Verify new recording and links
         shell: python
         run: |
