@@ -49,7 +49,7 @@ import Layout from "../../../layouts/Layout.astro";
   const next = document.querySelector<HTMLButtonElement>("#next")!;
   const lock = document.querySelector<HTMLButtonElement>("#lock")!;
   const submit = form.querySelector<HTMLButtonElement>("button")!;
-  const assets = "/teaching/linear-algebra/algorithms-data/";
+  const assets = "/teaching/linear-algebra/algorithms-data-v2/";
   const utf8 = new TextEncoder();
   const from64 = (raw: string) => Uint8Array.from(atob(raw), (char) => char.charCodeAt(0));
   let open: { name: string; key: CryptoKey; index: Index } | undefined;
