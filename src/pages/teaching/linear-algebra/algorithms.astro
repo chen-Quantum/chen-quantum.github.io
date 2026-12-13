@@ -2,186 +2,310 @@
 import Layout from "../../../layouts/Layout.astro";
 ---
 
-<Layout title="אלגוריתמים באלגברה לינארית" robots="noindex, nofollow">
-  <section class="reader mx-auto max-w-5xl px-6 py-12" lang="he" dir="rtl">
-    <a class="text-link" href="/teaching/2026-2027/">חזרה לחומרי הקורס</a>
-    <h1>אלגוריתמים באלגברה לינארית</h1>
+<Layout title="Linear Algebra Algorithms | אלגוריתמים באלגברה לינארית" robots="noindex, nofollow">
+  <section class="reader mx-auto max-w-5xl px-6 py-12" id="algorithm-library" lang="he" dir="rtl">
+    <div class="reader-top">
+      <a class="text-link" id="back" href="/teaching/2026-2027/" data-en="Back to course materials">חזרה לחומרי הקורס</a>
+      <div class="language" role="group" aria-label="Language / שפה" dir="ltr">
+        <button id="he" type="button" lang="he" aria-pressed="true">עברית</button>
+        <button id="en" type="button" lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+    <h1 id="book-title" data-en="Linear Algebra Algorithms">אלגוריתמים באלגברה לינארית</h1>
     <form id="book-form">
-      <label for="book">חוברת</label>
-      <select id="book" name="book">
-        <option value="practice">אלגוריתמים לתרגול</option>
-        <option value="solutions">אלגוריתמים עם פתרונות</option>
-      </select>
-      <label for="access">סיסמת צפייה</label>
-      <input id="access" type="password" required autocomplete="off" />
-      <button type="submit" class="academic-primary">פתיחת החוברת</button>
+      <div id="chooser">
+        <label for="book" data-en="Booklet">חוברת</label>
+        <select id="book" name="book">
+          <option value="practice" data-en="Independent practice">אלגוריתמים לתרגול</option>
+          <option value="solutions" data-en="Worked solutions">אלגוריתמים עם פתרונות</option>
+        </select>
+      </div>
+      <div class="password-box">
+        <label for="access" data-en="Viewing password">סיסמת צפייה</label>
+        <input id="access" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </div>
+      <button type="submit" class="academic-primary" data-en="Open booklet">פתיחת החוברת</button>
     </form>
     <p id="reader-status" role="status" aria-live="polite"></p>
     <div id="book-reader" hidden>
       <div class="navigation">
-        <button id="previous" type="button">הקודם</button>
-        <label for="folio">עמוד</label>
-        <input id="folio" type="number" min="1" value="1" inputmode="numeric" />
-        <span id="page-count"></span>
-        <button id="next" type="button">הבא</button>
-        <label for="contents">תוכן עניינים</label>
-        <select id="contents"></select>
-        <button id="lock" type="button">נעילה</button>
+        <div class="choose-section">
+          <label for="contents" data-en="Table of contents">תוכן עניינים</label>
+          <select id="contents"></select>
+        </div>
+        <div class="paging">
+          <button id="previous" type="button" data-en="Previous">הקודם</button>
+          <label for="folio" data-en="Page">עמוד</label>
+          <input id="folio" type="number" min="1" value="1" inputmode="numeric" />
+          <span id="page-count"></span>
+          <button id="next" type="button" data-en="Next">הבא</button>
+          <button id="lock" type="button" data-en="Lock">נעילה</button>
+        </div>
       </div>
-      <canvas id="sheet" role="img" aria-label="עמוד בחוברת"></canvas>
+      <div class="paper" id="paper">
+        <canvas id="sheet" role="img" aria-label="עמוד בחוברת"></canvas>
+        <div id="paper-links"></div>
+      </div>
+      <a class="text-link" id="more" href="#" hidden target="_blank" rel="noopener noreferrer" data-en="Further reading">לקריאה נוספת</a>
     </div>
   </section>
 </Layout>
 
 <script>
-  type Index = { pages: [number, number, number][]; toc: [string, number][] };
+  type Index = {
+    pages: [number, number, number][];
+    toc: [string, number][];
+    links: [number, number, number, number, number][][];
+    urls: string[];
+    extras?: Record<string, string>;
+  };
   type Edition = { salt: string; index: string };
-  const form = document.querySelector<HTMLFormElement>("#book-form")!;
-  const book = document.querySelector<HTMLSelectElement>("#book")!;
-  const access = document.querySelector<HTMLInputElement>("#access")!;
-  const status = document.querySelector<HTMLElement>("#reader-status")!;
-  const reader = document.querySelector<HTMLElement>("#book-reader")!;
-  const sheet = document.querySelector<HTMLCanvasElement>("#sheet")!;
+  type Session = { name: string; key: CryptoKey; index: Index; material: CryptoKey };
+  const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = el("algorithm-library");
+  const form = el<HTMLFormElement>("book-form");
+  const book = el<HTMLSelectElement>("book");
+  const access = el<HTMLInputElement>("access");
+  const status = el("reader-status");
+  const reader = el("book-reader");
+  const sheet = el<HTMLCanvasElement>("sheet");
   const context = sheet.getContext("2d")!;
-  const folio = document.querySelector<HTMLInputElement>("#folio")!;
-  const contents = document.querySelector<HTMLSelectElement>("#contents")!;
-  const previous = document.querySelector<HTMLButtonElement>("#previous")!;
-  const next = document.querySelector<HTMLButtonElement>("#next")!;
-  const lock = document.querySelector<HTMLButtonElement>("#lock")!;
-  const submit = form.querySelector<HTMLButtonElement>("button")!;
-  const assets = "/teaching/linear-algebra/algorithms-data-v2/";
+  const folio = el<HTMLInputElement>("folio");
+  const contents = el<HTMLSelectElement>("contents");
+  const previous = el<HTMLButtonElement>("previous");
+  const next = el<HTMLButtonElement>("next");
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const links = el("paper-links");
+  const more = el<HTMLAnchorElement>("more");
+  const base = "/teaching/linear-algebra/algorithms-data-v3/";
   const utf8 = new TextEncoder();
-  const from64 = (raw: string) => Uint8Array.from(atob(raw), (char) => char.charCodeAt(0));
-  let open: { name: string; key: CryptoKey; index: Index } | undefined;
+  const from64 = (raw: string) => Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+  const url = new URL(location.href);
+  const practiceOnly = url.searchParams.get("book") === "practice";
+  if (practiceOnly) { book.value = "practice"; el("chooser").hidden = true; }
+  const labels = Array.from(root.querySelectorAll<HTMLElement>("[data-en]"), node =>
+    ({ node, he: node.textContent, en: node.dataset.en! }));
+  let language: "he" | "en" = url.searchParams.get("lang") === "en" ? "en" : "he";
+  const say = (he: string, en: string) => language === "en" ? en : he;
+  let active: Session | undefined;
   let current = 1;
   let generation = 0;
   let cached: { number: number; data: Promise<ArrayBuffer> } | undefined;
 
-  async function decrypt(bytes: Uint8Array<ArrayBuffer>, key: CryptoKey, aad: string) {
-    return crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: bytes.slice(0, 12), additionalData: utf8.encode(aad) },
-      key,
-      bytes.slice(12),
-    );
+  function localize() {
+    root.lang = language;
+    root.dir = language === "he" ? "rtl" : "ltr";
+    for (const label of labels) label.node.textContent = label[language];
+    for (const id of ["he","en"]) el(id).setAttribute("aria-pressed", String(id === language));
+    document.title = el("book-title").textContent + " | Chen Gadi";
+    el<HTMLAnchorElement>("back").href = say("/teaching/2026-2027/", "/teaching/international-engineering/");
+    sheet.setAttribute("aria-label", say("עמוד בחוברת", "Booklet page"));
   }
+  localize();
 
+  function erasePage() {
+    sheet.width = sheet.height = 1;
+    links.replaceChildren();
+    el("paper").hidden = true;
+    more.hidden = true;
+    more.removeAttribute("href");
+  }
   function close() {
     ++generation;
-    open = undefined;
-    cached = undefined;
-    sheet.width = 1;
-    sheet.height = 1;
+    active = cached = undefined;
+    erasePage();
+    contents.replaceChildren();
     reader.hidden = true;
-    access.value = "";
-    status.textContent = "";
+    form.hidden = false;
+    access.value = status.textContent = "";
+    submit.disabled = false;
+  }
+  const decrypt = (bytes: Uint8Array<ArrayBuffer>, key: CryptoKey, aad: string) =>
+    crypto.subtle.decrypt({name: "AES-GCM", iv: bytes.slice(0,12), additionalData: utf8.encode(aad)}, key, bytes.slice(12));
+
+  function linkPage(index: Index, page: number) {
+    for (const [x,y,w,h,target] of index.links[page - 1]) {
+      const a = document.createElement("a");
+      const position = (v: number) => (v / 100) + "%";
+      Object.assign(a.style, {position:"absolute", left:position(x), top:position(y), width:position(w), height:position(h)});
+      if (target > 0) {
+        a.href = "#page-" + target;
+        a.title = index.toc.filter(([,n]) => n === target).at(-1)?.[0] || say("עמוד ", "Page ") + target;
+        a.onclick = (e) => { e.preventDefault(); void show(target, true); };
+      } else {
+        const dest = new URL(index.urls[-target-1]);
+        if (dest.protocol !== "https:") continue;
+        a.href = dest.href;
+        a.rel = "noopener noreferrer";
+        a.target = "_blank";
+        a.title = dest.pathname.includes("biomedical") ? say("חוברת ביו-רפואה","Biomedical Engineering")
+          : dest.pathname.includes("engineering") ? say("חוברת חשמל","Electrical Engineering") : say("לקריאה נוספת","Further reading");
+        if (dest.hash.startsWith("#page=")) a.title += say(", עמוד בקובץ ", ", PDF page ") + dest.hash.slice(6);
+      }
+      a.setAttribute("aria-label", a.title);
+      links.append(a);
+    }
+    const extra = index.extras?.[String(page)];
+    if (extra?.startsWith("https://")) { more.href = extra; more.hidden = false; }
   }
 
-  async function show(page: number) {
-    const active = open;
-    if (!active || !Number.isInteger(page) || page < 1 || page > active.index.pages.length) {
+  async function show(page: number, scroll = false) {
+    const session = active;
+    if (!session || !Number.isInteger(page) || page < 1 || page > session.index.pages.length) {
       folio.value = String(current);
       return;
     }
     const request = ++generation;
-    const [pack, start, length] = active.index.pages[page - 1];
+    const [pack, start, length] = session.index.pages[page - 1];
     current = page;
     folio.value = String(page);
     previous.disabled = page === 1;
-    next.disabled = page === active.index.pages.length;
+    next.disabled = page === session.index.pages.length;
     contents.value = String(page);
-    status.textContent = "טוען עמוד…";
+    status.textContent = say("טוען עמוד…","Loading page…");
+    links.replaceChildren();
     try {
       if (cached?.number !== pack) {
-        const data = fetch(assets + active.name + "-" + pack + ".bin").then((response) => {
-          if (!response.ok) throw new Error("Page unavailable");
+        const data = fetch(base + session.name + "-" + pack + ".bin").then(response => {
+          if (!response.ok) throw new Error("Missing page");
           return response.arrayBuffer();
         });
-        cached = { number: pack, data };
+        cached = {number: pack, data};
       }
       const data = await cached.data;
-      const bytes = await decrypt(new Uint8Array(data.slice(start, start + length)), active.key, active.name + ":" + page);
-      const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/webp" }));
+      const bytes = await decrypt(new Uint8Array(data.slice(start,start+length)), session.key, session.name+":"+page);
+      const bitmap = await createImageBitmap(new Blob([bytes], { type:"image/webp" }));
       try {
         if (generation !== request) return;
+        erasePage();
         sheet.width = bitmap.width;
         sheet.height = bitmap.height;
-        context.drawImage(bitmap, 0, 0);
-        sheet.setAttribute("aria-label", "עמוד " + page + " מתוך " + active.index.pages.length);
+        context.drawImage(bitmap,0,0);
+        sheet.setAttribute("aria-label",say("עמוד ","Page ")+page+say(" מתוך "," of ")+session.index.pages.length);
+        linkPage(session.index,page);
+        el("paper").hidden = false;
         status.textContent = "";
+        if (scroll) reader.scrollIntoView({block:"start"});
       } finally {
         bitmap.close();
       }
     } catch {
       if (generation === request) {
         cached = undefined;
-        sheet.width = 1;
-        sheet.height = 1;
-        status.textContent = "טעינת העמוד נכשלה. בחרו את מספר העמוד שוב או פתחו מחדש את החוברת.";
+        erasePage();
+        status.textContent = say("טעינת העמוד נכשלה. בחרו שוב עמוד.","Could not load this page. Choose a page to retry.");
       }
     }
   }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const password = access.value;
+  async function unlock(source: string | CryptoKey, page = 1) {
     close();
     const request = generation;
-    const name = book.value;
+    const name = (practiceOnly ? "practice" : book.value) + (language === "en" ? "-en" : "");
     submit.disabled = true;
-    status.textContent = "פותח את החוברת…";
-    let encrypted: Edition;
+    status.textContent = say("פותח את החוברת…","Opening booklet…");
     try {
-      const response = await fetch(assets + "editions.json");
-      if (!response.ok) throw new Error("Index unavailable");
-      const editions = (await response.json()) as Record<string, Edition>;
-      encrypted = editions[name];
-    } catch {
-      if (generation === request) status.textContent = "החוברת אינה זמינה כרגע. נסו שוב.";
-      submit.disabled = false;
-      return;
-    }
-    try {
-      const material = await crypto.subtle.importKey("raw", utf8.encode(password), "PBKDF2", false, ["deriveKey"]);
-      const key = await crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: from64(encrypted.salt), iterations: 600000, hash: "SHA-256" },
-        material, { name: "AES-GCM", length: 256 }, false, ["decrypt"],
-      );
-      const data = await decrypt(from64(encrypted.index), key, name + ":index");
+      const response = await fetch(base + name + ".json");
+      if (!response.ok) throw new Error("Missing index");
+      const ed = await response.json() as Edition;
+      const material = typeof source === "string" ?
+        await crypto.subtle.importKey("raw",utf8.encode(source),"PBKDF2",false,["deriveKey"]) : source;
+      const key = await crypto.subtle.deriveKey({
+        name:"PBKDF2", salt:from64(ed.salt), iterations:600000, hash:"SHA-256"
+      },material,{name:"AES-GCM",length:256},false,["decrypt"]);
+      const data = await decrypt(from64(ed.index),key,name+":index");
       if (generation !== request) return;
       const index = JSON.parse(new TextDecoder().decode(data)) as Index;
-      open = { name, key, index };
-      contents.replaceChildren(new Option("בחירת סעיף", ""));
-      for (const [title, page] of index.toc) contents.add(new Option(title, String(page)));
+      active = {name,key,index,material};
+      contents.replaceChildren();
+      let group = document.createElement("optgroup");
+      group.label = say("תפריט","Menu");
+      contents.append(group);
+      index.toc.forEach(([title,n],i) => {
+        if (i>=4 && index.toc[i+1]?.[1]===n) {
+          group = document.createElement("optgroup");
+          group.label = title;
+          contents.append(group);
+        } else {
+          group.append(new Option(title, String(n)));
+        }
+      });
       folio.max = String(index.pages.length);
-      document.querySelector("#page-count")!.textContent = "מתוך " + index.pages.length;
+      el("page-count").textContent = say("מתוך ","of ") + index.pages.length;
       reader.hidden = false;
-      await show(1);
-    } catch {
-      if (generation === request) status.textContent = "סיסמת הצפייה לא מתאימה לחוברת שבחרתם.";
-    } finally {
+      form.hidden = true;
       submit.disabled = false;
+      await show(page);
+    } catch (e) {
+      if (generation !== request) return;
+      submit.disabled = false;
+      status.textContent = e instanceof DOMException && e.name === "OperationError"
+        ? say("סיסמת הצפייה לא מתאימה לחוברת שבחרתם.","The viewing password does not match this booklet.")
+        : say("החוברת אינה זמינה כרגע. נסו שוב.","The booklet is unavailable. Please try again.");
     }
-  });
-
-  book.addEventListener("change", close);
-  lock.addEventListener("click", () => { close(); access.focus(); });
-  previous.addEventListener("click", () => void show(current - 1));
-  next.addEventListener("click", () => void show(current + 1));
+  }
+  form.addEventListener("submit", event => {event.preventDefault(); void unlock(access.value.trim());});
+  for (const lang of ["he","en"] as const) {
+    el(lang).addEventListener("click", () => {
+      if (language === lang) return;
+      language = lang;
+      url.searchParams.set("lang", lang);
+      history.replaceState(null, "", url);
+      localize();
+      if (active) void unlock(active.material,current);
+      else if (submit.disabled) close();
+      else status.textContent = "";
+    });
+  }
+  book.addEventListener("change",close);
+  el("lock").addEventListener("click", () => {close();access.focus();});
+  previous.addEventListener("click", () => void show(current-1));
+  next.addEventListener("click", () => void show(current+1));
   folio.addEventListener("change", () => void show(Number(folio.value)));
-  contents.addEventListener("change", () => { if (contents.value) void show(Number(contents.value)); });
-  window.addEventListener("pagehide", close);
+  contents.addEventListener("change", () => void show(Number(contents.value)));
+  window.addEventListener("pagehide",close);
 </script>
 
 <style>
-  .reader h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); font-weight: 700; margin-block: 1.25rem; }
-  form, .navigation { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-  label { font-weight: 600; }
-  input, select, .navigation button { border: 1px solid #758782; border-radius: .45rem; padding: .4rem .55rem; }
-  #access { direction: ltr; max-width: 100%; }
-  #contents { max-width: min(100%, 26rem); }
-  #folio { width: 5rem; }
-  button:disabled { opacity: .55; }
-  #reader-status { min-height: 1.5em; margin-block: .85rem; }
-  canvas { display: block; width: min(100%, 820px); height: auto; margin: 1rem auto 0; background: white; box-shadow: 0 0 0 1px #bbc8c3; }
-  @media print { #book-reader { display: none !important; } }
+  .reader [hidden] { display:none !important; }
+  .reader-top, .paging, .navigation, form, .choose-section { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; }
+  .reader-top { justify-content:space-between; }
+  .reader h1 { font-size:clamp(1.8rem,5vw,3rem); line-height:1.15; font-weight:700; margin-block:1.3rem; }
+  .language { display:inline-flex; border:1px solid #729087; border-radius:.6rem; overflow:hidden; }
+  .language button { padding:.5rem .9rem; font-weight:600; min-height:42px; }
+  .language button[aria-pressed="true"] { background:#145a53; color:white; }
+  .reader :focus-visible { outline:3px solid #c98d35; outline-offset:2px; }
+  .language button:focus-visible { outline-offset:-4px; }
+  .reader button:not(:disabled), .reader select { cursor:pointer; }
+  .reader button:disabled { opacity:.45; }
+  form { align-items:flex-end; gap:1rem; }
+  form > div { display:grid; gap:.4rem; min-width:0; }
+  label { font-weight:600; }
+  input, select, .navigation button { border:1px solid #758782; border-radius:.45rem; padding:.4rem .55rem; min-height:42px; max-width:100%; font:inherit; color:inherit; background:transparent; }
+  select option, select optgroup { color:#182f42; background:#fff; }
+  #access { direction:ltr; width:17rem; }
+  #contents { width:min(100%,35rem); flex:1 1 18rem; min-width:0; }
+  #folio { width:4.25rem; direction:ltr; text-align:center; }
+  #reader-status { min-height:1.4em; margin-block:.5rem; }
+  #book-reader { scroll-margin-top:5rem; }
+  .navigation { max-width:840px; margin:auto; justify-content:space-between; gap:.7rem; }
+  .choose-section { flex:1 1 100%; min-width:0; }
+  .paging { width:100%; }
+  #lock { margin-inline-start:auto; }
+  .paper { position:relative; width:min(100%,840px); margin:1rem auto; background:white; box-shadow:0 0 0 1px #bbc8c3; }
+  canvas { display:block; width:100%; height:auto; }
+  #paper-links :global(a:hover), #paper-links :global(a:focus-visible) { background:#18857820; box-shadow:0 0 0 1px #168577; }
+  @media(max-width:620px) {
+    .reader { padding:1.65rem .9rem; }
+    form > div, form > button { width:100%; }
+    #access, #book { width:100%; min-width:0; }
+    .paging { gap:.38rem; font-size:.9rem; }
+    .paging button { padding:.35rem .46rem; }
+    #folio { width:3.4rem; padding:.2rem; }
+    .choose-section { display:grid; grid-template-columns:minmax(0,1fr); gap:.3rem; }
+    #contents { width:100%; }
+    .reader-top { font-size:.9rem; }
+    .language button { padding:.4rem .7rem; }
+  }
+  @media print { #book-reader { display:none !important; } }
 </style>
