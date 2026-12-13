@@ -1,0 +1,187 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout title="אלגוריתמים באלגברה לינארית" robots="noindex, nofollow">
+  <section class="reader mx-auto max-w-5xl px-6 py-12" lang="he" dir="rtl">
+    <a class="text-link" href="/teaching/2026-2027/">חזרה לחומרי הקורס</a>
+    <h1>אלגוריתמים באלגברה לינארית</h1>
+    <form id="book-form">
+      <label for="book">חוברת</label>
+      <select id="book" name="book">
+        <option value="practice">אלגוריתמים לתרגול</option>
+        <option value="solutions">אלגוריתמים עם פתרונות</option>
+      </select>
+      <label for="access">סיסמת צפייה</label>
+      <input id="access" type="password" required autocomplete="off" />
+      <button type="submit" class="academic-primary">פתיחת החוברת</button>
+    </form>
+    <p id="reader-status" role="status" aria-live="polite"></p>
+    <div id="book-reader" hidden>
+      <div class="navigation">
+        <button id="previous" type="button">הקודם</button>
+        <label for="folio">עמוד</label>
+        <input id="folio" type="number" min="1" value="1" inputmode="numeric" />
+        <span id="page-count"></span>
+        <button id="next" type="button">הבא</button>
+        <label for="contents">תוכן עניינים</label>
+        <select id="contents"></select>
+        <button id="lock" type="button">נעילה</button>
+      </div>
+      <canvas id="sheet" role="img" aria-label="עמוד בחוברת"></canvas>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  type Index = { pages: [number, number, number][]; toc: [string, number][] };
+  type Edition = { salt: string; index: string };
+  const form = document.querySelector<HTMLFormElement>("#book-form")!;
+  const book = document.querySelector<HTMLSelectElement>("#book")!;
+  const access = document.querySelector<HTMLInputElement>("#access")!;
+  const status = document.querySelector<HTMLElement>("#reader-status")!;
+  const reader = document.querySelector<HTMLElement>("#book-reader")!;
+  const sheet = document.querySelector<HTMLCanvasElement>("#sheet")!;
+  const context = sheet.getContext("2d")!;
+  const folio = document.querySelector<HTMLInputElement>("#folio")!;
+  const contents = document.querySelector<HTMLSelectElement>("#contents")!;
+  const previous = document.querySelector<HTMLButtonElement>("#previous")!;
+  const next = document.querySelector<HTMLButtonElement>("#next")!;
+  const lock = document.querySelector<HTMLButtonElement>("#lock")!;
+  const submit = form.querySelector<HTMLButtonElement>("button")!;
+  const assets = "/teaching/linear-algebra/algorithms-data/";
+  const utf8 = new TextEncoder();
+  const from64 = (raw: string) => Uint8Array.from(atob(raw), (char) => char.charCodeAt(0));
+  let open: { name: string; key: CryptoKey; index: Index } | undefined;
+  let current = 1;
+  let generation = 0;
+  let cached: { number: number; data: Promise<ArrayBuffer> } | undefined;
+
+  async function decrypt(bytes: Uint8Array<ArrayBuffer>, key: CryptoKey, aad: string) {
+    return crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: bytes.slice(0, 12), additionalData: utf8.encode(aad) },
+      key,
+      bytes.slice(12),
+    );
+  }
+
+  function close() {
+    ++generation;
+    open = undefined;
+    cached = undefined;
+    sheet.width = 1;
+    sheet.height = 1;
+    reader.hidden = true;
+    access.value = "";
+    status.textContent = "";
+  }
+
+  async function show(page: number) {
+    const active = open;
+    if (!active || !Number.isInteger(page) || page < 1 || page > active.index.pages.length) {
+      folio.value = String(current);
+      return;
+    }
+    const request = ++generation;
+    const [pack, start, length] = active.index.pages[page - 1];
+    current = page;
+    folio.value = String(page);
+    previous.disabled = page === 1;
+    next.disabled = page === active.index.pages.length;
+    contents.value = String(page);
+    status.textContent = "טוען עמוד…";
+    try {
+      if (cached?.number !== pack) {
+        const data = fetch(assets + active.name + "-" + pack + ".bin").then((response) => {
+          if (!response.ok) throw new Error("Page unavailable");
+          return response.arrayBuffer();
+        });
+        cached = { number: pack, data };
+      }
+      const data = await cached.data;
+      const bytes = await decrypt(new Uint8Array(data.slice(start, start + length)), active.key, active.name + ":" + page);
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/webp" }));
+      try {
+        if (generation !== request) return;
+        sheet.width = bitmap.width;
+        sheet.height = bitmap.height;
+        context.drawImage(bitmap, 0, 0);
+        sheet.setAttribute("aria-label", "עמוד " + page + " מתוך " + active.index.pages.length);
+        status.textContent = "";
+      } finally {
+        bitmap.close();
+      }
+    } catch {
+      if (generation === request) {
+        cached = undefined;
+        sheet.width = 1;
+        sheet.height = 1;
+        status.textContent = "טעינת העמוד נכשלה. בחרו את מספר העמוד שוב או פתחו מחדש את החוברת.";
+      }
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const password = access.value;
+    close();
+    const request = generation;
+    const name = book.value;
+    submit.disabled = true;
+    status.textContent = "פותח את החוברת…";
+    let encrypted: Edition;
+    try {
+      const response = await fetch(assets + "editions.json");
+      if (!response.ok) throw new Error("Index unavailable");
+      const editions = (await response.json()) as Record<string, Edition>;
+      encrypted = editions[name];
+    } catch {
+      if (generation === request) status.textContent = "החוברת אינה זמינה כרגע. נסו שוב.";
+      submit.disabled = false;
+      return;
+    }
+    try {
+      const material = await crypto.subtle.importKey("raw", utf8.encode(password), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: from64(encrypted.salt), iterations: 600000, hash: "SHA-256" },
+        material, { name: "AES-GCM", length: 256 }, false, ["decrypt"],
+      );
+      const data = await decrypt(from64(encrypted.index), key, name + ":index");
+      if (generation !== request) return;
+      const index = JSON.parse(new TextDecoder().decode(data)) as Index;
+      open = { name, key, index };
+      contents.replaceChildren(new Option("בחירת סעיף", ""));
+      for (const [title, page] of index.toc) contents.add(new Option(title, String(page)));
+      folio.max = String(index.pages.length);
+      document.querySelector("#page-count")!.textContent = "מתוך " + index.pages.length;
+      reader.hidden = false;
+      await show(1);
+    } catch {
+      if (generation === request) status.textContent = "סיסמת הצפייה לא מתאימה לחוברת שבחרתם.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  book.addEventListener("change", close);
+  lock.addEventListener("click", () => { close(); access.focus(); });
+  previous.addEventListener("click", () => void show(current - 1));
+  next.addEventListener("click", () => void show(current + 1));
+  folio.addEventListener("change", () => void show(Number(folio.value)));
+  contents.addEventListener("change", () => { if (contents.value) void show(Number(contents.value)); });
+  window.addEventListener("pagehide", close);
+</script>
+
+<style>
+  .reader h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); font-weight: 700; margin-block: 1.25rem; }
+  form, .navigation { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  label { font-weight: 600; }
+  input, select, .navigation button { border: 1px solid #758782; border-radius: .45rem; padding: .4rem .55rem; }
+  #access { direction: ltr; max-width: 100%; }
+  #contents { max-width: min(100%, 26rem); }
+  #folio { width: 5rem; }
+  button:disabled { opacity: .55; }
+  #reader-status { min-height: 1.5em; margin-block: .85rem; }
+  canvas { display: block; width: min(100%, 820px); height: auto; margin: 1rem auto 0; background: white; box-shadow: 0 0 0 1px #bbc8c3; }
+  @media print { #book-reader { display: none !important; } }
+</style>
