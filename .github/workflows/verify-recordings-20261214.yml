@@ -1,4 +1,4 @@
-name: Temporary teaching metadata verification
+name: Temporary teaching build verification
 on:
   push:
     branches: [sync/recordings-2026-12-14-evening]
@@ -6,37 +6,48 @@ on:
 permissions:
   contents: read
 jobs:
-  scan:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install --quiet yt-dlp
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Scan registered playlists
-        run: |
-          node scripts/sync-teaching-content.mjs
-          cat reports/teaching-sync/latest.json
-      - name: Verify new candidates individually (metadata only)
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/tests/teaching-order.mjs && node scripts/check-teaching-playlists.mjs
+      - name: Verify recording and existing links
         run: |
           python3 - <<'PY'
-          import json, subprocess, urllib.request, urllib.parse
-          r=json.load(open('reports/teaching-sync/latest.json'))
-          ids={v['videoId'] for p in r['playlists'] if p.get('ok') for v in p['newVideos']}
-          for id in sorted(ids):
-              if not id or len(id)!=11: continue
-              url='https://www.youtube.com/watch?v='+id
-              try:
-                  p=subprocess.run(['yt-dlp','--skip-download','--no-playlist','--no-warnings','--dump-single-json',url],capture_output=True,text=True,timeout=45)
-                  if p.returncode==0:
-                      d=json.loads(p.stdout)
-                      print('DETAIL',json.dumps({k:d.get(k) for k in ('id','title','duration','upload_date','release_date','availability','live_status','description','channel_id')},ensure_ascii=False))
-                  else: print('DETAIL_ERROR',id,p.stderr[-500:])
-              except Exception as e: print('DETAIL_ERROR',id,str(e))
-              try:
-                  d=json.load(urllib.request.urlopen('https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':url,'format':'json'}),timeout=12))
-                  print('OEMBED',id,json.dumps({k:d.get(k) for k in ('title','author_name','author_url')},ensure_ascii=False))
-              except Exception as e: print('OEMBED_ERROR',id,str(e))
+          import re,json,pathlib
+          src=pathlib.Path('src/data/youtubeVideos.ts').read_text()
+          ids=re.findall(r'videoId:\s*"([^"]+)"',src)
+          assert len(ids)==len(set(ids))==98
+          assert len(re.findall(r'videoId: "gqhfnsazGlg"',src))==1
+          pl=pathlib.Path('src/data/playlists.ts').read_text()
+          assert pl.count('"gqhfnsazGlg"')==1
+          row=next(l for l in src.splitlines() if 'videoId: "gqhfnsazGlg"' in l)
+          for fragment in ['laTutorial: 8','track: "Biomedical Engineering"','durationSeconds: 3165','duration: "52:45"','practiceSheetUnverified: true']:
+              assert fragment in row,fragment
+          for f,prefix in [('dist/teaching/2026-2027/index.html','new-recordings'),('dist/teaching/index.html','archive-current-recordings')]:
+              s=pathlib.Path(f).read_text()
+              start=s.index('id="'+prefix+'-biomedical-tutorial-8"')
+              end=s.index('</article>',start)
+              chunk=s[start:end]
+              assert 'youtube-nocookie.com/embed/gqhfnsazGlg' in chunk
+              assert 'youtube-nocookie.com/embed/sv5s_fz6FKA' in chunk
+              assert '52:45' in chunk
+              assert 'data-video-practice="gqhfnsazGlg"' not in s
+              assert 'W9fhbX-Of_k' not in s
+          archive=pathlib.Path('dist/teaching/playlists/index.html').read_text()
+          assert 'youtube-nocookie.com/embed/gqhfnsazGlg' in archive
+          intl=pathlib.Path('dist/teaching/international-engineering/index.html').read_text()
+          assert 'gqhfnsazGlg' not in intl
+          search=pathlib.Path('dist/search-index.json').read_text()
+          assert 'gqhfnsazGlg' in search
+          print('PASS: 98 unique IDs, track, duration, separate tutorial 8 player, archive, search, no unverified PDF or international recording')
           PY
