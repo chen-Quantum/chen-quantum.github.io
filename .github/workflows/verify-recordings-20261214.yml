@@ -1,0 +1,42 @@
+name: Temporary teaching metadata verification
+on:
+  push:
+    branches: [sync/recordings-2026-12-14-evening]
+    paths: [.github/workflows/verify-recordings-20261214.yml]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet yt-dlp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Scan registered playlists
+        run: |
+          node scripts/sync-teaching-content.mjs
+          cat reports/teaching-sync/latest.json
+      - name: Verify new candidates individually (metadata only)
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, urllib.request, urllib.parse
+          r=json.load(open('reports/teaching-sync/latest.json'))
+          ids={v['videoId'] for p in r['playlists'] if p.get('ok') for v in p['newVideos']}
+          for id in sorted(ids):
+              if not id or len(id)!=11: continue
+              url='https://www.youtube.com/watch?v='+id
+              try:
+                  p=subprocess.run(['yt-dlp','--skip-download','--no-playlist','--no-warnings','--dump-single-json',url],capture_output=True,text=True,timeout=45)
+                  if p.returncode==0:
+                      d=json.loads(p.stdout)
+                      print('DETAIL',json.dumps({k:d.get(k) for k in ('id','title','duration','upload_date','release_date','availability','live_status','description','channel_id')},ensure_ascii=False))
+                  else: print('DETAIL_ERROR',id,p.stderr[-500:])
+              except Exception as e: print('DETAIL_ERROR',id,str(e))
+              try:
+                  d=json.load(urllib.request.urlopen('https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':url,'format':'json'}),timeout=12))
+                  print('OEMBED',id,json.dumps({k:d.get(k) for k in ('title','author_name','author_url')},ensure_ascii=False))
+              except Exception as e: print('OEMBED_ERROR',id,str(e))
+          PY
