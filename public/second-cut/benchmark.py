@@ -1,12 +1,12 @@
 """Second Cut • deterministic simulation, no cloud calls.
-Run: python benchmark.py   |   Refit transferred angles: python benchmark.py --fit
+Try graph 106: python benchmark.py --quick | All 80: python benchmark.py
 """
+import argparse
 import csv
 import json
 from itertools import combinations
 from math import comb
 from pathlib import Path
-import sys
 
 import numpy as np
 
@@ -169,6 +169,37 @@ def instance(seed):
                         u=float(values['optima']/len(LEGAL)))
 
 
+def quick():
+    """Run graph 106 from scratch without reading or writing result files."""
+    edges = graph(106)
+    cost = estimators(N, edges, RATE)[0]
+    start = 839
+    measured = start ^ (1 << 1)  # B is misread in the selected example.
+    chosen, calls = repair(measured, cost)
+    print(f"Graph 106 | selected start {start} scores {cost[start]:.0f}")
+    print(f"Measured {measured} -> repaired {chosen} scores {cost[chosen]:.0f} "
+          f"in {calls} calls | optimum {cost[LEGAL].max():.0f}")
+
+    # The success probabilities integrate over all starts and readout masks.
+    p = evolve(N, edges, ANGLES)
+    out, y, _, _ = metrics(p, cost, greedy(cost, BUDGET * 7))
+    mean_calls = BUDGET * (y[LEGAL].sum() + 7 * y[abs(WEIGHT - M) == 1].sum())
+    print(f"{BUDGET} shots | {RATE:.0%} independent bit flips | "
+          f"{mean_calls:.4f} expected calls per policy")
+    print(f"Repair {out['repair']:.7f} | matched clean {out['matched']:.7f} | "
+          f"gap {100 * (out['repair'] - out['matched']):+.4f} percentage points")
+
+
+def summary():
+    """Use stored rows only. The stratified bootstrap relies on seed order."""
+    with (ROOT / 'results.csv').open(newline='') as file:
+        rows = [{key: float(value) for key, value in row.items()}
+                for row in csv.DictReader(file)]
+    if [r['seed'] for r in rows] != list(range(100, 100 + N_TEST)):
+        raise ValueError("Expected one row per test seed, ordered from 100 to 179.")
+    report(rows)
+
+
 def report(rows):
     """Stratified graph bootstrap, same graph indices in each comparison."""
     rng = np.random.default_rng(261215)
@@ -200,4 +231,18 @@ def main():
 
 
 if __name__ == '__main__':
-    fit() if '--fit' in sys.argv else main()
+    parser = argparse.ArgumentParser(
+        description="By default, rerun all 80 graphs and write results.csv and curves.json.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--quick', action='store_true', help="simulate only graph 106")
+    mode.add_argument('--summary', action='store_true', help="summarize the existing results.csv")
+    mode.add_argument('--fit', action='store_true', help="refit on the training graphs only")
+    args = parser.parse_args()
+    if args.quick:
+        quick()
+    elif args.summary:
+        summary()
+    elif args.fit:
+        fit()
+    else:
+        main()

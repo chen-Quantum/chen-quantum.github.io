@@ -1,36 +1,60 @@
 # Second Cut
 
-[Interactive experiment](https://chengadi.science/second-cut/) · [Technical note](https://chengadi.science/second-cut/Second_Cut.pdf)
+[Interactive experiment](https://chengadi.science/second-cut/) · [Code and data](https://chengadi.science/second-cut/Second_Cut_Code.zip) · [Technical note](https://chengadi.science/second-cut/Second_Cut.pdf) · [Per-graph results](results.csv)
 
-This is a small, independent computational study of readout noise in weighted Max-Bisection. All optimization results are simulations. A separate script reanalyzes public spin-chain data. No QPU jobs are submitted. There is no claim of priority or quantum advantage.
+Does repairing noisy samples improve weighted Max-Bisection if clean samples get the same budget for classical search? On 80 simulated graphs, repair reached an optimum **61.96%** of the time. Clean samples with matched search reached **63.29%**. The paired difference was **-1.33 percentage points** (95% interval from -1.41 to -1.25). This comparison counts objective evaluations. It does not equalize runtime.
 
-## Reproduce
+Chen Gadi developed this independent simulation study. The results do not establish quantum advantage. The [IBM Fez replay](#reanalyze-the-public-ibm-fez-experiment) uses third-party spin-chain measurements for a separate diagnostic. No device account or cloud service is required.
 
-Download [the Python package](https://chengadi.science/second-cut/Second_Cut_Code.zip), unzip and open that folder. Python 3.12, NumPy 2.3.5 and SciPy 1.17.0 were used for the published values. A virtual environment is recommended.
+## Start with graph 106
+
+Extract the [ZIP](https://chengadi.science/second-cut/Second_Cut_Code.zip) and open a terminal in the directory containing `benchmark.py`. If you cloned the site, use `cd public/second-cut`. The commands below use Python 3.12 on macOS or Linux. On Windows, create the environment with `py -3.12 -m venv .venv` and activate with `.venv\Scripts\Activate.ps1` in PowerShell.
 
 ```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
+python benchmark.py --quick
+```
+
+The quick run regenerates one graph and simulates it from scratch. It leaves all files untouched apart from Python caches. Expect these two lines in the output.
+
+```text
+Measured 837 -> repaired 1861 scores 82 in 7 calls | optimum 82
+Repair 0.7215983 | matched clean 0.7384269 | gap -1.6829 percentage points
+```
+
+The first line follows one deliberately selected assignment. Starting from 839 (score 74), a readout error at B produces 837. Flipping K scores 82, best among seven legal repairs. The decoder never sees the optimum. Bit zero represents job A. The second line averages over the simulated circuit distribution and all readout masks on this graph. It includes 32 shots per trial and 5% independent error per bit.
+
+## Check the results
+
+```sh
 python -m unittest -v
-python benchmark.py --fit
+python benchmark.py --summary
 python benchmark.py
 ```
 
-The fitting command prints the strongest of three L-BFGS-B runs, using seeds 0 through 15. It does not overwrite the frozen angles. Numerical optimizers can vary slightly across platforms. The main command uses the six-decimal angle pairs in benchmark.py and regenerates results.csv and curves.json next to the code. Use OPENBLAS_NUM_THREADS=1 to reduce thread overhead on small matrices. Compile Second_Cut.tex twice with XeLaTeX to regenerate the research note. The optional Qiskit statevector test runs only if Qiskit is installed.
+`--summary` reads the shipped CSV and recalculates graph statistics and bootstrap intervals. The final command reruns all 80 graphs from the frozen angles and replaces `results.csv` and `curves.json` beside the script. The table lists target values for [benchmark.py](benchmark.py). Absolute tolerances use the units in the value column. The three-element reports show the estimate followed by the lower and upper 95% limits.
 
-## Read one result
+| Check | Command | Output to inspect | Expected value | Tolerance |
+| --- | --- | --- | --- | --- |
+| Single repair | `python benchmark.py --quick` | Console | Score 74 to 82 in 7 calls | Exact |
+| Graph 106 success | `python benchmark.py --quick` | Console, compare [CSV](results.csv) seed 106 | Repair 0.7215983, matched 0.7384269 | 0.000001 |
+| Expected calls, both policies | `python benchmark.py --quick` | Console | 98.6985 | 0.0001 |
+| Coverage | `python benchmark.py` | [CSV](results.csv), [curves](curves.json) | Seeds 100 to 179, 80 rows each | Exact |
+| Mean success | `python benchmark.py` | CSV means and console | Repair 0.6195532, matched 0.6328901 | 0.000001 |
+| Simpler controls | `python benchmark.py` | CSV means and console | Postselection 0.3169166, clean 0.4830721 | 0.000001 |
+| Classical controls | `python benchmark.py` | CSV means and console | Uniform 0.2055561, short walks 0.3278122, pooled 0.6296709 | 0.000001 |
+| Paired gap | `python benchmark.py` | Console `repair-matched` | -0.0133369 [-0.0141328, -0.0125055] | 0.000001 |
+| Exploratory paired gap | `python benchmark.py` | Console `repair-pooled` | -0.0101177 [-0.0496608, 0.0284556] | 0.000001 |
+| Relative RMSE | `python benchmark.py` | Square root of each mean `mse_*` in CSV, also printed | Raw 0.0387773, inverse 0.0238493, projected 0.0220605 | 0.000001 |
+| Additional phase flips | `python benchmark.py` | CSV means and console | z_repair 0.5508668, z_matched 0.5631704 | 0.000001 |
 
-Graph 106, with a deliberately selected starting assignment for the illustration. The integer bit at position i corresponds to job i, with A at the least significant bit. The optimizer scores legal candidates without looking at the exact optimum.
+The pinned versions are NumPy 2.3.5 and SciPy 1.17.0. The optional statevector test skips when Qiskit is absent. To include it, run `python -m pip install qiskit==2.6.3` and repeat the tests. For small matrices, setting `OPENBLAS_NUM_THREADS=1` can reduce thread overhead.
 
-```python
-from benchmark import graph, repair, LEGAL, N
-from estimator import estimators
-cost, _, _ = estimators(N, graph(106), 0)
-x = 839
-measured = x ^ (1 << 1)  # B is misread
-z, calls = repair(measured, cost)
-assert (int(cost[x]), z, int(cost[z]), calls) == (74, 1861, 82, 7)
-assert cost[z] == max(cost[LEGAL])
-```
+To refit separately, run `python benchmark.py --fit`. This prints the best of three L-BFGS-B runs on seeds 0 through 15. It leaves the six-decimal angle pairs in the source unchanged. Numerical optimizers can vary across platforms. Compile `Second_Cut.tex` twice with XeLaTeX to regenerate the note.
+
+The public ZIP is generated from the files in this directory. To rebuild it in a site checkout, run `python scripts/package-second-cut.py` from the repository root.
 
 ## Results and units
 
@@ -49,8 +73,10 @@ Each test row is an independent graph on 12 vertices. Even seeds have edge proba
 [qcpa by p10node](https://github.com/p10node/qcpa), experiment 45. Source data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Download the original [hardware JSON](https://github.com/p10node/qcpa/blob/472e31d2f99cdbf14e1999af256b62fe97fc3d4e/experiments/45-krylov-quantum-diagonalization/results/hardware/exp45-krylov-qd_ibm_fez_db3ll7imb58s73880ej0.json) using the Raw button and supply its local path.
 
 ```sh
-python replay.py /path/to/original.json
+python replay.py /path/to/original.json > replay-check.csv
 ```
+
+Compare the new file with [replay.csv](replay.csv). The five groups contain exactly 4,000 shots each. The exact repair hit counts are 3,988, 676, 84, 124 and 157, in step order. At step zero, the modeled `plus_5pct` probability is 0.8519803 with absolute tolerance 0.000001. The original JSON has SHA-256 `db40b183648001bae92930f16f1b147ef7ac3bb48dd24f8ff83bc3882aff6f0a`.
 
 The derived replay.csv selects five 12-site XXZ count histograms from the original job. An open path with unit weights defines a new diagnostic score. The Néel start is already optimal for that score. Columns slope and plus_5pct model additional independent flips applied to the empirical histograms. No simulated noise is added to the measured hit counts. The hardware experiment did not execute this optimizer.
 

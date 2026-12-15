@@ -8,6 +8,8 @@ Steane decoding. The spins are independent, with independent X twirling.
 Both risks count every trial. All rates are in units of the cavity energy
 decay rate kappa, all times in units of 1/kappa. This is a simulation.
 """
+import argparse
+import csv
 from itertools import product
 
 import numpy as np
@@ -86,7 +88,16 @@ def steane(joint):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Compute the default detector sweep.")
+    parser.add_argument("--csv", metavar="PATH", help="Write all 201 cuts to CSV.")
+    args = parser.parse_args()
     risks = np.array([(p[:, 1].sum(), steane(p)) for p in scatter()])
+    if args.csv:
+        with open(args.csv, "w", newline="", encoding="utf-8") as out:
+            rows = csv.writer(out, lineterminator="\n")
+            rows.writerow(("kappa_tau", "physical_z", "steane_failure"))
+            for cut, (p, q) in zip(CUTS, risks):
+                rows.writerow((f"{cut:.1f}", f"{p:.10f}", f"{q:.10f}"))
     physical, logical = risks.argmin(axis=0)
     print('Objective    cut    physical Z    logical failure')
     for label, i in [('Physical', physical), ('Steane', logical)]:

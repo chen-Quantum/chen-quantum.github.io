@@ -7,6 +7,10 @@ status: "Public · educational"
 github: "https://github.com/chen-Quantum/structural-response-theory"
 repoLabel: "GitHub"
 docs:
+  - label: "Demo script"
+    url: "https://github.com/chen-Quantum/structural-response-theory/blob/main/scripts/run_demo.py"
+  - label: "Results (JSON)"
+    url: "https://github.com/chen-Quantum/structural-response-theory/blob/main/results/demo_summary.json"
   - label: "Guide PDF"
     url: "https://chengadi.science/media/structural-response-theory/STRUCTURAL_RESPONSE_GUIDE.pdf"
 tech:

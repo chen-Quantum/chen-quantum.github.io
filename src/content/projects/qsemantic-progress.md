@@ -4,7 +4,7 @@ description: "Quantum semantic-progress functions for visual-sequence analysis a
 date: 2026-05-22
 thumbnail: "/media/qsemantic-progress/gallery.png"
 status: "Research prototype (private)"
-repoNote: "Code release pending."
+repoNote: "The implementation is private."
 tech:
   - quantum kernels
   - video analysis

@@ -4,6 +4,7 @@ import EventCard from "../components/EventCard.astro";
 import ReadingCard from "../components/ReadingCard.astro";
 import AppDevelopment from "../components/AppDevelopment.astro";
 import { getCollection } from "astro:content";
+import { experiments, projectRank } from "../data/projectOrder";
 import { youtubeVideos } from "../data/youtubeVideos";
 import { tirgulim } from "../data/tirgulim";
 import { readingPicks, readingEdition } from "../data/reading";
@@ -29,7 +30,9 @@ const latest = allProjects
   .filter(({ id, data }) => data.live && data.thumbnail && id !== "second-cut")
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id))
   .slice(0,2);
-const selectedProjects = allProjects.filter(({ id }) => ["qbrl", "qegk-vision"].includes(id));
+const selectedProjects = allProjects
+  .filter(({ id }) => experiments.includes(id))
+  .sort((a, b) => projectRank(a.id) - projectRank(b.id));
 const teaching = [
   {
     role: "Lecturer",
@@ -98,9 +101,9 @@ const teaching = [
           </article>
         ))}
       </div>
-      <nav class="cg-also" aria-label="More projects">
-        <span>More projects</span>
-        {selectedProjects.map(({id,data}) => <a href={"/projects#project-" + id}>{data.title} ↗</a>)}
+      <nav class="cg-also" aria-label="Experiment code and results">
+        <span>Code &amp; results</span>
+        {selectedProjects.map(({id,data}) => <a href={"/projects/#project-" + id}>{data.title} ↗</a>)}
       </nav>
     </section>
   </div>

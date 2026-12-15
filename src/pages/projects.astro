@@ -2,10 +2,11 @@
 import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+import { projectRank } from "../data/projectOrder";
 
 const projects = await getCollection("projects", ({ data }) => !data.draft);
-projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  || Number(b.id === "second-cut") - Number(a.id === "second-cut")
+projects.sort((a, b) => projectRank(a.id) - projectRank(b.id)
+  || b.data.date.valueOf() - a.data.date.valueOf()
   || a.id.localeCompare(b.id));
 
 const availability = (project: CollectionEntry<"projects">) => {
@@ -17,7 +18,7 @@ const filters = [
   { id: "all", label: "All projects", count: projects.length },
   { id: "code", label: "Public code", count: projects.filter((p) => availability(p) === "code").length },
   { id: "preview", label: "Public previews", count: projects.filter((p) => availability(p) === "preview").length },
-  { id: "pending", label: "Code pending", count: projects.filter((p) => availability(p) === "pending").length },
+  { id: "pending", label: "Unreleased code", count: projects.filter((p) => availability(p) === "pending").length },
 ];
 ---
 
@@ -27,8 +28,8 @@ const filters = [
       <p class="edition-label">Selected work</p>
       <h1>Projects</h1>
       <p>
-        Tools, experiments, and educational projects built alongside research
-        and teaching. Explore the ideas and the work available to try or read.
+        Try an interactive simulation or run an experiment in Python.
+        Each project with public code links to a script and its results.
       </p>
     </div>
   </section>
@@ -64,7 +65,7 @@ const filters = [
               <article id={`project-${project.id}`}
                 class:list={["project-entry", { "project-entry-text": !project.data.thumbnail }]}
                 data-project-entry data-project-availability={availability(project)}
-                data-project-search={[project.data.title, project.data.description, ...project.data.tech].join(" ").toLocaleLowerCase("en")}
+                data-project-search={[project.data.title, project.data.description, project.data.status, ...project.data.tech].join(" ").toLocaleLowerCase("en")}
                 aria-labelledby={`project-title-${project.id}`}>
                 {project.data.thumbnail && (
                   <div class="project-media">
@@ -93,8 +94,8 @@ const filters = [
                     ) : project.data.repoNote ? <p class="project-availability-note">{project.data.repoNote}</p> : null}
                     {project.data.live && (
                       <a href={project.data.live} target="_blank" rel="noopener noreferrer" class="project-resource"
-                        aria-label={`Open project: ${project.data.title} (opens in a new tab)`}>
-                        Open project <span aria-hidden="true">↗</span>
+                        aria-label={`Open demo: ${project.data.title} (opens in a new tab)`}>
+                        Open demo <span aria-hidden="true">↗</span>
                       </a>
                     )}
                     {project.data.docs.map((document) => (

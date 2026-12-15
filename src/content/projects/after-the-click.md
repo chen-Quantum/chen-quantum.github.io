@@ -1,11 +1,16 @@
 ---
 title: "After the Click"
-description: "A cavity QED simulation traces how photon detection timing affects the physical error rate and the logical error rate after Steane decoding."
+description: "When should a photon count as late? In the default cavity QED simulation, choosing the detector cut for the Steane decoder instead of the individual spin lowers logical failure from 2.272% to 1.915%."
 date: 2026-12-15
 status: "Interactive simulation"
 thumbnail: "/after-the-click/cavity.webp"
 live: "https://chengadi.science/after-the-click/"
 github: "https://github.com/chen-Quantum/chen-quantum.github.io/blob/main/public/after-the-click/benchmark.py"
 repoLabel: "Python benchmark"
+docs:
+  - label: "Default sweep (CSV)"
+    url: "https://github.com/chen-Quantum/chen-quantum.github.io/blob/main/public/after-the-click/default_sweep.csv"
+  - label: "Synthetic Ramsey data (JSON)"
+    url: "https://chengadi.science/after-the-click/ramsey.json"
 tech: ["Cavity QED", "Quantum information", "Error correction", "Python"]
 ---

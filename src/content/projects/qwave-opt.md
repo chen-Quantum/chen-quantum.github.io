@@ -10,5 +10,10 @@ tech:
   - phase oracle
   - quantum-inspired search
 github: "https://github.com/chen-Quantum/qwave-opt"
+docs:
+  - label: "Experiment script"
+    url: "https://github.com/chen-Quantum/qwave-opt/blob/main/scripts/run_all_experiments.py"
+  - label: "Results (CSV)"
+    url: "https://github.com/chen-Quantum/qwave-opt/blob/main/outputs/experiments/all_metrics.csv"
 featured: true
 ---

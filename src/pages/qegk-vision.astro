@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import audit from "../data/qegk-audit.json";
 
 const code = "https://github.com/chen-Quantum/qegk-vision/blob/79eb6b900a97128e56dd81e24002f22817641eb4";
+const control = "https://github.com/chen-Quantum/qegk-vision/blob/68f21fc853a0e62637f9f680c7660564defa00c3";
 const models = [
   { id: "separable", label: "Exact separable fidelity", detail: "Also equal to the fixed CX kernel" },
   { id: "rbf", label: "Gaussian RBF", detail: "Same preprocessed inputs" },
@@ -36,7 +37,7 @@ const snippet = [
     <nav class="back" aria-label="Project navigation"><a href="/projects#project-qegk-vision">← Projects</a></nav>
     <div class="signals">
       <div><strong>{pp(delta.mean_delta)} pp</strong><span>from D4 averaging with exact separable fidelity</span></div>
-      <div><strong>{pp(rzz.mean_delta)} pp</strong><span>from RZZ versus its matched local control; interval spans zero</span></div>
+      <div><strong>{pp(rzz.mean_delta)} pp</strong><span>from RZZ versus its matched local control (interval spans zero)</span></div>
       <div><strong>{worstCX.toExponential(1)}</strong><span>largest numerical discrepancy for the fixed CX identity</span></div>
     </div>
     <section aria-labelledby="comparison">
@@ -64,6 +65,32 @@ const snippet = [
         {pp(delta.seed_bootstrap_95[0])} to {pp(delta.seed_bootstrap_95[1])} pp;
         RZZ versus local phases with D4, {pp(rzz.seed_bootstrap_95[0])} to {pp(rzz.seed_bootstrap_95[1])} pp.
         This intentionally symmetry-shifted synthetic task does not establish a hardware, runtime or quantum advantage.</p>
+    </section>
+    <section aria-labelledby="orientation">
+      <h2 id="orientation">When does averaging remove the answer?</h2>
+      <p>Rotate an L by a quarter turn and it is still an L. Rotate a horizontal bar and it becomes vertical.
+        A classifier that treats all eight views as equivalent must give both bars the same label.
+        In a balanced set of these pairs, it gets exactly one answer right per pair.</p>
+      <p>I tested this prediction in a separate four-angle simulation. Both kernels used the same training-only
+        transformation and three validation choices for the SVM. Each task had eight splits with 40 held-out
+        source images per split. Noise levels and templates differ from the six-qubit audit above.</p>
+      <div class="control-table">
+        <table>
+          <caption>Test accuracy by task and kernel</caption>
+          <thead><tr><th scope="col">Classifier</th><th scope="col">Shape</th><th scope="col">Orientation</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">RBF</th><td>79.38%</td><td>83.28%</td></tr>
+            <tr><th scope="row">RBF + D4</th><td>99.06%</td><td>50.00%</td></tr>
+            <tr><th scope="row">Fidelity</th><td>80.94%</td><td>82.97%</td></tr>
+            <tr><th scope="row">Fidelity + D4</th><td>99.06%</td><td>50.00%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Both pooled kernels recognized the same 317 of 320 shapes. The classical RBF control
+        accounts for the observed gain from imposing symmetry on this task.</p>
+      <p class="resources"><a href={`${control}/docs/controlled.md`}>Protocol and intervals ↗</a>
+        <a href={`${control}/scripts/run_controlled.py`}>Run the control ↗</a>
+        <a href={`${control}/outputs/controlled/predictions.csv`}>Test predictions ↗</a></p>
     </section>
     <section aria-labelledby="identity">
       <h2 id="identity">Why the fixed CX stack cancels</h2>
@@ -101,6 +128,12 @@ const snippet = [
   .track span { height:100%;display:block;border-radius:inherit; }
   .plain { background:#7d899c; }
   .bar-value { text-align:right;font-variant-numeric:tabular-nums;font-size:.87rem; }
+  .control-table { margin: 1rem 0; overflow-x: auto; }
+  .control-table table { width: 100%; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+  .control-table caption { text-align: left; font-size: .92rem; padding-bottom: .45rem; }
+  .control-table th, .control-table td { text-align: right; padding: .55rem .35rem; border-bottom: 1px solid color-mix(in srgb,currentColor 18%,transparent); }
+  .control-table th:first-child { text-align: left; }
+  .control-table tbody tr:nth-child(even) { background: color-mix(in srgb,#008378 9%,transparent); }
   .caption { margin-block-start:.8rem; }
   pre { overflow:auto; padding:1rem;border-radius:.7rem;background:#17252e;color:#f0f8f7; margin-block:1rem; }
 </style>

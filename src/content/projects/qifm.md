@@ -10,5 +10,10 @@ tech:
   - Born rule
   - quantum ML
 github: "https://github.com/chen-Quantum/qifm"
+docs:
+  - label: "Experiment script"
+    url: "https://github.com/chen-Quantum/qifm/blob/main/scripts/run_all_experiments.py"
+  - label: "Results (CSV)"
+    url: "https://github.com/chen-Quantum/qifm/blob/main/outputs/experiments/all_metrics.csv"
 featured: true
 ---
