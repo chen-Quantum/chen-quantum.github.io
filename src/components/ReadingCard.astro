@@ -39,6 +39,9 @@ const { article } = Astro.props;
 </article>
 
 <style>
+  .reading-format { color: var(--site-accent); background: var(--site-soft); font-size: 11px; line-height: 1.5; }
+  .reading-summary, .reading-reason { color: var(--site-muted); }
+  .reading-card-meta { flex-wrap: wrap; gap: 6px 10px; }
   .reading-authors { font-size: 13px; line-height: 1.55; margin-bottom: 12px; color: var(--site-ink); font-weight: 550; }
   .reading-source { color: var(--site-muted); font-size: 12px; }
   .reading-full { margin-left: auto; color: var(--site-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

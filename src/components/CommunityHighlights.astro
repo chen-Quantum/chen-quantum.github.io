@@ -24,7 +24,10 @@ const formatDate = new Intl.DateTimeFormat("en-GB", {
             <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate.format(data.date)}</time>
             <h3>
               <a href={"/quantum-community/events/" + id}>
-                {data.title} <span aria-hidden="true">↗</span>
+                {data.title}
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 16 16 4M5 4h11v11" stroke="currentColor" stroke-width="1.6" />
+                </svg>
               </a>
             </h3>
             <p>{data.description}</p>
@@ -51,7 +54,7 @@ const formatDate = new Intl.DateTimeFormat("en-GB", {
   h3 { font-size: clamp(21px, 2vw, 26px); letter-spacing: -.02em; margin: 12px 0; }
   h3 a::after { content: ""; position: absolute; inset: 0; }
   h3 a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-  h3 span { font: 17px system-ui, sans-serif; }
+  h3 svg { display: inline-block; vertical-align: baseline; margin-left: 3px; }
   article p { color: var(--site-muted); font-size: 14px; line-height: 1.7; }
   @media (max-width: 910px) {
     .meeting-wrap { grid-template-columns: 1fr; gap: 22px; }
