@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "QuanTAU Journal Club"
 description: "The December session paired two papers on quantum measurement, one on phase estimation in lossy interferometers and one on parity checks with spin qubits."
 date: 2026-12-09

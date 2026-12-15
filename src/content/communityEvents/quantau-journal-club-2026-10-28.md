@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "QuanTAU Journal Club: Opening Session"
 description: "A planned opening session for the QuanTAU Journal Club. The proposed format brings refreshments and research talks together."
 date: 2026-10-28

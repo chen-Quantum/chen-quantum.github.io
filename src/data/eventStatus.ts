@@ -22,19 +22,15 @@ export function eventAnnouncementLabel(
       : "Upcoming";
 }
 
-// A Journal Club meeting and a QTC seminar belong to different series.
-// A provisional date alone is not evidence that a meeting took place.
+// Highlight only the most recent confirmed QTC event from the public archive.
 export function latestCommunityEvents(
   events: import("astro:content").CollectionEntry<"communityEvents">[],
 ) {
-  const archive = events
+  return events
     .filter(({ data }) =>
-      data.status === "past" && data.dateConfirmed && data.announcementStatus === "confirmed"
+      !data.draft && data.status === "past" && data.dateConfirmed &&
+      data.announcementStatus === "confirmed" && data.partners.includes("QTC")
     )
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  const seminar = archive.find(({ data }) =>
-    data.partners.includes("QTC") && !/journal club/i.test(data.title)
-  );
-  const club = archive.find(({ data }) => /journal club/i.test(data.title));
-  return [seminar, club].filter((entry) => entry !== undefined);
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+    .slice(0, 1);
 }

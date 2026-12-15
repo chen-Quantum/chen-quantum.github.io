@@ -15,7 +15,7 @@ const formatDate = new Intl.DateTimeFormat("en-GB", {
     <div class="meeting-wrap">
       <div class="meeting-heading">
         <p class="edition-label">Tel Aviv University</p>
-        <h2 id="community-latest-title">Recent community events</h2>
+        <h2 id="community-latest-title">Latest community event</h2>
         <a href="/quantum-community/events" class="text-link">All community events <span aria-hidden="true">↗</span></a>
       </div>
       <div class="meeting-list">
@@ -49,7 +49,7 @@ const formatDate = new Intl.DateTimeFormat("en-GB", {
   h2 { font-size: clamp(32px, 3.2vw, 42px); letter-spacing: -.03em; margin: 10px 0 19px; text-wrap: balance; }
   .meeting-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 250px),1fr)); gap: 28px; }
   article { position: relative; padding-top: 16px; border-top: 2px solid #729369; }
-  article + article { border-color: #b19a64; }
+  article p { max-width: 60ch; }
   time { color: var(--site-muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
   h3 { font-size: clamp(21px, 2vw, 26px); letter-spacing: -.02em; margin: 12px 0; }
   h3 a::after { content: ""; position: absolute; inset: 0; }

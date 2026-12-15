@@ -125,20 +125,32 @@ for (const route of ["", "about", "research", "cv"])
     ),
     route + ": no thesis topic disclosed",
   );
-check(
-  home.querySelectorAll(".events-edition .event-date-panel").length === 3,
-  "three upcoming events appear on the homepage",
-);
 const events = doc("quantum-community/events");
+const community = doc("quantum-community");
+for (const page of [home, community]) {
+  const latest = page.querySelector("#recent-events");
+  check(
+    latest?.querySelector('a[href*="/events/qtc-"]') &&
+      !/journal club/i.test(latest.textContent),
+    "recent community highlights feature a QTC event",
+  );
+}
+for (const page of [community, events]) {
+  check(
+    !/journal club/i.test(page.querySelector("main").textContent) &&
+      !page.querySelector('a[href*="journal-club"]'),
+    "community listings do not advertise the Journal Club",
+  );
+}
+for (const page of [home, doc("about"), cv]) {
+  check(
+    /help organize[^.]*QuanTAU Journal Club/i.test(page.querySelector("main").textContent),
+    "personal bio retains the organizing role",
+  );
+}
 check(
-  events.querySelectorAll(".event-date-panel").length === 3,
-  "three upcoming event date cards are present",
-);
-check(
-  doc("quantum-community/events/quantau-journal-club-2026-10-28")
-    .querySelector("main")
-    .textContent.includes("Planned"),
-  "journal club is explicitly planned",
+  !pages.some((page) => page.includes("quantau-journal-club-")),
+  "unpublished sessions do not generate public event pages",
 );
 check(
   doc("quantum-community/events/qtc-community-meetup-2026-10-28")
