@@ -1,6 +1,6 @@
 ---
 title: "Second Cut"
-description: "Can a wrong bit lead to a better schedule? Repair a noisy XY-QAOA measurement, then give a classical solver the same search budget. Explore 80 test graphs and a separate replay of IBM Fez data."
+description: "I compare noisy XY-QAOA with classical search on 80 weighted graphs, matching the number of objective evaluations. A separate analysis uses public IBM Fez data from a spin-chain experiment."
 date: 2026-12-15
 status: "Interactive simulation"
 thumbnail: "/second-cut/network.svg"

@@ -44,20 +44,20 @@ const teaching = [
 
 <Layout
   title="Chen Gadi"
-  description="Chen Gadi, M.Sc. student in Physics at Tel Aviv University. Explore quantum computing experiments, research notes, Python code, courses and community events."
+  description="Chen Gadi, M.Sc. student in physics at Tel Aviv University. Research interests in learning dynamics and quantum information. Projects, research notes and teaching materials."
 >
   <section class="cg-cover">
     <div class="cg-frame cg-intro">
       <div>
         <p class="edition-label">Physics &nbsp; / &nbsp; Tel Aviv University</p>
         <h1>Chen Gadi<span>.</span></h1>
-        <p class="cg-lead">I study quantum information and the physics of learning.</p>
+        <p class="cg-lead">I study learning dynamics, quantum information, and the mathematics underlying both.</p>
         <p class="cg-summary">
-          I’m an M.Sc. student in physics in Prof. Yaron Oz’s group at Tel Aviv University.
-          I also teach linear algebra and help organize the TAU quantum community.
+          I’m pursuing an M.Sc. in physics at Tel Aviv University under the supervision of Prof. Yaron Oz.
+          I teach linear algebra and help organize the TAU Quantum Community.
         </p>
         <div class="academic-actions">
-          <a href="#projects" class="academic-primary">Explore my work <span aria-hidden="true">↓</span></a>
+          <a href="#projects" class="academic-primary">Research projects <span aria-hidden="true">↓</span></a>
           <a href="/teaching/2026-2027" class="academic-secondary">Courses &amp; tutorials ↗</a>
         </div>
         <nav class="cg-links" aria-label="Academic shortcuts">
@@ -67,9 +67,9 @@ const teaching = [
       <a href="/second-cut/" class="cg-feature">
         <img src="/second-cut/network.svg" width="720" height="438" fetchpriority="high" alt="A weighted conflict graph with two groups of six jobs." />
         <div>
-          <p>Featured experiment &nbsp; / &nbsp; Quantum optimization</p>
+          <p>Quantum optimization &nbsp; / &nbsp; Simulation</p>
           <h2>Second Cut <span aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19L19 5M5 5h14v14" /></svg></span></h2>
-          <p>Can a wrong bit lead to a better schedule?</p>
+          <p>How much of the gain from repairing noisy quantum samples comes from classical search?</p>
         </div>
       </a>
     </div>
@@ -94,7 +94,6 @@ const teaching = [
       </div>
       <nav class="cg-also" aria-label="More projects">
         <span>More projects</span>
-        <a href="/second-cut/">Second Cut ↗</a>
         {selectedProjects.map(({id,data}) => <a href={"/projects#project-" + id}>{data.title} ↗</a>)}
       </nav>
     </section>
@@ -236,7 +235,7 @@ const teaching = [
   .cg-intro h1,.cg-feature h2,.cg-story h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.08}
   .cg-intro h1{font-size:clamp(65px,7vw,96px);letter-spacing:-.046em;margin:12px 0 19px}
   .cg-intro h1 span{color:#729369}
-  .cg-lead{font-size:clamp(21px,2vw,27px);font-weight:500;letter-spacing:-.04em;line-height:1.34;max-width:475px}
+  .cg-lead{font-size:clamp(21px,2vw,27px);font-weight:500;letter-spacing:-.04em;line-height:1.34;max-width:475px;text-wrap:balance}
   .cg-summary{color:var(--site-muted);font-size:15px;line-height:1.85;max-width:464px;margin:18px 0 26px}
   .cg-intro .academic-primary{gap:12px}
   .cg-links,.cg-also{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;color:var(--site-accent);font-size:13px;font-weight:550}

@@ -1,6 +1,6 @@
 ---
 title: "Coupler Atlas"
-description: "Two pulses, one controlled-Z gate. Explore how a small frequency shift changes which pulse performs better, then see what one more measurement can tell us about four couplers on a superconducting chip."
+description: "A comparison of two controlled-Z gate pulses under frequency drift, with an interactive calibration study of four superconducting couplers."
 date: 2026-12-15
 status: "Public preview"
 thumbnail: "/coupler-atlas/chip.webp"
