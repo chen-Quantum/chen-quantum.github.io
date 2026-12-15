@@ -7,6 +7,7 @@ const projects = await getCollection("projects", ({ data }) => !data.draft);
 projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const availability = (project: CollectionEntry<"projects">) => {
+  if (project.data.live && /preview/i.test(project.data.status ?? "")) return "preview";
   if (!project.data.github) return "pending";
   return /preview/i.test(`${project.data.status ?? ""} ${project.data.repoLabel ?? ""}`) ? "preview" : "code";
 };
