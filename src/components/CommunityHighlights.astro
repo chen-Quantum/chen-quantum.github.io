@@ -1,0 +1,60 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  highlights: CollectionEntry<"communityEvents">[];
+}
+const { highlights } = Astro.props;
+const formatDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+---
+
+{highlights.length > 0 && (
+  <section class="community-latest" id="recent-events" aria-labelledby="community-latest-title">
+    <div class="meeting-wrap">
+      <div class="meeting-heading">
+        <p class="edition-label">Tel Aviv University</p>
+        <h2 id="community-latest-title">Recent community events</h2>
+        <a href="/quantum-community/events" class="text-link">All community events <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="meeting-list">
+        {highlights.map(({ id, data }) => (
+          <article>
+            <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate.format(data.date)}</time>
+            <h3>
+              <a href={"/quantum-community/events/" + id}>
+                {data.title} <span aria-hidden="true">↗</span>
+              </a>
+            </h3>
+            <p>{data.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .community-latest { background: var(--site-soft); border-block: 1px solid var(--site-line); }
+  .meeting-wrap {
+    max-width: 1152px; margin-inline: auto; padding: clamp(40px, 5vw, 68px) 24px;
+    display: grid; grid-template-columns: 1fr 2fr; gap: clamp(30px, 5vw, 64px);
+    color: var(--site-ink);
+  }
+  h2, h3 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; line-height: 1.12; }
+  h2 { font-size: clamp(32px, 3.2vw, 42px); letter-spacing: -.03em; margin: 10px 0 19px; text-wrap: balance; }
+  .meeting-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 250px),1fr)); gap: 28px; }
+  article { position: relative; padding-top: 16px; border-top: 2px solid #729369; }
+  article + article { border-color: #b19a64; }
+  time { color: var(--site-muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  h3 { font-size: clamp(21px, 2vw, 26px); letter-spacing: -.02em; margin: 12px 0; }
+  h3 a::after { content: ""; position: absolute; inset: 0; }
+  h3 a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  h3 span { font: 17px system-ui, sans-serif; }
+  article p { color: var(--site-muted); font-size: 14px; line-height: 1.7; }
+  @media (max-width: 910px) {
+    .meeting-wrap { grid-template-columns: 1fr; gap: 22px; }
+    h2 { margin-bottom: 12px; }
+  }
+</style>

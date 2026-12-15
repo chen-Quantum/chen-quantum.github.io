@@ -21,3 +21,20 @@ export function eventAnnouncementLabel(
       ? "Planned"
       : "Upcoming";
 }
+
+// A Journal Club meeting and a QTC seminar belong to different series.
+// A provisional date alone is not evidence that a meeting took place.
+export function latestCommunityEvents(
+  events: import("astro:content").CollectionEntry<"communityEvents">[],
+) {
+  const archive = events
+    .filter(({ data }) =>
+      data.status === "past" && data.dateConfirmed && data.announcementStatus === "confirmed"
+    )
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const seminar = archive.find(({ data }) =>
+    data.partners.includes("QTC") && !/journal club/i.test(data.title)
+  );
+  const club = archive.find(({ data }) => /journal club/i.test(data.title));
+  return [seminar, club].filter((entry) => entry !== undefined);
+}
