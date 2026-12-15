@@ -5,14 +5,14 @@ date: 2026-12-15
 status: "Interactive simulation"
 thumbnail: "/second-cut/network.svg"
 live: "https://chengadi.science/second-cut/"
-github: "https://github.com/chen-Quantum/chen-quantum.github.io/tree/main/public/second-cut"
+github: "https://github.com/chen-Quantum/second-cut"
 repoLabel: "Code & setup"
 tech: ["Quantum optimization", "XY-QAOA", "Max-Bisection", "Error mitigation", "Python"]
 docs:
   - label: "Python benchmark"
-    url: "https://github.com/chen-Quantum/chen-quantum.github.io/blob/main/public/second-cut/benchmark.py"
+    url: "https://github.com/chen-Quantum/second-cut/blob/main/benchmark.py"
   - label: "80 graphs (CSV)"
-    url: "https://github.com/chen-Quantum/chen-quantum.github.io/blob/main/public/second-cut/results.csv"
+    url: "https://github.com/chen-Quantum/second-cut/blob/main/results.csv"
   - label: "Technical note (PDF)"
     url: "https://chengadi.science/second-cut/Second_Cut.pdf"
 featured: true

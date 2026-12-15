@@ -1,14 +1,16 @@
 # Second Cut
 
-[Interactive experiment](https://chengadi.science/second-cut/) · [Code and data](https://chengadi.science/second-cut/Second_Cut_Code.zip) · [Technical note](https://chengadi.science/second-cut/Second_Cut.pdf) · [Per-graph results](results.csv)
+[Try the interactive experiment](https://chengadi.science/second-cut/) · [Read the technical note](Second_Cut.pdf) · [Inspect the 80 graphs](results.csv)
 
-Does repairing noisy samples improve weighted Max-Bisection if clean samples get the same budget for classical search? On 80 simulated graphs, repair reached an optimum **61.96%** of the time. Clean samples with matched search reached **63.29%**. The paired difference was **-1.33 percentage points** (95% interval from -1.41 to -1.25). This comparison counts objective evaluations. It does not equalize runtime.
+**Can a readout error help solve a graph problem?** I split 12 jobs into two equal shifts and tried to maximize the weight of conflicts avoided. In this simulation, adding 5% independent bit errors and repairing the measured schedule raised the chance of finding an optimum in 32 shots from 48.31% to 61.96%.
 
-Chen Gadi developed this independent simulation study. The results do not establish quantum advantage. The [IBM Fez replay](#reanalyze-the-public-ibm-fez-experiment) uses third-party spin-chain measurements for a separate diagnostic. No device account or cloud service is required.
+The catch is that a single misread bit gives the repair algorithm seven legal schedules to score. I gave clean samples from the same circuit the same random budget for classical search. **The clean control won on all 80 test graphs**, averaging 63.29%. The paired gap for repair was -1.33 percentage points (95% bootstrap interval from -1.41 to -1.25).
+
+This is a CPU simulation of weighted Max-Bisection by Chen Gadi. The comparison matches objective evaluations. Runtime, hardware performance and quantum advantage remain open questions.
 
 ## Start with graph 106
 
-Extract the [ZIP](https://chengadi.science/second-cut/Second_Cut_Code.zip) and open a terminal in the directory containing `benchmark.py`. If you cloned the site, use `cd public/second-cut`. The commands below use Python 3.12 on macOS or Linux. On Windows, create the environment with `py -3.12 -m venv .venv` and activate with `.venv\Scripts\Activate.ps1` in PowerShell.
+From the repository root, use Python 3.12 on macOS or Linux.
 
 ```sh
 python3.12 -m venv .venv
@@ -17,14 +19,16 @@ python -m pip install -r requirements.txt
 python benchmark.py --quick
 ```
 
-The quick run regenerates one graph and simulates it from scratch. It leaves all files untouched apart from Python caches. Expect these two lines in the output.
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. The quick run builds one graph from scratch and leaves the saved results alone.
 
 ```text
+Graph 106 | selected start 839 scores 74
 Measured 837 -> repaired 1861 scores 82 in 7 calls | optimum 82
+32 shots | 5% independent bit flips | 98.6985 expected calls per policy
 Repair 0.7215983 | matched clean 0.7384269 | gap -1.6829 percentage points
 ```
 
-The first line follows one deliberately selected assignment. Starting from 839 (score 74), a readout error at B produces 837. Flipping K scores 82, best among seven legal repairs. The decoder never sees the optimum. Bit zero represents job A. The second line averages over the simulated circuit distribution and all readout masks on this graph. It includes 32 shots per trial and 5% independent error per bit.
+Why does the score improve in the example while repair loses overall? The first two lines follow one selected assignment. A readout error at B creates an imbalance. Flipping K gives the best legal repair. The last line averages over all starts and readout masks on this graph. The decoder has no access to the optimum when choosing a repair.
 
 ## Check the results
 
@@ -34,54 +38,39 @@ python benchmark.py --summary
 python benchmark.py
 ```
 
-`--summary` reads the shipped CSV and recalculates graph statistics and bootstrap intervals. The final command reruns all 80 graphs from the frozen angles and replaces `results.csv` and `curves.json` beside the script. The table lists target values for [benchmark.py](benchmark.py). Absolute tolerances use the units in the value column. The three-element reports show the estimate followed by the lower and upper 95% limits.
+The summary reads [results.csv](results.csv) and recomputes the intervals. The final command simulates all 80 graphs with frozen angles and rewrites that CSV and [curves.json](curves.json). Each tolerance below is absolute. Probabilities and gaps are fractions.
 
-| Check | Command | Output to inspect | Expected value | Tolerance |
+| Check | Command | Output | Expected value | Tolerance |
 | --- | --- | --- | --- | --- |
-| Single repair | `python benchmark.py --quick` | Console | Score 74 to 82 in 7 calls | Exact |
-| Graph 106 success | `python benchmark.py --quick` | Console, compare [CSV](results.csv) seed 106 | Repair 0.7215983, matched 0.7384269 | 0.000001 |
-| Expected calls, both policies | `python benchmark.py --quick` | Console | 98.6985 | 0.0001 |
-| Coverage | `python benchmark.py` | [CSV](results.csv), [curves](curves.json) | Seeds 100 to 179, 80 rows each | Exact |
-| Mean success | `python benchmark.py` | CSV means and console | Repair 0.6195532, matched 0.6328901 | 0.000001 |
-| Simpler controls | `python benchmark.py` | CSV means and console | Postselection 0.3169166, clean 0.4830721 | 0.000001 |
-| Classical controls | `python benchmark.py` | CSV means and console | Uniform 0.2055561, short walks 0.3278122, pooled 0.6296709 | 0.000001 |
-| Paired gap | `python benchmark.py` | Console `repair-matched` | -0.0133369 [-0.0141328, -0.0125055] | 0.000001 |
-| Exploratory paired gap | `python benchmark.py` | Console `repair-pooled` | -0.0101177 [-0.0496608, 0.0284556] | 0.000001 |
-| Relative RMSE | `python benchmark.py` | Square root of each mean `mse_*` in CSV, also printed | Raw 0.0387773, inverse 0.0238493, projected 0.0220605 | 0.000001 |
-| Additional phase flips | `python benchmark.py` | CSV means and console | z_repair 0.5508668, z_matched 0.5631704 | 0.000001 |
+| Selected repair | `python benchmark.py --quick` | Console | 74 to 82 in 7 calls | Exact |
+| Graph 106 | `python benchmark.py --quick` | Console, CSV seed 106 | Repair 0.7215983, matched 0.7384269 | 0.000001 |
+| Expected calls per policy | `python benchmark.py --quick` | Console | 98.6985 | 0.0001 |
+| Coverage | `python benchmark.py` | CSV and JSON | Seeds 100 to 179, 80 each | Exact |
+| Mean success | `python benchmark.py` | CSV means | Clean 0.4830721, repair 0.6195532, matched 0.6328901 | 0.000001 |
+| Repair losses | `python -m unittest -v test_reproduction` | Paired CSV rows | 80 of 80 | Exact |
+| Paired gap | `python benchmark.py --summary` | `repair-matched` | -0.0133369 [-0.0141328, -0.0125055] | 0.000001 |
+| Exploratory gap | `python benchmark.py --summary` | `repair-pooled` | -0.0101177 [-0.0496608, 0.0284556] | 0.000001 |
+| Relative RMSE | `python benchmark.py --summary` | Square roots of the mean `mse_*` values | Raw 0.0387773, inverse 0.0238493, projected 0.0220605 | 0.000001 |
+| Extra phase flips | `python benchmark.py --summary` | `z_repair`, `z_matched` | 0.5508668, 0.5631704 | 0.000001 |
 
-The pinned versions are NumPy 2.3.5 and SciPy 1.17.0. The optional statevector test skips when Qiskit is absent. To include it, run `python -m pip install qiskit==2.6.3` and repeat the tests. For small matrices, setting `OPENBLAS_NUM_THREADS=1` can reduce thread overhead.
+[CPU checks](.github/workflows/cpu.yml) also run the optional Qiskit statevector comparison. Install `qiskit==2.6.3` to include it locally. Without Qiskit, one test skips. To refit the angles on independent training graphs, run `python benchmark.py --fit`. It prints the best of three L-BFGS-B starts on seeds 0 through 15 and leaves the source unchanged. The optimizer can vary across platforms.
 
-To refit separately, run `python benchmark.py --fit`. This prints the best of three L-BFGS-B runs on seeds 0 through 15. It leaves the six-decimal angle pairs in the source unchanged. Numerical optimizers can vary across platforms. Compile `Second_Cut.tex` twice with XeLaTeX to regenerate the note.
+## What the control matches
 
-The public ZIP is generated from the files in this directory. To rebuild it in a site checkout, run `python scripts/package-second-cut.py` from the repository root.
+Each balanced sample costs one score evaluation. A sample off by one job costs seven. Larger imbalances are rejected at zero cost. When the clean control gets seven calls, it chooses one job uniformly and scores the original schedule and all six swaps with jobs in the opposite shift. With exactly one readout error, the repair procedure considers the same distribution of candidates. The difference in success begins at second order in the flip rate.
 
-## Results and units
+Seeds 100 through 179 generate 40 graphs at each edge probability, 0.30 and 0.65. Present edges have integer weights drawn uniformly from 1 through 9. The intervals use 10,000 paired bootstrap resamples of graphs within those two groups, conditional on the fitted angles. I added the pooled classical walk after seeing the initial comparisons. Its interval includes zero.
 
-Each test row is an independent graph on 12 vertices. Even seeds have edge probability 0.30, odd seeds 0.65. Every present edge has an integer weight drawn uniformly from 1 through 9. No test graphs are filtered. The score unit is avoided conflict weight. A call is a single evaluation of a feasible schedule. It is not a unit of wall time. Model fitting, graph generation, state preparation, readout calibration, and enumeration for scoring the experiment are excluded from that count.
-
-- post, repair, clean, matched, uniform, walk, pooled and star are probabilities of at least one optimum among 32 draws or their matched classical budget. No rejected shots are replaced. The per-bit readout flip rate is 5%. Star uses seven calls on every clean draw. It is not cost-matched.
-- The matched clean policy receives the same random call budget as repair for each shot. That budget is independent of the balanced input string because of symmetry. Conditional on seven calls it draws a uniform job and scores the seed plus every opposite-side swap involving that job.
-- Uniform uses independent balanced samples. Walk restarts each shot. Pooled uses a single trajectory over the sum of the call budgets. Each proposed swap is scored, including repeats. Pooled was added as an exploratory control after examining the first comparisons. Its entire success curve is integrated over the random budget using convolution.
-- mse_raw, mse_inverse and mse_gauge are mean squared errors for the estimated expected pre-readout cut divided by squared optimum. Average across graphs first, then take the square root. They are not success probabilities.
-- z_ columns add 3% independent Pauli Z flips per qubit per layer, before XY mixing. Each probability uses a 2,048-trajectory estimate of the source distribution. The graph bootstrap does not separately resample trajectories.
-- slope is the one-shot derivative at zero readout noise, per unit flip probability. optima counts labeled assignments, including complements. In curves.json, q and post are conditional on k distinct flips. Shell k and shell 12-k have the same success by complement symmetry. The single-shot walk and u entries describe seven-call greedy and one-call uniform success.
-- Intervals use 10,000 stratified resamples of graph indices, paired across policies, conditional on the fitted model. These are exploratory, pointwise intervals with no multiple-comparison adjustment.
+[benchmark.py](benchmark.py) defines the experiment. [quantum.py](quantum.py) simulates the XY circuit, and [estimator.py](estimator.py) compares estimators of the expected cut. The [note source](Second_Cut.tex) builds with two XeLaTeX passes.
 
 ## Reanalyze the public IBM Fez experiment
 
-[qcpa by p10node](https://github.com/p10node/qcpa), experiment 45. Source data are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Download the original [hardware JSON](https://github.com/p10node/qcpa/blob/472e31d2f99cdbf14e1999af256b62fe97fc3d4e/experiments/45-krylov-quantum-diagonalization/results/hardware/exp45-krylov-qd_ibm_fez_db3ll7imb58s73880ej0.json) using the Raw button and supply its local path.
+This separate check applies the repair rule to published XXZ spin-chain measurements. The IBM device did not run this optimizer. I used five 12-site histograms from [qcpa by p10node](https://github.com/p10node/qcpa), experiment 45, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Download the [original hardware JSON](https://github.com/p10node/qcpa/blob/472e31d2f99cdbf14e1999af256b62fe97fc3d4e/experiments/45-krylov-quantum-diagonalization/results/hardware/exp45-krylov-qd_ibm_fez_db3ll7imb58s73880ej0.json) with the Raw button.
 
 ```sh
 python replay.py /path/to/original.json > replay-check.csv
 ```
 
-Compare the new file with [replay.csv](replay.csv). The five groups contain exactly 4,000 shots each. The exact repair hit counts are 3,988, 676, 84, 124 and 157, in step order. At step zero, the modeled `plus_5pct` probability is 0.8519803 with absolute tolerance 0.000001. The original JSON has SHA-256 `db40b183648001bae92930f16f1b147ef7ac3bb48dd24f8ff83bc3882aff6f0a`.
+Compare it with [replay.csv](replay.csv). Each group contains 4,000 shots. Expect 3,988, 676, 84, 124 and 157 repair hits in step order. The score counts cuts along an open path with unit weights, so the prepared Néel state already maximizes it. The `slope` and `plus_5pct` columns model additional flips separately from the observed hit counts. At step zero, `plus_5pct` should equal 0.8519803 within 0.000001.
 
-The derived replay.csv selects five 12-site XXZ count histograms from the original job. An open path with unit weights defines a new diagnostic score. The Néel start is already optimal for that score. Columns slope and plus_5pct model additional independent flips applied to the empirical histograms. No simulated noise is added to the measured hit counts. The hardware experiment did not execute this optimizer.
-
-## Hardware follow-up
-
-The optional quantum.circuit helper emits a measurement-free Qiskit reference for comparison to exact simulations. Generic state preparation can have exponential cost. Before a device trial replace it with a structured Dicke preparation, log native two-qubit counts and routing, interleave compilation seeds and calibration blocks, and reserve untouched graphs. Estimate readout asymmetry and correlated flips. Report feasible probability and best feasible value per raw shot, per objective call and per elapsed second separately. A clean counterfactual is only directly available in simulation.
-
-For background, equations, limitations and six primary references, see the linked technical note.
+Original JSON SHA-256: `db40b183648001bae92930f16f1b147ef7ac3bb48dd24f8ff83bc3882aff6f0a`.

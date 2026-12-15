@@ -1,4 +1,4 @@
-"""Regression tests for the public CPU example, tables and packaged data."""
+"""Regression tests for the public CPU example, tables and graph-level outcomes."""
 import csv
 import json
 from pathlib import Path
@@ -7,7 +7,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import zipfile
 
 import numpy as np
 
@@ -66,16 +65,13 @@ class ReproductionTests(unittest.TestCase):
             values = np.fromstring(line.split('[')[-1].strip(']'), sep=' ')
             np.testing.assert_allclose(values, target, atol=1e-6, rtol=0)
 
-    def test_source_archive_if_present(self):
-        # A downloaded ZIP is self-contained and does not include a nested ZIP.
-        archive = ROOT / 'Second_Cut_Code.zip'
-        if not archive.exists():
-            return
-        with zipfile.ZipFile(archive) as files:
-            sources = [*ROOT.glob('*.py'), ROOT / 'README.md', ROOT / 'requirements.txt']
-            for source in sources:
-                self.assertEqual(files.read(source.name).decode('utf-8').splitlines(),
-                                 source.read_text(encoding='utf-8').splitlines(), source.name)
+    def test_paired_direction_on_every_graph(self):
+        with (ROOT / 'results.csv').open(newline='') as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 80)
+        for row in rows:
+            with self.subTest(seed=row['seed']):
+                self.assertLess(float(row['repair']), float(row['matched']))
 
 
 if __name__ == '__main__':

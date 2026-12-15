@@ -1,0 +1,46 @@
+{
+  "second-cut": {
+    "commit": "1f9fa18b3cfd277cd3bd8d2cfe611a620acc25fa",
+    "site_folder": "second-cut",
+    "files": {
+      "README.md": "371952d18adcdf470ae841272347493f63bb11b4",
+      "Second_Cut.pdf": "7581d4c6c79a87916edae07f0d8f1ae94e988a94",
+      "Second_Cut.tex": "d852a8f941a1f580b234d37530ca7fca27901c28",
+      "benchmark.py": "f54fb50d971f223ddf9cb28df13dcd30b6fa49eb",
+      "curves.json": "2e2b8b264b949ed8cfb8e685cd6d344db0be720d",
+      "estimator.py": "e6cea09d96edf0f521117308d8149d849ea6d01f",
+      "quantum.py": "fc74c1769c4db874a3d62a08fc5701150541f932",
+      "replay.csv": "31d4604656d90c93db79b07191b6185db252ecae",
+      "replay.py": "7e43f12ca1690ad8c203754d82efdb4d369fb4f5",
+      "requirements.txt": "871c966c09f89af68c058514f0f7ecce9f1578d3",
+      "results.csv": "64563e15193a856d4ba5e60363ee53606b974da2",
+      "test_decisions.py": "3b788132a4ebf23df730e1590f41893c5b120a27",
+      "test_estimator.py": "4bffbfb61c2e6de124ef248e9b0451f9ad1496ff",
+      "test_quantum.py": "81e9a7748c34a0e8d90ac7675c69478021f5c473",
+      "test_reproduction.py": "fee3afdbf909307259964d2556082eef4dd96dbe"
+    }
+  },
+  "after-the-click": {
+    "commit": "56c84ef6764e269404919dbd0f1a96ed50727cae",
+    "site_folder": "after-the-click",
+    "files": {
+      "benchmark.py": "b7cd736607f4643f729f01a2905bf072cbeef3bb",
+      "cavity.webp": "793e52dd2ec3cd8c1540f31a863ee2aaaa999772",
+      "default_sweep.csv": "323f31dc41a21d36ad0b996d062f33528172f4af",
+      "index.html": "5757caaf7cfd3d6b416da6cedf465c23a56be632",
+      "lab.js": "ecb151dbabb241dd8cc82dd7963626d7673ecea0",
+      "physics.js": "0dfd92614698c896b1dbe1f83e3476a25a8d4a86",
+      "ramsey.json": "5db7c5cf92c6361c63a8570c78ebfa7d0f55010c",
+      "style.css": "4fb5dc94fd776de3254a230f3bce7ba269322bad"
+    }
+  },
+  "coupler-atlas-preview": {
+    "commit": "88d809bffab85f7c0d7ea0c2a9d790ffea87b6b9",
+    "site_folder": "coupler-atlas",
+    "files": {
+      "chip.webp": "bca73ab58fb8a25e6c75fac78506f86a55085041",
+      "index.html": "70a943208b5d897dc6a43bdee6205289f56ce8f2",
+      "phase.svg": "854139864fb0d19f9148813864920a93c01f409c"
+    }
+  }
+}

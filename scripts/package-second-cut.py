@@ -4,7 +4,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1] / 'public' / 'second-cut'
 MEMBERS = (
-    'README.md', 'Second_Cut.tex', 'benchmark.py', 'curves.json', 'estimator.py',
+    'README.md', 'Second_Cut.tex', 'Second_Cut.pdf', 'benchmark.py', 'curves.json', 'estimator.py',
     'quantum.py', 'replay.csv', 'replay.py', 'requirements.txt', 'results.csv',
     'test_decisions.py', 'test_estimator.py', 'test_quantum.py', 'test_reproduction.py',
 )
@@ -18,7 +18,11 @@ def package():
             info = ZipInfo(name)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, (ROOT / name).read_bytes(), compress_type=ZIP_DEFLATED)
+            data = (ROOT / name).read_bytes()
+            if name == "README.md":
+                data = data.replace(b"](.github/workflows/cpu.yml)",
+                                    b"](https://github.com/chen-Quantum/second-cut/blob/main/.github/workflows/cpu.yml)")
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
     temp.replace(target)
 
 
