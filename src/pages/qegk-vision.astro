@@ -1,0 +1,106 @@
+---
+import Layout from "../layouts/Layout.astro";
+import audit from "../data/qegk-audit.json";
+
+const code = "https://github.com/chen-Quantum/qegk-vision/blob/79eb6b900a97128e56dd81e24002f22817641eb4";
+const models = [
+  { id: "separable", label: "Exact separable fidelity", detail: "Also equal to the fixed CX kernel" },
+  { id: "rbf", label: "Gaussian RBF", detail: "Same preprocessed inputs" },
+  { id: "local_phase", label: "Local phase only", detail: "Matched control without two-qubit phases" },
+  { id: "rzz_ring", label: "Input-dependent RZZ ring", detail: "Changes the overlap; simulated" },
+] as const;
+const acc = (v: number) => (100 * v).toFixed(1) + "%";
+const pp = (v: number) => (v < 0 ? "−" : "+") + (100 * Math.abs(v)).toFixed(1);
+const delta = audit.paired.d4_vs_plain_separable;
+const rzz = audit.paired.rzz_vs_local_d4;
+const worstCX = Math.max(...Object.values(audit.checks.cx_max_error_by_depth));
+const snippet = [
+  "def ry_fidelity(a, b):",
+  "    d = (a[:, None, :] - b[None, :, :]) / 2",
+  "    return np.prod(np.cos(d) ** 2, axis=-1)",
+  "",
+  "# k contains the overlaps between every pair of D4 poses.",
+  "k_D4 = k.reshape(n, 8, m, 8).mean(axis=(1, 3))",
+].join("\n");
+---
+<Layout title="QEGK Vision: Where the gain comes from"
+  description="A reproducible comparison of symmetry averaging, a separable fidelity kernel and input-dependent quantum interactions.">
+  <section class="page-intro">
+    <div class="mx-auto max-w-6xl px-6">
+      <p class="edition-label">Research prototype · Reproducibility audit</p>
+      <h1>QEGK Vision</h1>
+      <p>Where does the gain come from: respecting the symmetry, or changing the quantum circuit?</p>
+    </div>
+  </section>
+  <div class="audit mx-auto max-w-6xl px-6 py-10">
+    <nav class="back" aria-label="Project navigation"><a href="/projects#project-qegk-vision">← Projects</a></nav>
+    <div class="signals">
+      <div><strong>{pp(delta.mean_delta)} pp</strong><span>from D4 averaging with exact separable fidelity</span></div>
+      <div><strong>{pp(rzz.mean_delta)} pp</strong><span>from RZZ versus its matched local control; interval spans zero</span></div>
+      <div><strong>{worstCX.toExponential(1)}</strong><span>largest numerical discrepancy for the fixed CX identity</span></div>
+    </div>
+    <section aria-labelledby="comparison">
+      <h2 id="comparison">Same images, same classifier, different kernels</h2>
+      <p>Mean held-out accuracy across {audit.protocol.seeds.length} independent seeded synthetic L/T splits.
+        Each uses {audit.protocol.train} canonical training images and {audit.protocol.test} independently generated test images
+        with random square symmetries. The same train-fitted preprocessing and SVM settings are used throughout.</p>
+      <div class="legend"><span class="plain-key">No averaging</span><span class="sym-key">D4 averaging</span></div>
+      <div class="chart">
+        {models.map(({id,label,detail}) => {
+          const plain = audit.summary[`${id}_plain`].mean_accuracy;
+          const d4 = audit.summary[`${id}_d4`].mean_accuracy;
+          return <div class="chart-row">
+            <h3>{label}</h3><p>{detail}</p>
+            {[{key:"plain", label:"No averaging", v:plain},{key:"sym", label:"D4 averaging", v:d4}].map(({key,label,v}) => (
+              <div class="bar-row">
+                <div class="track" aria-hidden="true"><span class={key} style={`width:${100*v}%`}></span></div>
+                <span class="bar-value" aria-label={`${label}: ${acc(v)}`}>{acc(v)}</span>
+              </div>
+            ))}
+          </div>;
+        })}
+      </div>
+      <p class="caption">Paired seed-bootstrap 95% intervals: D4 versus no averaging for separable fidelity,
+        {pp(delta.seed_bootstrap_95[0])} to {pp(delta.seed_bootstrap_95[1])} pp;
+        RZZ versus local phases with D4, {pp(rzz.seed_bootstrap_95[0])} to {pp(rzz.seed_bootstrap_95[1])} pp.
+        This intentionally symmetry-shifted synthetic task does not establish a hardware, runtime or quantum advantage.</p>
+    </section>
+    <section aria-labelledby="identity">
+      <h2 id="identity">Why the fixed CX stack cancels</h2>
+      <p>Both encoded inputs receive the same unitary after their input-dependent rotations.
+        The overlap contains <code>W†W = I</code>, so the fidelity is unchanged, even if the individual states are entangled.
+        The audit compares every pair of 48 six-qubit states at depths 0, 1 and 2 against the analytic kernel in Qiskit.
+        In contrast, the RZZ angles depend on the input, and the corresponding kernel actually changes.</p>
+      <pre><code>{snippet}</code></pre>
+      <p>The legacy depth run also did not forward its setting to the circuit builder. The controlled rerun uses explicit circuit depths for the numerical identity check, and compares input-dependent RZZ with otherwise identical single-qubit phases.</p>
+      <p class="resources"><a href={`${code}/scripts/run_symmetry_audit.py`}>Read the benchmark code ↗</a>
+        <a href={`${code}/outputs/symmetry_audit.json`}>Inspect per-seed results ↗</a></p>
+    </section>
+  </div>
+</Layout>
+<style>
+  .audit { max-width: 66rem; }
+  .audit section { margin-block: 2.75rem; }
+  .audit h2 { font-size: clamp(1.35rem, 3vw, 2.15rem); font-weight: 680; margin-block: 0 0.65rem; }
+  .audit p { line-height: 1.6; }
+  .back { margin-block-end: 1.4rem; }
+  .audit a { text-decoration: underline; text-underline-offset: .22em; }
+  .signals { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .9rem; }
+  .signals div,.chart { border:1px solid color-mix(in srgb,currentColor 22%,transparent); border-radius: .85rem; padding:1.05rem; }
+  .signals strong { display:block;font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+  .signals span,.caption { font-size: .9rem; }
+  .legend,.resources { display:flex; flex-wrap:wrap;gap:1rem; margin-block:1rem; }
+  .legend span::before { content:""; display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-inline-end:.4rem;background:#7d899c; }
+  .legend .sym-key::before,.sym { background:#008378; }
+  .chart-row { margin-block-end:1.15rem; }
+  .chart-row:last-child { margin-block-end:.15rem; }
+  .chart-row h3 { font-size:1.07rem; font-weight:680; }
+  .chart-row p { font-size:.83rem; margin-block:0 .3rem; }
+  .bar-row { display:grid; grid-template-columns:minmax(0,1fr) 4.5rem;gap:.6rem;align-items:center; }
+  .track { height:.63rem;overflow:hidden;border-radius:.4rem;background:color-mix(in srgb,currentColor 12%,transparent); }
+  .track span { height:100%;display:block;border-radius:inherit; }
+  .plain { background:#7d899c; }
+  .bar-value { text-align:right;font-variant-numeric:tabular-nums;font-size:.87rem; }
+  .caption { margin-block-start:.8rem; }
+  pre { overflow:auto; padding:1rem;border-radius:.7rem;background:#17252e;color:#f0f8f7; margin-block:1rem; }
+</style>
