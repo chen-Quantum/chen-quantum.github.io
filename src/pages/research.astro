@@ -1,4 +1,5 @@
 ---
+import PublicWriting from "../components/PublicWriting.astro";
 import Layout from "../layouts/Layout.astro";
 import AppDevelopment from "../components/AppDevelopment.astro";
 import { getCollection } from "astro:content";
@@ -41,11 +42,13 @@ papers.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
       </nav>
     </section>
 
+    <PublicWriting />
+
     {
       papers.length > 0 && (
         <section class="research-publications" aria-labelledby="publications-heading">
           <p class="edition-label">Writing</p>
-          <h2 id="publications-heading" class="font-display">Publications &amp; research notes</h2>
+          <h2 id="publications-heading" class="font-display">Additional writing</h2>
           <div class="research-paper-list">
             {papers.map((paper) => (
               <article class="research-paper">

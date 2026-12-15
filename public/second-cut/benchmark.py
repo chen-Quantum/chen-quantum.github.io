@@ -1,0 +1,203 @@
+"""Second Cut • deterministic simulation, no cloud calls.
+Run: python benchmark.py   |   Refit transferred angles: python benchmark.py --fit
+"""
+import csv
+import json
+from itertools import combinations
+from math import comb
+from pathlib import Path
+import sys
+
+import numpy as np
+
+from estimator import estimators
+from quantum import evolve
+
+N, M = 12, 6
+STATES = np.arange(1 << N)
+WEIGHT = np.array([x.bit_count() for x in range(1 << N)])
+LEGAL = STATES[WEIGHT == M]
+BITS = 1 << np.arange(N)
+FLIP = STATES[:, None] ^ BITS
+SHELL = np.array([comb(N, k) for k in range(N + 1)])
+BUDGET, RATE = 32, .05
+N_TEST = 80
+ROOT = Path(__file__).resolve().parent
+# Four parameter values transferred from 16 independent training instances.
+ANGLES = [(0.513543, 0.351563), (0.974869, 0.228246)]
+
+
+def graph(seed):
+    """Two equally represented graph densities. No instance selection."""
+    rng = np.random.default_rng(seed)
+    density = .30 if seed % 2 == 0 else .65
+    return [(i, j, int(rng.integers(1, 10))) for i, j in combinations(range(N), 2)
+            if rng.random() < density]
+
+
+def fit():
+    """Optimize mean ideal expected cut divided by total weight, on training graphs."""
+    from scipy.optimize import minimize
+    training = []
+    for seed in range(16):
+        e = graph(seed)
+        c = estimators(N, e, 0)[0] / sum(w for i, j, w in e)
+        training.append((e, c))
+
+    def loss(x):
+        return -np.mean([evolve(N, e, x.reshape(2, 2)) @ c for e, c in training])
+
+    results = [minimize(loss, x, method='L-BFGS-B',
+                        bounds=[(0, 4), (0, 1.55)] * 2)
+               for x in ([.7, .4, 1.25, .21], [1.7, .3, 2.4, .35], [.4, .22, .75, .15])]
+    best = min(results, key=lambda result: result.fun)
+    print(best.message, -best.fun, best.x.round(6).reshape(2, 2).tolist())
+
+
+def repair(x, cost):
+    """A single decision. Never consults the optimum. Returns (choice, calls)."""
+    delta = x.bit_count() - M
+    if delta == 0:
+        return x, 1
+    if abs(delta) != 1:
+        return None, 0
+    options = [x ^ (1 << i) for i in range(N) if ((x >> i) & 1) == (delta > 0)]
+    return max(options, key=cost.__getitem__), len(options)
+
+
+def channels(p):
+    """Row k = distribution after exactly k distinct uniform flips.
+
+    Hypercube distance matrices satisfy A1 Ak = (k+1) A(k+1) + (n-k+1) A(k-1).
+    Average the shells only at the end, to evaluate any noise rate.
+    """
+    rows = [p, p[FLIP].sum(axis=1)]
+    for k in range(1, N):
+        rows.append((rows[-1][FLIP].sum(axis=1) - (N-k+1)*rows[-2]) / (k+1))
+    a = np.array(rows) / SHELL[:, None]
+    assert a.min() > -1e-10 and np.allclose(a.sum(axis=1), 1)
+    return np.maximum(a, 0)
+
+
+def binomial(r):
+    k = np.arange(N+1)
+    return SHELL * r**k * (1-r)**(N-k)
+
+
+def hit(q, shots=BUDGET):
+    return 1 - (1 - np.clip(q, 0., 1.))**shots
+
+
+def masks(c):
+    optimum = c[LEGAL].max()
+    keep = (WEIGHT == M) & (c == optimum)
+    # Used to evaluate success, never to choose the repair.
+    rescued = keep[FLIP].any(axis=1)
+    return keep, keep | rescued
+
+
+def greedy(c, steps=7):
+    """Classical hill climb, uniform start, one proposal per further call.
+
+    Propagate the distribution exactly over all random choices. Retain only
+    strict improvements. Charge each proposed neighbor, including repeats.
+    """
+    y = LEGAL[:, None] ^ np.array([(1<<i) | (1<<j) for i,j in combinations(range(N),2)])
+    y = y[WEIGHT[y] == M].reshape(len(LEGAL), M*M)
+    dest = np.where(c[y] > c[LEGAL, None], y, LEGAL[:, None])
+    p = np.ones(len(LEGAL)) / len(LEGAL)
+    won = c[LEGAL] == c[LEGAL].max()
+    # hit[k] is the probability of being optimal after k calls. Optima absorb.
+    success = [0., p[won].sum()]
+    for _ in range(1,steps):
+        p = np.bincount(dest.ravel(), np.repeat(p / (M*M), M*M), minlength=1<<N)[LEGAL]
+        success.append(p[won].sum())
+    return np.array(success)
+
+
+def pooled(one, seven, walk, shots=BUDGET):
+    """Pool ALL per-shot calls into one continuous classical walk."""
+    budget = np.array([1.])
+    for _ in range(shots):
+        budget = np.convolve(budget, [1-one-seven, one, 0, 0, 0, 0, 0, seven])
+    return float(budget @ walk[:len(budget)])
+
+
+def metrics(p, c, walk, r=RATE):
+    kept, repaired = masks(c)
+    a = channels(p)
+    mass = binomial(r)
+    y = mass @ a
+    q = a @ repaired
+    one, seven = y[WEIGHT == M].sum(), y[abs(WEIGHT-M) == 1].sum()
+    u = kept[LEGAL].mean()
+    outcomes = dict(post=y @ kept, repair=y @ repaired, clean=q[0],
+                    matched=one*q[0] + seven*q[1], uniform=one*u + seven*hit(u,7),
+                    walk=one*u + seven*walk[7], star=q[1])
+    assert abs(outcomes["matched"] - outcomes["repair"]) <= mass[2:].sum() + 1e-10
+    results = {k: float(hit(v)) for k, v in outcomes.items()}
+    results["pooled"] = pooled(one, seven, walk)
+    return results, y, q, a @ kept
+
+
+def squared_error(f, target, y, top, shots=BUDGET):
+    # Exact mean-squared error for an average of independent shots.
+    mu = y @ f
+    return ((mu-target)**2 + (y @ ((f-mu)**2))/shots) / top**2
+
+
+def instance(seed):
+    e = graph(seed)
+    c, inv, proj = estimators(N, e, RATE)
+    top = c[LEGAL].max()
+    p = evolve(N, e, ANGLES)
+    walk = greedy(c, BUDGET*7)
+    values, y, q, post = metrics(p, c, walk)
+    target = p @ c
+    assert max(abs(y @ inv - target), abs(y @ proj - target)) < 1e-8
+    for name, f in zip(('raw', 'inverse', 'gauge'), (c, inv, proj)):
+        values['mse_'+name] = float(squared_error(f, target, y, top))
+    # Independent stress test, same angles and decoder. Approximate dephasing
+    # via 2,048 seeded pure-state trajectories before exact readout integration.
+    pd = evolve(N, e, ANGLES, dephase=.03, trajectories=2048, seed=seed+5000)
+    noisy, _, _, _ = metrics(pd, c, walk)
+    values.update({'z_'+k: noisy[k] for k in ('clean','post','repair','matched')})
+    values.update(seed=seed, optimum=int(top), optima=int((c[LEGAL] == top).sum()),
+                  edges=len(e), slope=float(N*(q[1]-q[0])))
+    return values, dict(id=seed, q=q[:7].round(11).tolist(),
+                        post=post[:7].round(11).tolist(), walk=round(float(walk[7]),11),
+                        u=float(values['optima']/len(LEGAL)))
+
+
+def report(rows):
+    """Stratified graph bootstrap, same graph indices in each comparison."""
+    rng = np.random.default_rng(261215)
+    size = len(rows)//2
+    ids = np.hstack([2*rng.integers(size, size=(10000,size))+j for j in (0,1)])
+    z = {k: np.array([v[k] for v in rows]) for k in rows[0]}
+    for a,b in [('repair','clean'),('repair','post'),('repair','matched'),
+                ('repair','walk'), ('repair','pooled'),('repair','uniform'), ('z_repair','z_matched')]:
+        z[a+'-'+b] = z[a]-z[b]
+    for k, x in z.items():
+        if k in ('seed','edges','optimum','optima'):
+            continue
+        f = np.sqrt if k.startswith('mse') else np.asarray
+        print(f'{k:20}', np.round([f(x.mean()), *np.quantile(f(x[ids].mean(axis=1)), [.025,.975])],7))
+    print('Unique up to complement:', int((z['optima']==2).sum()))
+    print('Projected MSE lower on', int((z['mse_gauge']<z['mse_inverse']).sum()), 'graphs')
+
+
+def main():
+    rows, curves = zip(*[instance(seed) for seed in range(100, 100+N_TEST)])
+    with (ROOT/'results.csv').open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(rows)
+    # Complement symmetry gives q[n-k] = q[k] and post[n-k] = post[k].
+    out = dict(angles=ANGLES, curves=curves)
+    (ROOT/'curves.json').write_text(json.dumps(out, separators=(',', ':'))+'\n')
+    report(rows)
+
+
+if __name__ == '__main__':
+    fit() if '--fit' in sys.argv else main()

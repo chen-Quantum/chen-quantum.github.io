@@ -1,0 +1,252 @@
+% Compile twice with XeLaTeX. All figures are drawn from the formulas or table values.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=26mm,right=26mm,top=26mm,bottom=25mm,headheight=15pt,headsep=16pt,footskip=32pt]{geometry}
+\usepackage{amsmath,booktabs,tikz,fancyhdr,fontspec,unicode-math}
+\usetikzlibrary{arrows.meta}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{IBM Plex Sans}{\setsansfont{IBM Plex Sans}[Scale=.91]}{\setsansfont{Latin Modern Sans}[Scale=.92]}
+\setmathfont{Latin Modern Math}[Scale=.94]
+\definecolor{ink}{HTML}{182E2A}
+\definecolor{teal}{HTML}{106451}
+\definecolor{gold}{HTML}{9F4B20}
+\definecolor{grey}{HTML}{475D59}
+\definecolor{hair}{HTML}{B8CBC4}
+\definecolor{pale}{HTML}{EDF5F0}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,bookmarksopen=true]{hyperref}
+\hypersetup{pdftitle={Second Cut: When a readout error buys a local search},pdfauthor={Chen Gadi},pdfsubject={Weighted maximum bisection and readout mitigation}}
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\tinylabel}[1]{{\sffamily\bfseries\fontsize{8.2}{10}\selectfont\addfontfeatures{LetterSpace=7}#1}}
+\fancyhead[L]{\color{teal}\tinylabel{CHEN GADI}\quad{\color{hair}|}\quad\tinylabel{SECOND CUT}}
+\fancyhead[R]{\color{grey}\tinylabel{QUANTUM OPTIMIZATION\enspace / \enspace TECHNICAL NOTE}}
+\fancyfoot[L]{\sffamily\footnotesize\href{https://chengadi.science/second-cut/}{chengadi.science/second-cut/}}
+\fancyfoot[C]{\color{grey}\sffamily\footnotesize Exploratory simulation \enspace$\cdot$\enspace Not peer-reviewed}
+\fancyfoot[R]{\tinylabel{\color{teal}0\thepage\enspace /\enspace 05}}
+\renewcommand{\headrule}{\color{hair}\hrule height .5pt width \headwidth}
+\renewcommand{\footrule}{\color{hair}\hrule height .5pt width \headwidth \vspace{5pt}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\baselinestretch}{1.08}
+\newcommand{\head}[2]{\pdfbookmark[1]{#2}{s#1}{\color{gold}\tinylabel{#1}}\par\vspace{1pt}{\fontsize{24}{27}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\sub}[1]{\par\vspace{7pt}{\color{teal}\sffamily\bfseries\large #1\par}\vspace{-1pt}}
+\newcommand{\capn}[1]{{\small\sffamily\color{grey}#1\par}}
+\newcommand{\key}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\arx}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\opt}{\mathcal O}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\comp}{\mathrm{match}}
+
+
+
+\renewcommand{\arraystretch}{1.15}
+\begin{document}
+\color{ink}
+\raggedbottom
+\pdfbookmark[1]{Second Cut}{s0}
+{\fontsize{37}{40}\selectfont\bfseries Second Cut\par}
+{\fontsize{22}{25}\selectfont\color{teal}When a readout error buys a local search\par}
+\vspace{4pt}
+{\sffamily\small \textbf{Chen Gadi}\enspace $\cdot$\enspace December 2026\enspace $\cdot$\enspace Simulation and analysis\par}
+\vspace{8pt}
+
+{\large A noisy measurement can increase the chance of finding the best balanced cut. In this example a single wrong bit triggers a search over several legal solutions. Giving a clean sample the same search budget reproduces the entire first-order gain.\par}
+
+On 80 simulated 12-vertex graphs, the probability of seeing an optimum in 32 shots rises from \key{48.31\%} with perfect readout to \key{61.96\%} with 5\% bit errors and repair. A clean sampler given the same number of score evaluations reaches \key{63.29\%}. A classical walk pooling the calls reaches \key{62.97\%}.
+
+\sub{A scheduling problem with two equal shifts}
+Assign $n=2m\ge4$ jobs to two shifts of size $m$. A pair of jobs incurs a conflict of weight $w_{ij}\ge0$ if they run together. Equivalently, maximize the conflict weight avoided,
+\[
+  C(x)=\sum_{i<j}w_{ij}\,\one\{x_i\ne x_j\},
+  \qquad x\in\{0,1\}^n,\qquad |x|=\sum_i x_i=m.
+\]
+Let $X$ follow any distribution $P$ on balanced strings. Readout independently flips each bit with probability $r$ to give $Y$. The decoder scores $Y$ once if it is balanced. If $|Y|=m\pm1$, it scores all $m+1$ balanced one-bit repairs and returns a maximizer. Otherwise it rejects the shot without scoring. A rejection counts as a failure. Ties between optimal cuts all count as successes.
+
+\sub{One error on a four-job cycle}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth, every node/.style={font=\small\sffamily},ln/.style={draw=grey,line width=.8pt,-{Stealth[length=5pt]}}]
+\newcommand{\bits}[4]{
+\begin{scope}[shift={(#1,#2)}]
+\foreach \b [count=\j from 0] in {#3}{
+\ifnum\b=1\relax\def\bg{teal}\def\fg{white}\else\def\bg{pale}\def\fg{ink}\fi
+\node[minimum height=.52cm,minimum width=.45cm,rounded corners=1.2pt,draw=teal!40,fill=\bg,text=\fg,font=\sffamily\bfseries\small,inner sep=0pt] at (.53*\j,0){\b};}
+\node[anchor=west] at (1.95,0){#4};
+\end{scope}}
+\node[anchor=west,text=grey] at (-.30,1.38){Before readout};
+\node[anchor=west,text=grey] at (4.02,1.38){Measured};
+\node[anchor=west,text=grey] at (8.56,1.38){Candidates};
+\node[anchor=west,text=grey] at (11.60,1.38){Cut weight};
+\bits{0}{0}{1,1,0,0}{}
+\draw[ln](2.10,0) -- (3.79,0) node[midway,above=2pt,font=\footnotesize\sffamily,text=gold]{flip 1};
+\bits{4.3}{0}{0,1,0,0}{}
+\draw[grey,line width=.8pt](6.38,0)--(7.5,0);
+\foreach \y in {0,.77,-.77}{\draw[ln] (7.5,0) -- (7.5,\y) -- (8.3,\y);}
+\bits{8.8}{.77}{1,1,0,0}{\hspace{.97cm}2}
+\bits{8.8}{0}{0,1,1,0}{\hspace{.97cm}2}
+\bits{8.8}{-.77}{0,1,0,1}{\hspace{.97cm}\textcolor{gold}{\textbf{4\enspace optimal}}}
+\end{tikzpicture}
+\end{center}
+\vspace{-5pt}
+\capn{The edges $(1,2),(2,3),(3,4),(4,1)$ each have weight one. The best repair changes the assignment. Recovering the original string would miss the optimum.}
+
+\sub{The slope at zero noise}
+Write $\opt$ for all optimal strings and $q_k$ for success under a uniformly chosen set of $k$ flips. Thus $q_0=P(\opt)$. If the only flipped bit is $i$, the candidates are $X$ and all $m$ swaps of $i$ with a bit of opposite value. Call this set a \emph{star}. Its center $i$ is uniform across the $n$ sites, so $q_1\ge q_0$. Mixing over flip counts,
+\[
+  q(r)=\sum_{k=0}^{n}\binom nk r^k(1-r)^{n-k}q_k,
+  \qquad \key{$q'(0)=n(q_1-q_0)\ge0$.}
+\]
+The slope is positive exactly when some nonoptimal string of positive probability is one swap from an optimum. This observation uses only the support of the sampler and the decoder's search rule.
+
+\newpage
+\head{01\quad THE CONTROL}{What do the extra evaluations buy?}
+A balanced measurement costs one score evaluation. A measurement off by one costs $m+1$. A comparison at a fixed number of shots therefore changes the classical work as $r$ changes. Let $K$ denote the decoder's evaluation count on the current shot. For a clean control, keep the same input $X$ and reuse $K$ as the budget.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Measured imbalance} & \textbf{Calls $K$} & \textbf{Decoder} & \textbf{Matched control}\\
+\midrule
+$0$ & $1$ & Score $Y$ & Score $X$\\
+$1$ in either direction & $m+1$ & Best balanced repair & Best of a uniform star on $X$\\
+$2$ or more & $0$ & Reject & Reject\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For any balanced $X$, flips of zeros and ones have independent $\mathrm{Binomial}(m,r)$ counts. Their difference determines the imbalance, so $K$ is independent of $X$. With $a=\Pr(K=1)$ and $b=\Pr(K=m+1)$, the control has success $q_{\comp}=a q_0+b q_1$ and expected cost $a+(m+1)b$. Access to $X$ makes this a simulation control. On hardware the true pre-readout string is hidden.
+
+\sub{The first difference comes from two flips}
+Conditional on zero errors both procedures return $X$. Conditional on one, a fresh uniform star has exactly the decoder's distribution. Hence for $\Delta=q(r)-q_{\comp}(r)$,
+\[
+ |\Delta|\le \Pr(\text{at least two flips})=1-(1-r)^n-nr(1-r)^{n-1}.
+\]
+For two flips on the same side both reject. The $m^2$ opposite-side pairs each preserve balance. The decoder scores the swapped string, while the control scores $X$. Write $s$ for the probability that a uniform opposite-side swap from $X$ lands in $\opt$. Each such error mask has probability $r^2(1-r)^{n-2}$. For fixed $n$,
+\[
+  \key{$\Delta=m^2 r^2(s-q_0)+O(r^3)$.}
+\]
+The sign can go either way. For the cycle on page 1, three errors give the complement of a one-error output. Four errors give the complement of $X$. Both have the same best score as their complements, so only two errors contribute to the gap.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}cccl@{}}
+\toprule
+\textbf{Starting string} & $q_0$ & $q_1$ & $s$ & \textbf{Exact gap $\Delta$}\\
+\midrule
+$1100$ & $0$ & $1$ & $1/2$ & $+2r^2(1-r)^2$\\
+$1010$ & $1$ & $1$ & $0$ & $-4r^2(1-r)^2$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\sub{From one measurement to a fixed budget}
+For $S$ independent shots, the chance of at least one optimum is $H_S(q)=1-(1-q)^S$. Since $0\le H'_S(q)\le S$, the absolute gap after $S$ shots is at most $\min\{1,S|\Delta|\}$. This bound can be loose at saturation. For a uniform balanced source the gap vanishes at every $r$. Conditional on each accepted imbalance, $Y$ is uniform in its weight class by permutation symmetry. This also describes the input to the corresponding clean action, before choosing the best candidate.
+
+\newpage
+\head{02\quad ESTIMATION}{Using balance to estimate a mean}
+The decision problem asks for a good assignment. A separate task is to estimate $\mu=\E_P C(X)$, the mean score just before readout. Selecting the best repair changes the distribution. For this second task, keep every measurement, including unbalanced strings, and correct the observable.
+
+\sub{Recovering each pair correlation}
+Write $z_i=(-1)^{X_i}$ and $y_i=(-1)^{Y_i}$. Allow independent, symmetric readout errors with known site-dependent rates $r_i<1/2$. A single observed spin has conditional mean $a_i z_i$ with $a_i=1-2r_i$. Independence gives $\E[y_i y_j\mid X]=a_i a_j z_i z_j$. Dividing out the attenuation gives an unbiased estimator of each disagreement [1].
+\[
+  c_{ij}=\frac{1-z_i z_j}{2},\qquad
+  \widehat c_{ij}=\frac{1-y_i y_j/(a_i a_j)}2,\qquad
+  \E[\widehat c_{ij}\mid X]=c_{ij}.
+\]
+A corrected value can be negative. Its role is to estimate a mean, so interpreting it as a probability of a candidate assignment would be invalid.
+
+\sub{Removing a component known in advance}
+Use every unordered pair, setting absent weights to zero. Let $B$ be the unsigned incidence matrix of the complete graph, with a one at each endpoint of a pair. Every vertex has exactly $m$ opposite-side vertices. Thus $Bc=m\one$ on every feasible input. For any fixed vector $\lambda\in\mathbb R^n$,
+\[
+ w^\top c=(w-B^\top\lambda)^\top c +m\one^\top\lambda.
+\]
+This is a constraint-based change of observable, related to the use of marginal constraints in quantum chemistry [2]. Choose the representation with minimum squared coefficient norm. Its gradient with respect to $\lambda$ is $-2B(w-B^\top\lambda)$. Since $BB^\top=(n-2)I+\one\one^\top$ is invertible,
+\[
+ \lambda_*=(BB^\top)^{-1}Bw,\qquad u=w-B^\top\lambda_*,\qquad
+ \key{$\widehat C=u^\top\widehat c +m\one^\top\lambda_*$.}
+\]
+The projected weights satisfy $Bu=0$. On a complete graph with unit weights, $u=0$ and $\widehat C=m^2$ for every measurement. Unbalanced inputs before readout can invalidate this correction.
+
+\sub{When does it reduce variance?}
+Set $y_i/a_i=z_i+\varepsilon_i$, where the errors are conditionally independent, centered and have variance $t_i=a_i^{-2}-1$. Expanding the pair products yields linear and quadratic error terms. Their distinct monomials are uncorrelated conditional on $X$, so
+\[
+  4\Var(\widehat C\mid X)
+  =\sum_i t_i\bigg(\sum_{j\ne i}u_{ij}z_j\bigg)^2+\sum_{i<j}t_i t_j u_{ij}^2.
+\]
+For uniform balanced inputs, $\E[z_jz_k]=-1/(n-1)$ for $j\ne k$ by symmetry and $\sum z_j=0$. At common $t$, the average right side is $(2tn/(n-1)+t^2)\|u\|^2-t\|Bu\|^2/(n-1)$. Adding $B^\top\delta$ to $u$ contributes only its own nonnegative variance because $Bu=0$. Thus this projection minimizes variance within the family in that special case. Concentrated inputs need separate tests.
+
+\newpage
+\head{03\quad BENCHMARK}{A test on 80 held-out graphs}
+Each graph has 12 vertices. Include each edge independently with probability 0.30 or 0.65, with equal numbers of graphs at each density. Give present edges independent integer weights uniform from 1 to 9. Use seeds 0 through 15 to fit angles and 100 through 179 for evaluation. Enumerate all $\binom{12}{6}=924$ balanced assignments to establish the exact optimum $C_*$, counting ties. The decision rule never uses $C_*$.
+
+\sub{Depth-two XY-QAOA}
+Start with equal positive amplitudes on the balanced strings, a Dicke state. Each of two layers applies a cost phase $\exp[-i\gamma C(x)/d]$ with $d=\sum_{i<j}w_{ij}/n$, followed by XY gates [3] on a ring. Apply disjoint bonds starting at even sites, then odd sites, including the wraparound bond. Only $01$ and $10$ mix under $\exp[-i\beta(\sigma_x\otimes\sigma_x+\sigma_y\otimes\sigma_y)/2]$. The angles in radians are
+\[
+ (\gamma_1,\beta_1)=(0.513543,0.351563),\qquad
+ (\gamma_2,\beta_2)=(0.974869,0.228246).
+\]
+Three L-BFGS-B starts optimize the training mean of $\E C(X)/\sum w_{ij}$ using exact statevectors. Freeze the best parameters. Integrate readout masks by Hamming distance. Apply $H_{32}$ per graph for independent shots, then average across graphs.
+
+\sub{Probability of finding an optimum in 32 shots}
+\capn{At $r=5\%$, calls count expected cut evaluations per run, excluding fitting and verification.}
+\begin{center}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Method} & \textbf{Calls} & \textbf{Success} & \textbf{95\% interval}\\
+\midrule
+Keep balanced measurements only & 19.05 & 31.69\% & $[28.87,34.60]$\%\\
+Clean readout, one score each & 32.00 & 48.31\% & $[44.50,52.19]$\%\\
+\key{Noisy readout with repair} & 98.70 & \key{61.96\%} & $[58.71,65.20]$\%\\
+\key{Clean readout, matched search} & 98.70 & \key{63.29\%} & $[59.98,66.59]$\%\\
+Uniform balanced draws, matched calls & 98.70 & 20.56\% & $[19.78,21.52]$\%\\
+Greedy swap walk, per shot & 98.70 & 32.78\% & $[31.66,34.09]$\%\\
+Pooled greedy walk, matched total calls & 98.70 & 62.97\% & $[59.52,66.33]$\%\\
+Clean readout, a star on every shot & 224.00 & 81.34\% & $[78.83,83.76]$\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Uniform search draws $K$ independent legal strings. The greedy walk starts uniformly, then scores random opposite-bit swaps, charging repeats and keeping strict improvements. The pooled variant spends $\sum_{i=1}^{32} K_i$ calls without restarting. Its success averages over this total, with zero calls a failure.
+
+\key{Paired comparisons.} Repair gains 13.65 percentage points over one clean score per shot but loses 1.33 points to matched clean search (95\% interval $[-1.41,-1.25]$ points). The pooled walk, added after the initial analysis, changes the classical comparison. Repair minus pooled walk is $-1.01$ points with interval $[-4.97,+2.85]$, leaving the ranking unresolved.
+
+Intervals use 10,000 paired bootstrap resamples of graphs within density at fixed angles. Finite-shot randomness is integrated exactly.
+
+\newpage
+\head{04\quad STRESS TESTS}{Sensitivity to readout and phase errors}
+\begin{center}
+\begin{tikzpicture}[x=.58cm,y=.048cm, every node/.style={font=\sffamily\footnotesize}]
+\foreach \y in {0,20,40,60}{
+\draw[hair,thin](0,\y)--(20,\y);
+\node[anchor=east,text=grey] at (-.1,\y) {\y\%};}
+\foreach \x in {0,5,10,15,20}{
+\node[anchor=north,text=grey] at (\x,-1.1){\x\%};}
+\draw[grey,densely dotted,line width=.8pt] (5,0)--(5,70);
+\node[anchor=west,text=grey] at (-.25,75){At least one optimum in 32 shots};
+\node[text=grey] at (10,-14) {Independent flip probability per bit};
+\draw[teal,line width=1.5pt] plot coordinates {(0,48.3072) (1,53.6967) (2,57.2915) (3,59.6531) (4,61.1318) (5,61.9553) (6,62.2769) (7,62.2038) (8,61.8134) (9,61.1640) (10,60.3005) (11,59.2594) (12,58.0707) (13,56.7604) (14,55.3510) (15,53.8628) (16,52.3140) (17,50.7212) (18,49.0996) (19,47.4629) (20,45.8237)};
+\draw[gold,dashed,line width=1.2pt] plot coordinates {(0,48.3072) (1,53.7667) (2,57.5466) (3,60.1861) (4,62.0257) (5,63.2890) (6,64.1285) (7,64.6513) (8,64.9350) (9,65.0373) (10,65.0016) (11,64.8615) (12,64.6430) (13,64.3668) (14,64.0492) (15,63.7030) (16,63.3384) (17,62.9636) (18,62.5849) (19,62.2072) (20,61.8344)};
+\draw[grey,line width=1.2pt,dotted] plot coordinates {(0,48.3072) (1,44.6376) (2,41.1227) (3,37.7843) (4,34.6376) (5,31.6917) (6,28.9503) (7,26.4128) (8,24.0750) (9,21.9298) (10,19.9683) (11,18.1799) (12,16.5534) (13,15.0772) (14,13.7395) (15,12.5290) (16,11.4345) (17,10.4456) (18,9.5525) (19,8.7461) (20,8.0180)};
+\node[anchor=west,text=gold] at (20.13,61.83){Matched clean};
+\node[anchor=west,text=teal] at (20.13,45.82){Repair};
+\node[anchor=west,text=grey] at (20.13,8.02){Keep only};
+\end{tikzpicture}
+\end{center}
+\vspace{-5pt}
+\capn{The vertical line marks 5\%. Early gains in the repair curve track the clean search with the same budget. The two curves separate as multiple flips become more common.}
+
+\sub{Two checks on the interpretation}
+\textbf{Phase errors.} With 3\% independent Pauli $Z$ errors per qubit after each cost phase, averaging 2,048 trajectories per graph gives 55.09\% success for repair at 5\% readout noise and 56.32\% for matched clean readout. Phase errors preserve balance. Leakage or correlated faults could change the scaling.
+
+\textbf{Mean estimation.} For the main benchmark, take the square root of the graph average of $[(\E f-\mu)^2+\Var(f)/32]/C_*^2$ for each single-shot statistic $f$. The error is 3.88\% for raw scores, 2.38\% for readout inversion and 2.21\% for projection. Projection improves on inversion on all 80 graphs here.
+
+\sub{Scope and reproduction}
+Prior work studies warm-started XY mixers with repair [4] and how repair redistributes probability [5]. Here estimation uses known readout rates, without implementing QESEM [6]. The results establish no quantum advantage. Hardware tests should charge state preparation, routing and calibration and compare against classical solvers at equal elapsed time.
+
+{\small \href{https://chengadi.science/second-cut/}{\textbf{Code and data}}\quad Run \texttt{python benchmark.py} or add \texttt{-{}-fit} to refit. Test with \texttt{python -m unittest}.\par}
+
+\sub{References}
+{\fontsize{9.8}{11.4}\selectfont\raggedright\setlength{\parskip}{2.6pt}
+[1] S. Bravyi et al. \arx{2006.14044}{Mitigating measurement errors in multi-qubit experiments}. Phys. Rev. A (2021).\par
+[2] N. C. Rubin, R. Babbush and J. McClean. \arx{1801.03524}{Application of fermionic marginal constraints to hybrid quantum algorithms}. New J. Phys. (2018).\par
+[3] Z. Wang et al. \arx{1904.09314}{XY-mixers: analytical and numerical results for QAOA}. Phys. Rev. A (2020).\par
+[4] D. Bucher et al. \arx{2604.02083}{Constrained Quantum Optimization via Iterative Warm-Start XY-Mixers}. New J. Phys. (2026).\par
+[5] C. Onah, S. Hadfield and K. Michielsen. \arx{2611.00759}{Leaving Quantum Bias on the Table: Pushforwards as a Path to Quantum Advantage in Constrained Optimization}. arXiv:2611.00759 (2026).\par
+[6] D. Aharonov et al. \arx{2508.10997}{Reliable high-accuracy error mitigation for utility-scale quantum circuits}. arXiv:2508.10997v2 (2026).\par}
+\end{document}

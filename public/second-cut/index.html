@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Cut · Chen Gadi</title>
+<meta name="description" content="A noisy quantum optimizer gets a second chance. How much does the extra classical search explain? Explore 80 weighted graphs, 20,000 device records and the Python code.">
+<link rel="canonical" href="https://chengadi.science/second-cut/">
+<link rel="icon" href="/brand/chen-favicon-v2.png">
+<link rel="stylesheet" href="/fonts/site/fonts.css"><link rel="stylesheet" href="style.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the experiment</a>
+<header><nav class="wrap"><a class="brand" href="/"><img src="/brand/chen-favicon-v2.png" alt="" width="35" height="35">Chen Gadi</a><a class="optional" href="/projects">Projects</a><a href="#results">Results</a><a href="#code">Code</a><a class="file" href="Second_Cut.pdf">Read PDF ↗</a></nav></header>
+<main id="main">
+<div class="hero"><div class="wrap">
+<div class="intro"><div>
+<p class="eyebrow">Quantum optimization &nbsp; / &nbsp; Simulation</p>
+<h1>Second Cut<span>.</span></h1>
+<p class="deck">Can a wrong bit lead to a better schedule?</p>
+<p>Twelve jobs share two shifts. Each shift must have six jobs. Some pairs clash, so the goal is to separate the most costly conflicts.</p>
+<div class="actions"><a class="action" href="#try">Try a bit flip ↓</a><a href="#results">Compare strategies ↗</a></div>
+</div><figure><img id="network" width="720" height="438" src="network.svg" alt="Starting split for graph 106. Jobs A, B, C, G, I and J are together. D, E, F, H, K and L are in the other shift."><figcaption><span>Graph 106 &nbsp; / &nbsp; Starting assignment</span><span>74 of 82 points</span></figcaption></figure></div>
+<div class="facts"><div><b>12 qubits</b>Dicke state · XY-QAOA</div><div><b>924 schedules</b>Exact reference per graph</div><div><b>80 test graphs</b>16 separate training graphs</div><div><b>32 shots</b>Default readout simulation</div></div>
+</div></div>
+<article>
+<section id="try" class="wrap pair">
+<div class="copy"><p class="eyebrow">01 &nbsp; / &nbsp; A single shot</p><h2>Seven ways to fix one bit.</h2>
+<p>Start at 74 points. Suppose the detector puts job B on the wrong shift. The split is now five against seven. Any job on the larger shift could move to restore balance.</p>
+<p>Moving B back restores 74. Moving K instead scores <strong>82</strong>, the best possible schedule for this graph. The decoder only ranks seven options. It never sees the answer key.</p>
+<details><summary>Where do the points come from?</summary><p>Each link has a conflict weight. Add that weight when the two jobs work different shifts. In the opening figure solid links earn points and dashed links earn zero. This is weighted Max-Bisection. The example was chosen to show a successful repair.</p><p id="edges" class="mono"></p></details>
+</div>
+<div class="bench">
+<div class="smallhead"><b>Flip one recorded job</b><button id="reset" type="button">Reset</button></div>
+<div class="jobs" id="jobs" role="group" aria-label="Choose the misread job"></div>
+<div class="assign" id="observed"></div>
+<div class="smallhead"><b>Move back to balance</b><span>Cut weight</span></div>
+<div id="options"></div>
+<p id="verdict" role="status"></p>
+<noscript>The static B to K example appears alongside this panel. Enable JavaScript for other jobs.</noscript>
+</div>
+</section>
+<div class="soft">
+<section id="results" class="wrap">
+<p class="eyebrow">02 &nbsp; / &nbsp; Interactive benchmark</p>
+<h2>Count the work behind each shot.</h2>
+<p class="sub">How often does a batch contain an optimum? Each rejected shot still uses up a draw. Each candidate that gets scored costs one classical evaluation.</p>
+<div class="explorer" id="explorer" hidden>
+<div class="controls">
+<div><label for="rate">Readout error per bit <output id="rtext" for="rate">5%</output></label><input id="rate" type="range" min="0" max="25" step=".25" value="5"></div>
+<div><label for="shots">Shots</label><select id="shots"><option>1</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></div>
+<div><label for="sample">Graphs</label><select id="sample"><option value="all">All 80 graphs</option><option value="sparse">40 sparse graphs</option><option value="dense">40 dense graphs</option></select></div>
+<button type="button" id="default">Reset</button>
+</div>
+<div class="plotrow"><div><p class="axis" id="ylab">Probability of finding an optimum</p><svg id="plot" role="img" aria-labelledby="ylab curveDesc"></svg><p class="axis xaxis">Readout error per bit</p></div>
+<div><div class="legend" id="legend" role="status" aria-atomic="true"></div>
+<p class="bill" id="bill"></p></div></div>
+<p id="curveDesc"></p>
+</div>
+<p id="fallback">The table below shows the default experiment. The interactive curves require JavaScript and the accompanying data file.</p>
+<div class="compare"><div><h3>What changes between the curves?</h3>
+<p><strong>Keep only</strong> discards every unbalanced schedule. <strong>Repair</strong> checks seven possibilities when a shift is off by one, keeps a balanced readout and rejects the rest.</p>
+<p><strong>Clean</strong> scores one noiseless readout per shot. <strong>Matched clean</strong> gets the same budget of zero, one or seven scores as repair. With seven, it takes a clean sample, picks a random job, and checks all six swaps with the other shift plus the original schedule.</p>
+</div><div><h3>Why the curves start together</h3>
+<p>A single error leaves the original among the seven candidates. Any gain comes from a better neighbor. In fact, one random error exposes exactly the same choices as a deliberate search around one random job.</p>
+<div class="math">q′(0) = 12 (q₁ − q₀) ≥ 0</div>
+<p>Here q is one-shot success after repair. The subscripts condition on exactly zero or one flip. The difference from matched clean search begins at second order. <a href="Second_Cut.pdf#page=2">See the proof ↗</a></p></div></div>
+</section></div>
+<section id="audit" class="wrap">
+<p class="eyebrow">03 &nbsp; / &nbsp; Fixed comparison</p>
+<h2>What if a classical solver keeps going?</h2>
+<p class="sub">At 5% readout error and 32 shots, repair uses 98.70 score evaluations on average. Give a classical solver that same random budget and let it spend every call improving a single schedule.</p>
+<div class="pair wide">
+<div><table><caption>Mean probability of at least one optimum across 80 test graphs</caption>
+<thead><tr><th scope="col">Strategy</th><th scope="col">Calls</th><th scope="col">Success</th><th scope="col">95% interval</th></tr></thead>
+<tbody>
+<tr><th>Keep only</th><td>19.05</td><td>31.69%</td><td>28.87 to 34.60%</td></tr>
+<tr><th>Clean</th><td>32.00</td><td>48.31%</td><td>44.50 to 52.19%</td></tr>
+<tr class="focus"><th>Repair</th><td>98.70</td><td>61.96%</td><td>58.71 to 65.20%</td></tr>
+<tr><th>Matched clean</th><td>98.70</td><td>63.29%</td><td>59.98 to 66.59%</td></tr>
+<tr><th>Uniform random</th><td>98.70</td><td>20.56%</td><td>19.78 to 21.52%</td></tr>
+<tr><th>Short walks</th><td>98.70</td><td>32.78%</td><td>31.66 to 34.09%</td></tr>
+<tr class="focus"><th>Pooled walk</th><td>98.70</td><td>62.97%</td><td>59.52 to 66.33%</td></tr>
+</tbody></table><a href="results.csv" download>Download per-graph results (CSV) ↓</a></div>
+<div><h3>One choice changes the comparison.</h3><p>Restarting the classical walk at every shot gives 32.78%. Letting it continue gives 62.97%. In this exploratory comparison, repair trails the pooled walk by 1.01 percentage points. The paired 95% interval runs from −4.97 to +2.85 points.</p><p>There is no clear winner here. The comparison equalizes score calls. Circuit preparation, training time and runtime still differ.</p></div>
+</div>
+<details><summary>Experimental design, uncertainty and classical controls</summary>
+<div class="compare"><div><h3>Training and evaluation</h3><p>On each graph, the probability of an edge is 0.30 or 0.65. Present edges have integer weights from 1 to 9. Three L-BFGS-B starts optimize the mean normalized cut on seeds 0 to 15. Two angle pairs then stay fixed for seeds 100 to 179.</p>
+<p>The circuit starts in an equal superposition of all 924 balanced strings. Each of two layers applies a diagonal cost phase and a ring of XY gates, first on even bonds and then on odd bonds. This preserves excitation number.</p></div>
+<div><h3>What the intervals measure</h3><p>For each graph the simulation integrates over independent symmetric flip masks, then computes 1 − (1 − q)<sup>B</sup> for B independent shots. A stratified bootstrap resamples graphs 10,000 times, keeping the arms paired and the fitted angles fixed. The intervals describe graph variation.</p>
+<p>Classical walks start uniformly at random, propose swaps of jobs from opposite shifts, and accept strict gains. Repeats cost a call. The pooled walk uses the full distribution of total calls and was added after the first comparisons. All results here are exploratory.</p></div></div>
+</details>
+</section>
+<div class="dark"><section class="wrap pair" id="estimation">
+<div><p class="eyebrow">04 &nbsp; / &nbsp; Error mitigation</p><h2>A better estimate answers a different question.</h2><p>If the target is the average cut before readout, all shots matter. Independent readout flips shrink the spin correlation of each pair. Dividing by the known attenuation corrects its mean, but can amplify variance.</p><p>Balance tells us something for free. Every job has exactly six jobs on the other shift, counting even zero-weight pairs. Subtract this known component before inverting the noise and add its value back afterwards.</p></div>
+<div><h3>Estimating the mean cut</h3><p class="fine">Root mean squared error relative to the optimum · same 32-shot setting</p>
+<div class="bars"><p>Raw measurements <b>3.88%</b></p><i style="width:97%"></i><p>Readout inversion <b>2.38%</b></p><i style="width:59.5%"></i><p>Balance projection + inversion <b>2.21%</b></p><i style="width:55.25%"></i></div>
+<p class="fine">Projection reduced error on all 80 graphs here. It can increase variance on other inputs. Leakage before measurement can introduce bias. <a href="Second_Cut.pdf#page=3">Derivation ↗</a></p>
+</div></section></div>
+<section class="wrap" id="hardware">
+<p class="eyebrow">05 &nbsp; / &nbsp; External hardware data</p><h2>What happens outside the model?</h2>
+<p class="sub">I replayed 20,000 public IBM Fez measurements from five 12-site XXZ circuits. The original experiment studied spin chains. For this diagnostic I scored each recorded string as a cut of the open chain.</p>
+<div class="pair wide"><div>
+<table><caption>Counts per 4,000 recorded shots · alternating strings score 11 of 11</caption>
+<thead><tr><th>Step</th><th>2Q gates</th><th>Balanced</th><th>Keep hits</th><th>Repair hits</th></tr></thead>
+<tbody>
+<tr><th>0</th><td>0</td><td>3,627</td><td>3,621</td><td>3,988</td></tr>
+<tr><th>1</th><td>45</td><td>3,025</td><td>484</td><td>676</td></tr>
+<tr><th>2</th><td>78</td><td>2,794</td><td>31</td><td>84</td></tr>
+<tr><th>3</th><td>111</td><td>2,473</td><td>52</td><td>124</td></tr>
+<tr><th>4</th><td>144</td><td>2,309</td><td>85</td><td>157</td></tr>
+</tbody></table>
+<p class="fine">Source: <a href="https://github.com/p10node/qcpa/blob/472e31d2f99cdbf14e1999af256b62fe97fc3d4e/experiments/45-krylov-quantum-diagonalization/results/hardware/exp45-krylov-qd_ibm_fez_db3ll7imb58s73880ej0.json">qcpa by p10node · experiment 45 ↗</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived by selecting the five 12-site XXZ histograms, scoring and repairing them. <a href="replay.csv">Derived CSV</a></p>
+</div><div><h3>A useful failure case</h3>
+<p>The initial Néel state already solves this chain. At step zero, 3,988 of 4,000 strings produce an optimum after repair. Adding simulated 5% flips to those recorded strings lowers that rate from 99.70% to 85.20%. The input already contains unbalanced strings, so the slope guarantee need not hold.</p>
+<p>These are third-party measurements. Testing the optimizer on a device would require new circuits and fresh calibrations.</p></div></div>
+</section>
+<div class="soft"><section class="wrap pair" id="code">
+<div><p class="eyebrow">06 &nbsp; / &nbsp; Python</p><h2>Run the experiment.</h2><p>The selection step needs only the measured string and a way to score schedules. The Python benchmark also includes the statevector simulator, phase-flip trajectories, the readout estimators and the classical controls.</p>
+<div class="actions"><a class="action" href="Second_Cut_Code.zip" download>Code &amp; data ↓</a><a href="https://github.com/chen-Quantum/chen-quantum.github.io/tree/main/public/second-cut">GitHub ↗</a></div>
+<p class="fine">Unzip the package, install NumPy and SciPy, then run <code>python benchmark.py</code>. No account required.</p></div>
+<div class="code"><div class="smallhead"><span>benchmark.py &nbsp; / &nbsp; M = 6</span><button id="copy" type="button">Copy</button></div>
+<pre tabindex="0"><code id="snippet">M = 6
+
+def repair(x, cost):
+    delta = x.bit_count() - M
+    if delta == 0:
+        return x, 1
+    if abs(delta) != 1:
+        return None, 0
+    options = [
+        x ^ (1 &lt;&lt; i) for i in range(2*M)
+        if ((x &gt;&gt; i) &amp; 1) == (delta &gt; 0)
+    ]
+    return max(options, key=cost.__getitem__), len(options)</code></pre></div>
+</section></div>
+<section class="wrap" id="reading"><p class="eyebrow">Reading notes</p><h2>How this fits the literature</h2>
+<div class="compare"><div><p><a href="https://github.com/chen-Quantum/qaoa-xy-assessment/blob/main/SUMMARY.md">My earlier five-qubit experiment</a> compared a penalty with an XY mixer in an ideal simulator. The next question was what survives readout.</p><p><a href="https://arxiv.org/abs/1904.09314">Wang et al.</a> study XY mixers. <a href="https://arxiv.org/abs/2604.02083">Bucher et al. (2026)</a> combine warm starts, XY mixing and greedy repair. <a href="https://arxiv.org/abs/2611.00759">Onah, Hadfield &amp; Michielsen (2026)</a> analyze how repair redirects probability toward feasible solutions.</p></div>
+<div><p><a href="https://arxiv.org/abs/2006.14044">Bravyi et al.</a> study readout inversion. <a href="https://arxiv.org/abs/1801.03524">Rubin et al.</a> use constraints to reduce measurement cost. <a href="https://arxiv.org/abs/2508.10997">Aharonov et al. (2026 revision)</a> describe characterization-based error mitigation. This example implements independent readout correction only.</p><p>The question here is narrower. How much of repair’s apparent benefit can we reproduce by giving a clean sampler the same search budget?</p></div></div>
+</section>
+</article>
+</main>
+<footer><div class="wrap"><a href="/">← Chen Gadi</a><a href="/projects">All projects ↗</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

@@ -1,3 +1,4 @@
+import { publicWriting } from "./publicWriting";
 import { getCollection } from "astro:content";
 import { engineeringTutorials } from "./academicYear2026";
 import { tirgulim } from "./tirgulim";
@@ -16,6 +17,10 @@ export interface SiteSearchEntry {
 // student records, access codes, gated files, or Markdown body comments.
 export async function getSiteSearchEntries(): Promise<SiteSearchEntry[]> {
   const pages: SiteSearchEntry[] = [
+    ...publicWriting.map(item => ({
+      title: item.title, description: item.summary, url: "/research#writing",
+      category: "Academic", keywords: item.type + " papers writing research notes מאמרים מחקר"
+    })),
     { title: "Teaching · 2026–2027", url: "/teaching/2026-2027", description: "Current courses, 13 linear algebra tutorials, and activities in English and Hebrew.", category: "Teaching", keywords: "קורסים הוראה אלגברה לינארית תרגולים" },
     { title: "International Engineering · English course materials", url: "/teaching/international-engineering/", description: "Complete English Linear Algebra tutorial booklet, lecture notes, earlier recitations, activities, and course contact information.", category: "Teaching", keywords: "linear algebra lecture notes English translation international engineering Columbia recitations אלגברה לינארית בינלאומי" },
     { title: "Teaching · 2026–2027 International Engineering lectures and tutorials", url: "/teaching/#international-engineering-2026-2027", description: "International Engineering featured current course: English-only Lecture 1 notes, all 13 individual tutorial PDFs in English, and two earlier English recitation translations with inline PDF previews.", category: "Teaching", keywords: "2027 international engineering program English programme linear algebra lecture notes recitation tutorials PDF בינלאומי רשימות הרצאה רשימות תרגול" },

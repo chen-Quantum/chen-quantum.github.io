@@ -4,7 +4,9 @@ import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 
 const projects = await getCollection("projects", ({ data }) => !data.draft);
-projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  || Number(b.id === "second-cut") - Number(a.id === "second-cut")
+  || a.id.localeCompare(b.id));
 
 const availability = (project: CollectionEntry<"projects">) => {
   if (project.data.live && /preview/i.test(project.data.status ?? "")) return "preview";
