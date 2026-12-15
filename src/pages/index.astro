@@ -1,5 +1,4 @@
 ---
-import PublicWriting from "../components/PublicWriting.astro";
 import Layout from "../layouts/Layout.astro";
 import EventCard from "../components/EventCard.astro";
 import ReadingCard from "../components/ReadingCard.astro";
@@ -44,7 +43,7 @@ const teaching = [
 
 <Layout
   title="Chen Gadi"
-  description="Chen Gadi, M.Sc. student in physics at Tel Aviv University. Research interests in learning dynamics and quantum information. Projects, research notes and teaching materials."
+  description="Chen Gadi, M.Sc. student in physics at Tel Aviv University. Research interests in learning dynamics and quantum information. Projects, recommended reading and teaching materials."
 >
   <section class="cg-cover">
     <div class="cg-frame cg-intro">
@@ -61,7 +60,7 @@ const teaching = [
           <a href="/teaching/2026-2027" class="academic-secondary">Courses &amp; tutorials ↗</a>
         </div>
         <nav class="cg-links" aria-label="Academic shortcuts">
-          <a href="/about">Academic profile</a><a href="#writing">Papers &amp; notes</a><a href="/quantum-community/events">Events</a>
+          <a href="/about">Academic profile</a><a href="#reading">Recommended reading</a><a href="/quantum-community/events">Events</a>
         </nav>
       </div>
       <a href="/second-cut/" class="cg-feature">
@@ -97,7 +96,6 @@ const teaching = [
         {selectedProjects.map(({id,data}) => <a href={"/projects#project-" + id}>{data.title} ↗</a>)}
       </nav>
     </section>
-    <PublicWriting home />
   </div>
   <section class="mx-auto max-w-6xl px-6 py-16 md:py-20">
     <div class="editorial-heading">
@@ -167,11 +165,11 @@ const teaching = [
       </section>
     )
   }
-  <section class="mx-auto max-w-6xl px-6 py-16 md:py-20">
+  <section id="reading" class="mx-auto max-w-6xl px-6 py-16 md:py-20" aria-labelledby="reading-title">
     <div class="editorial-heading">
       <div>
-        <p class="edition-label">Reading room · {readingEdition}</p><h2>
-          Reading recommendations
+        <p class="edition-label">Reading list · {readingEdition}</p><h2 id="reading-title">
+          Recommended papers &amp; articles
         </h2>
       </div><a class="text-link" href="/reading"
         >The full reading selection ↗</a
@@ -180,7 +178,6 @@ const teaching = [
       {
         readingPicks
           .filter((article) => article.featured)
-          .slice(0, 2)
           .map((article) => <ReadingCard article={article} />)
       }
     </div>

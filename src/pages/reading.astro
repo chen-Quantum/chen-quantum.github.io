@@ -2,7 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import ReadingCard from "../components/ReadingCard.astro";
 import { readingPicks, readingEdition, studentReading } from "../data/reading";
-const articles = [...readingPicks].sort((a, b) => b.date.localeCompare(a.date));
+const articles = [...readingPicks].sort((a,b) =>
+  Number(Boolean(b.authors)) - Number(Boolean(a.authors)) || b.date.localeCompare(a.date)
+);
 const publisherCount = new Set(articles.map((article) => article.publisher))
   .size;
 ---
@@ -16,9 +18,8 @@ const publisherCount = new Set(articles.map((article) => article.publisher))
       <p class="edition-label">The reading room · {readingEdition}</p><h1>
         Recommended reading
       </h1><p>
-        Ideas from quantum physics, machine learning, and the wider world of
-        science. Magazine stories, interviews, and explainers, alongside
-        resources for learning linear algebra.
+        A selection of research papers, essays and interviews on learning dynamics,
+        quantum information and physics, with linear algebra resources for students.
       </p><div class="academic-actions">
         <a href="#physics" class="academic-primary"
           >Explore the reading selection ↓</a
@@ -33,13 +34,12 @@ const publisherCount = new Set(articles.map((article) => article.publisher))
   >
     <div class="editorial-heading">
       <div>
-        <p class="edition-label">October 2026 selection</p><h2>
-          Quantum, physics &amp; machine learning.
+        <p class="edition-label">Selected reading</p><h2>
+          Physics &amp; machine learning
         </h2>
       </div><p>
-        {articles.length} reads from {publisherCount} publications, published between
-        18 September and 18 October 2026. Each recommendation includes a source,
-        date, and a short note on why I suggest it.
+        {articles.length} recommendations from {publisherCount} publications.
+        Each includes a link to the original article and a short reading guide.
       </p>
     </div>
     <div id="reading-selection">
@@ -70,9 +70,8 @@ const publisherCount = new Set(articles.map((article) => article.publisher))
       </div>
     </div>
     <p class="source-note">
-      Sources and publication dates checked on 18 October 2026. Links open the
-      original publisher; some publishers may require a subscription. This is a
-      dated selection, updated by hand.
+      Titles link to the original publications. Where available, PDF links lead to
+      copies hosted by the authors. Some publishers require a subscription.
     </p>
   </section>
   <section id="for-students" class="reading-students scroll-mt-24">

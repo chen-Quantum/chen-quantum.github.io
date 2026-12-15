@@ -1,4 +1,4 @@
-import { publicWriting } from "./publicWriting";
+import { readingPicks } from "./reading";
 import { getCollection } from "astro:content";
 import { engineeringTutorials } from "./academicYear2026";
 import { tirgulim } from "./tirgulim";
@@ -17,9 +17,12 @@ export interface SiteSearchEntry {
 // student records, access codes, gated files, or Markdown body comments.
 export async function getSiteSearchEntries(): Promise<SiteSearchEntry[]> {
   const pages: SiteSearchEntry[] = [
-    ...publicWriting.map(item => ({
-      title: item.title, description: item.summary, url: "/research#writing",
-      category: "Academic", keywords: item.type + " papers writing research notes מאמרים מחקר"
+    ...readingPicks.filter(item => item.authors).map(item => ({
+      title: "Recommended reading · " + item.title,
+      description: item.authors + " · " + item.publisher,
+      url: "/reading#" + item.anchor,
+      category: "Academic",
+      keywords: [item.category, item.summary, "recommended papers articles מאמרים לקריאה"].join(" "),
     })),
     { title: "Teaching · 2026–2027", url: "/teaching/2026-2027", description: "Current courses, 13 linear algebra tutorials, and activities in English and Hebrew.", category: "Teaching", keywords: "קורסים הוראה אלגברה לינארית תרגולים" },
     { title: "International Engineering · English course materials", url: "/teaching/international-engineering/", description: "Complete English Linear Algebra tutorial booklet, lecture notes, earlier recitations, activities, and course contact information.", category: "Teaching", keywords: "linear algebra lecture notes English translation international engineering Columbia recitations אלגברה לינארית בינלאומי" },
@@ -51,7 +54,7 @@ export async function getSiteSearchEntries(): Promise<SiteSearchEntry[]> {
     { title: "Curriculum vitae", url: "/cv", description: "Education, teaching experience, and academic activities, available as a web page.", category: "Academic", keywords: "CV resume biography קורות חיים" },
     { title: "About Chen Gadi", url: "/about", description: "Academic background, teaching, and community involvement.", category: "Academic", keywords: "חן גדי" },
     { title: "Contact", url: "/contact", description: "Choose the right channel for a general enquiry, course question, or privacy request.", category: "Academic", keywords: "צור קשר" },
-    { title: "Reading room", url: "/reading", description: "A curated selection of articles about science, technology, and ideas.", category: "Academic", keywords: "reading articles recommendations קריאה" },
+    { title: "Recommended reading", url: "/reading", description: "Research papers, interviews and essays on physics and machine learning.", category: "Academic", keywords: "reading articles recommendations קריאה" },
     { title: "Community events", url: "/quantum-community/events", description: "Upcoming announcements and the archive of quantum community meetings.", category: "Community", keywords: "events calendar אירועים כנסים" },
     { title: "Community gallery", url: "/quantum-community/gallery", description: "Posters and moments from the quantum community event archive.", category: "Community" },
     { title: "Chen Gadi · Home", url: "/", description: "Physics, teaching, and quantum community at Tel Aviv University.", category: "Academic", keywords: "חן גדי" },

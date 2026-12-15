@@ -1,5 +1,8 @@
 export interface ReadingPick {
   title: string;
+  authors?: string;
+  anchor?: string;
+  openUrl?: string;
   url: string;
   date: string;
   category: string;
@@ -14,9 +17,42 @@ export interface ReadingPick {
 }
 
 // An explicitly dated editorial selection, not an automatically refreshed feed.
-// Publication dates and article URLs checked against the publisher on 18 October 2026.
-export const readingEdition = "October 2026";
+export const readingEdition = "December 2026";
 export const readingPicks: ReadingPick[] = [
+  {
+    title: "A mathematical theory of semantic development in deep neural networks",
+    authors: "Andrew M. Saxe, James L. McClelland and Surya Ganguli",
+    anchor: "learning-dynamics",
+    url: "https://doi.org/10.1073/pnas.1820226116",
+    openUrl: "https://ganguli-gang.stanford.edu/pdf/19.SMGDev.pdf",
+    date: "2019-05-17",
+    category: "Learning dynamics",
+    publisher: "PNAS",
+    topic: "ml",
+    format: "Research paper",
+    art: "network",
+    featured: true,
+    summary:
+      "The authors show how a deep linear network can learn broad categories before finer distinctions emerge.",
+    why: "Follow one singular mode through training to see how learning can proceed in stages even when every layer is linear.",
+  },
+  {
+    title: "Predicting many properties of a quantum system from very few measurements",
+    authors: "Hsin-Yuan Huang, Richard Kueng and John Preskill",
+    anchor: "classical-shadows",
+    url: "https://doi.org/10.1038/s41567-020-0932-7",
+    openUrl: "https://www.preskill.caltech.edu/pubs/preskill-2020-predicting.pdf",
+    date: "2020-06-22",
+    category: "Quantum information",
+    publisher: "Nature Physics",
+    topic: "physics",
+    format: "Research paper",
+    art: "probability",
+    featured: true,
+    summary:
+      "The authors introduce classical shadows, a way to reuse randomized measurements to estimate many properties of a quantum state.",
+    why: "Compare two observables on the same system. The choice of what to predict can change how many measurements you need.",
+  },
   {
     title: "Gravity Seems Holographic. What Does That Mean for Reality?",
     url: "https://www.quantamagazine.org/gravity-seems-holographic-what-does-that-mean-for-reality-20260925/",

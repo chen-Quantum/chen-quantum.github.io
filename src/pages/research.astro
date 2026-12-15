@@ -1,16 +1,11 @@
 ---
-import PublicWriting from "../components/PublicWriting.astro";
 import Layout from "../layouts/Layout.astro";
 import AppDevelopment from "../components/AppDevelopment.astro";
-import { getCollection } from "astro:content";
-
-const papers = await getCollection("research", ({ data }) => !data.draft);
-papers.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
 <Layout
   title="Research"
-  description="Chen Gadi’s research interests in learning dynamics and quantum information, with selected manuscripts, technical notes and computational experiments."
+  description="Chen Gadi’s research interests in learning dynamics and quantum information, with computational projects and interactive simulations."
 >
   <section class="page-intro">
     <div class="mx-auto max-w-6xl px-6">
@@ -42,38 +37,6 @@ papers.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
       </nav>
     </section>
 
-    <PublicWriting />
-
-    {
-      papers.length > 0 && (
-        <section class="research-publications" aria-labelledby="publications-heading">
-          <p class="edition-label">Writing</p>
-          <h2 id="publications-heading" class="font-display">Additional writing</h2>
-          <div class="research-paper-list">
-            {papers.map((paper) => (
-              <article class="research-paper">
-                <div class="paper-meta">
-                  <time datetime={paper.data.date.toISOString()}>
-                    {paper.data.date.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })}
-                  </time>
-                  {paper.data.venue && <span>{paper.data.venue}</span>}
-                </div>
-                <h3>{paper.data.title}</h3>
-                {paper.data.coauthors.length > 0 && <p class="paper-authors">With {paper.data.coauthors.join(", ")}</p>}
-                <p>{paper.data.description}</p>
-                {paper.data.arxiv && (
-                  <a href={paper.data.arxiv} target="_blank" rel="noopener noreferrer" class="text-link"
-                    aria-label={`Read on arXiv: ${paper.data.title} (opens in a new tab)`}>
-                    Read on arXiv <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-      )
-    }
-
     <section class="research-projects" aria-labelledby="public-work-heading">
       <div>
         <p class="edition-label">Public projects</p>
@@ -92,7 +55,7 @@ papers.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 <style>
   .research-affiliation { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: #fffefb; border: 1px solid var(--color-indigo-100); border-radius: 12px; }
-  .affiliation-intro h2, .research-projects h2, .research-publications > h2 { font-size: clamp(1.8rem, 3vw, 2.25rem); line-height: 1.2; letter-spacing: -0.025em; color: var(--color-indigo-800); }
+  .affiliation-intro h2, .research-projects h2 { font-size: clamp(1.8rem, 3vw, 2.25rem); line-height: 1.2; letter-spacing: -0.025em; color: var(--color-indigo-800); }
   .affiliation-intro > p:last-child { margin-top: 0.8rem; color: var(--color-slate-600); line-height: 1.75; }
   .affiliation-details { display: grid; gap: 1.2rem; padding-left: 2rem; border-left: 1px solid var(--color-indigo-100); }
   .affiliation-details dt { font-size: 0.75rem; color: var(--color-slate-500); margin-bottom: 0.25rem; }
@@ -102,14 +65,6 @@ papers.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   .research-projects { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 3rem; padding: 2.5rem 0 0; border-top: 1px solid var(--color-indigo-100); }
   .research-projects p:last-child { max-width: 40rem; margin-top: 1rem; font-size: 0.95rem; line-height: 1.85; color: var(--color-slate-600); }
   .research-projects > a { flex: none; }
-  .research-publications { margin-top: 3.5rem; }
-  .research-paper-list { margin-top: 1.5rem; }
-  .research-paper { padding: 1.75rem 0; border-top: 1px solid var(--color-indigo-100); }
-  .paper-meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.75rem; color: var(--color-slate-500); }
-  .research-paper h3 { margin: 0.7rem 0; font-size: 1.2rem; font-weight: 600; color: var(--color-slate-800); }
-  .research-paper > p { max-width: 48rem; font-size: 0.95rem; line-height: 1.8; color: var(--color-slate-600); }
-  .research-paper .paper-authors { margin-bottom: 0.75rem; font-size: 0.85rem; }
-  .research-paper > a { margin-top: 1rem; }
   @media (max-width: 700px) {
     .research-affiliation { grid-template-columns: 1fr; gap: 1.5rem; }
     .affiliation-details { border-left: 0; border-top: 1px solid var(--color-indigo-100); padding: 1.5rem 0 0; }

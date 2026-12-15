@@ -9,6 +9,7 @@ const { article } = Astro.props;
 
 <article
   class="reading-card"
+  id={article.anchor}
   data-reading-topic={article.topic}
   data-reading-publisher={article.publisher}
 >
@@ -23,6 +24,7 @@ const { article } = Astro.props;
         >{article.title}<span class="sr-only"> (opens in a new tab)</span></a
       >
     </h3>
+    {article.authors && <p class="reading-authors">{article.authors}</p>}
     <p class="reading-summary">{article.summary}</p>
     <p class="reading-reason"><span>Why I recommend it</span>{article.why}</p>
     {article.accessNote && <p class="reading-access">{article.accessNote}</p>}
@@ -30,7 +32,14 @@ const { article } = Astro.props;
       {article.publisher}
       <span aria-hidden="true">·</span>
       <time datetime={article.date}>{formatReadingDate(article.date)}</time
-      ><span aria-hidden="true">↗</span>
+      >
+      {article.openUrl && <a class="reading-full" href={article.openUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open PDF of " + article.title + " (new tab)"}>Full text (PDF) ↗</a>}
     </p>
   </div>
 </article>
+
+<style>
+  .reading-authors { font-size: 13px; line-height: 1.55; margin-bottom: 12px; color: var(--site-ink); font-weight: 550; }
+  .reading-source { color: var(--site-muted); font-size: 12px; }
+  .reading-full { margin-left: auto; color: var(--site-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+</style>
