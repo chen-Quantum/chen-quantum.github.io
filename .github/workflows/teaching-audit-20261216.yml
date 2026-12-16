@@ -1,0 +1,39 @@
+name: Temporary teaching metadata audit
+on:
+  push:
+    branches: [audit/teaching-sync-20261216]
+    paths: [.github/workflows/teaching-audit-20261216.yml]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet yt-dlp
+      - name: Read-only playlist scan and candidate verification
+        run: |
+          node scripts/sync-teaching-content.mjs --report-only
+          python3 - <<'PY'
+          import json,subprocess,urllib.request
+          from pathlib import Path
+          report=json.loads(Path('reports/teaching-sync/latest.json').read_text())
+          print('AUDIT_REPORT',json.dumps(report,ensure_ascii=False))
+          ids={v['videoId'] for p in report['playlists'] if p['ok'] for v in p['newVideos']}
+          ids.add('W9fhbX-Of_k')
+          for vid in sorted(ids):
+              url='https://www.youtube.com/watch?v='+vid
+              try:
+                  r=subprocess.run(['yt-dlp','--skip-download','--no-playlist','--dump-single-json','--no-warnings',url],capture_output=True,text=True,timeout=40)
+                  if r.returncode==0:
+                      d=json.loads(r.stdout)
+                      print('DETAIL',json.dumps({k:d.get(k) for k in ['id','title','duration','upload_date','release_date','description','availability','live_status','channel','channel_id','webpage_url']},ensure_ascii=False))
+                  else:
+                      print('DETAIL_ERROR',vid,r.stderr[:600])
+              except Exception as e: print('DETAIL_ERROR',vid,str(e))
+              try:
+                  with urllib.request.urlopen('https://www.youtube.com/oembed?format=json&url='+url,timeout=15) as f: d=json.load(f)
+                  print('OEMBED',vid,json.dumps({k:d.get(k) for k in ['title','author_name','author_url']},ensure_ascii=False))
+              except Exception as e: print('OEMBED_ERROR',vid,str(e))
+          PY
