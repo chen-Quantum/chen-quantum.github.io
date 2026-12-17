@@ -22,6 +22,7 @@ export function creditTeaching(dir) {
       env.PYTHONPATH = temp;
     }
     run([script,root],{env});
+    run([fileURLToPath(new URL("./publish-teaching-reader.py", import.meta.url)),root],{env});
   } finally {
     rmSync(temp,{recursive:true,force:true});
   }

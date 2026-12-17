@@ -8,12 +8,12 @@ const { label, englishPdf, hebrewPdf } = Astro.props;
 ---
 
 <div class="tutorial-pdf-downloads" role="group" aria-label={`${label} PDFs`}>
-  <a href={englishPdf} download aria-label={`Download ${label} in English (PDF)`} data-pdf-language="en">
-    English PDF <span aria-hidden="true">↓</span>
+  <a href={englishPdf} target="_blank" rel="noopener noreferrer" aria-label={`Read ${label} in English online`} data-pdf-language="en">
+    Read in English <span aria-hidden="true">↗</span>
   </a>
   {hebrewPdf && (
-    <a href={hebrewPdf} download aria-label={`Download ${label} in Hebrew (PDF)`} data-pdf-language="he">
-      Hebrew PDF <span aria-hidden="true">↓</span>
+    <a href={hebrewPdf} target="_blank" rel="noopener noreferrer" aria-label={`Read ${label} in Hebrew online`} data-pdf-language="he">
+      Read in Hebrew <span aria-hidden="true">↗</span>
     </a>
   )}
 </div>

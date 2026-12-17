@@ -9,7 +9,7 @@
 // taking the course. The inline PDF preview (PdfPreview.astro) stays visible
 // without a code.
 //
-// Wording is deliberately modest: "Download code", "Preview is available
+// Wording is deliberately modest: "Reading code", "Preview is available
 // without a code", and on a wrong code: "Incorrect code. The preview is still
 // available." Do not describe this as secure / private / protected /
 // encrypted / DRM.
@@ -22,7 +22,7 @@ interface Props {
 const {
   pdfPath,
   code,
-  label = "Open / download PDF",
+  label = "Read online",
   variant = "primary",
 } = Astro.props;
 
@@ -53,7 +53,7 @@ const summaryClass =
   <form class="pdf-gate-form mt-3 p-3 border border-slate-200 rounded-lg bg-white max-w-sm">
     <label class="block">
       <span class="block text-xs font-semibold text-slate-500 mb-1.5">
-        Download code
+        Reading code
       </span>
       <input
         type="text"
@@ -68,7 +68,7 @@ const summaryClass =
         type="submit"
         class="inline-flex items-center px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-700 transition-colors"
       >
-        Open PDF
+        Read online
       </button>
       <p class="pdf-gate-msg text-xs text-slate-500" aria-live="polite">
         Preview is available without a code.
