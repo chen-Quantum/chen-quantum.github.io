@@ -9,7 +9,6 @@ import {
 } from "../data/academicYear2026";
 import {
   internationalLectureNotes,
-  internationalLectureArchive,
   internationalEarlierRecitations,
 } from "../data/internationalEngineering";
 import { TEACHING_PDF_DOWNLOAD_CODE } from "../data/teachingAccess";
@@ -49,7 +48,7 @@ const code = TEACHING_PDF_DOWNLOAD_CODE;
             <PdfDownloadGate
               pdfPath={lecture.pdf}
               code={code}
-              label="Open / download PDF"
+              label="Read online"
             />
           </div>
           <PdfPreview
@@ -59,12 +58,8 @@ const code = TEACHING_PDF_DOWNLOAD_CODE;
           />
         </div>
       ))}
-      <a class="intl-sub-link" href={internationalLectureArchive.zip} download>
-        Download {internationalLectureArchive.title} (ZIP) ↓
-      </a>
-      <br />
       <a class="intl-sub-link" href="/teaching/international-engineering/#lecture-notes">
-        Open the lecture notes section ↗
+        Read Weeks 1–6 online ↗
       </a>
     </article>
 
@@ -82,7 +77,7 @@ const code = TEACHING_PDF_DOWNLOAD_CODE;
           <PdfDownloadGate
             pdfPath={engineeringNotesEnglishPdf}
             code={code}
-            label="Open / download PDF"
+            label="Read online"
           />
         </div>
       </div>
@@ -97,14 +92,14 @@ const code = TEACHING_PDF_DOWNLOAD_CODE;
                 {tutorial.title}
               </p>
               <details class="intl-single">
-                <summary>Preview and download · English PDF</summary>
+                <summary>Preview and read online · English</summary>
                 <div class="intl-languages">
                   <div>
                     <h4>English PDF</h4>
                     <PdfDownloadGate
                       pdfPath={engineeringTutorialPdf(tutorial.number, "en")}
                       code={code}
-                      label="Open / download"
+                      label="Read online"
                     />
                     <PdfPreview
                       pdfPath={engineeringTutorialPdf(tutorial.number, "en")}
@@ -146,7 +141,7 @@ const code = TEACHING_PDF_DOWNLOAD_CODE;
           <PdfDownloadGate
             pdfPath={recitation.pdf}
             code={code}
-            label="Open / download PDF"
+            label="Read online"
           />
           <PdfPreview
             pdfPath={recitation.pdf}

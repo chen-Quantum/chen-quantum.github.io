@@ -81,7 +81,7 @@ def publish(output):
                 pages += count
             else:
                 # Bundled raw teaching files likewise have no public download.
-                route = '/teaching/international-engineering/' if 'international-engineering' in rel.parts else '/teaching/'
+                route = '/teaching/international-engineering/#lecture-notes' if 'international-engineering' in rel.parts else '/teaching/'
             aliases['/'+rel.as_posix()] = route
             aliases['/'+quote(rel.as_posix(), safe='/')] = route
             release.append(source)
@@ -98,12 +98,20 @@ def publish(output):
         if path.suffix not in ('.html','.js','.json') or not path.is_file() or 'read-teaching' in path.relative_to(output).parts:
             continue
         text = path.read_text(encoding='utf-8')
-        new, count = match.subn(lambda m:by_lower[m[1].lower()],text)
-        if count and path.suffix == '.html':
-            # Where a legacy anchor explicitly offered a download, make it a
-            # normal reader link, preserving classes, titles, and other attrs.
-            new = re.sub(r'<a\b[^>]*>', lambda m: re.sub(r'\sdownload(?:=(?:"[^"]*"|\x27[^\x27]*\x27|[^\s>]+))?(?=\s|>)','',m[0])
-                         if '/read-teaching/' in m[0] else m[0], new)
+        if path.suffix == '.html':
+            # Remove download from legacy teaching links before resolving their
+            # aliases, including ZIPs that now open a normal course section.
+            def strip_teaching_download(anchor):
+                tag = anchor[0]
+                href = re.search(r'''\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))''', tag, re.I)
+                target = next((value for value in href.groups() if value is not None), '') if href else ''
+                if '/read-teaching/' in target or match.search(target):
+                    return re.sub(r'''\sdownload(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=\s|>)''', '', tag, flags=re.I)
+                return tag
+            prepared = re.sub(r'<a\b[^>]*>', strip_teaching_download, text, flags=re.I)
+        else:
+            prepared = text
+        new, count = match.subn(lambda m:by_lower[m[1].lower()],prepared)
         if new != text:
             path.write_text(new, encoding='utf-8')
             rewrites += count

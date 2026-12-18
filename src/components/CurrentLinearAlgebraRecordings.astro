@@ -80,7 +80,7 @@ const tracks = [
   <p class="recordings-description">
     Recorded recitations are organised separately for Biomedical Engineering
     and Electrical Engineering. Supplementary numbered tutorial sheets can be
-    previewed here; enter the download code to open the full PDF. Higher tutorial
+    previewed here; enter the course code to read the full sheet online. Higher tutorial
     numbers are listed first within each track.
   </p>
   {mode !== "featured" && (
@@ -160,7 +160,7 @@ const tracks = [
               <div class="session-material">
                 <p class="content-label">{session.practiceTutorials.length > 1 ? "Practice sheets by topic · PDF" : "Practice sheet · PDF"}</p>
                 <p class="material-help">
-                  Select a language to preview a chapter or enter the course download code.
+                  Select a language to preview a chapter or enter the course code to read the full sheet online.
                 </p>
                 {session.practiceTutorials.map((practiceTutorial) => (
                   <div class="session-pdf-pair">
@@ -172,7 +172,7 @@ const tracks = [
                           <PdfDownloadGate
                             pdfPath={session.practicePdf(practiceTutorial.number, "he")}
                             code={TEACHING_PDF_DOWNLOAD_CODE}
-                            label="Open / download PDF"
+                            label="Read online"
                           />
                         </div>
                         <PdfPreview
@@ -187,7 +187,7 @@ const tracks = [
                           <PdfDownloadGate
                             pdfPath={session.practicePdf(practiceTutorial.number, "en")}
                             code={TEACHING_PDF_DOWNLOAD_CODE}
-                            label="Open / download PDF"
+                            label="Read online"
                           />
                         </div>
                         <PdfPreview

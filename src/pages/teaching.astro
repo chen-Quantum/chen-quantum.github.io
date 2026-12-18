@@ -133,8 +133,8 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
           <p class="featured-course-detail">{biomedicalTutorials.length} tutorial units · {currentRecordingCount("Biomedical Engineering")} recordings</p>
           <span class="featured-course-book-label">Full booklet</span>
           <div class="featured-course-books">
-            <PdfDownloadGate pdfPath={biomedicalNotesPdf} code={DOWNLOAD_CODE} label="עברית · PDF" />
-            <PdfDownloadGate pdfPath={biomedicalNotesEnglishPdf} code={DOWNLOAD_CODE} label="English · PDF" />
+            <PdfDownloadGate pdfPath={biomedicalNotesPdf} code={DOWNLOAD_CODE} label="לקריאה בעברית" />
+            <PdfDownloadGate pdfPath={biomedicalNotesEnglishPdf} code={DOWNLOAD_CODE} label="Read in English" />
           </div>
           <div class="featured-course-links">
             <a href="#archive-current-recordings-biomedical">Recordings ↓</a>
@@ -150,8 +150,8 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
           <p class="featured-course-detail">{engineeringTutorials.length} tutorials · {currentRecordingCount("Electrical Engineering")} recording{currentRecordingCount("Electrical Engineering") === 1 ? "" : "s"}</p>
           <span class="featured-course-book-label">Full booklet</span>
           <div class="featured-course-books">
-            <PdfDownloadGate pdfPath={engineeringNotesPdf} code={DOWNLOAD_CODE} label="עברית · PDF" />
-            <PdfDownloadGate pdfPath={engineeringNotesEnglishPdf} code={DOWNLOAD_CODE} label="English · PDF" />
+            <PdfDownloadGate pdfPath={engineeringNotesPdf} code={DOWNLOAD_CODE} label="לקריאה בעברית" />
+            <PdfDownloadGate pdfPath={engineeringNotesEnglishPdf} code={DOWNLOAD_CODE} label="Read in English" />
           </div>
           <div class="featured-course-links">
             <a href="#archive-current-recordings-electrical">Recordings ↓</a>
@@ -167,7 +167,7 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
           <p class="featured-course-detail">Lecture notes · {engineeringTutorials.length} tutorials · No recordings</p>
           <span class="featured-course-book-label">Full booklet</span>
           <div class="featured-course-books">
-            <PdfDownloadGate pdfPath={engineeringNotesEnglishPdf} code={DOWNLOAD_CODE} label="English · PDF" />
+            <PdfDownloadGate pdfPath={engineeringNotesEnglishPdf} code={DOWNLOAD_CODE} label="Read in English" />
           </div>
           <div class="featured-course-links">
             <a href="#international-engineering-2026-2027">Lecture notes ↓</a>
@@ -311,7 +311,7 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
               {c.data.courseId === "international-engineering" && (
                 <div class="mb-4 grid gap-2">
                   <a class="text-link" href="#international-engineering-2026-2027">2026–2027 · Lecture and tutorial notes with PDF previews ↓</a>
-                  <a class="text-link" href={engineeringNotesEnglishPdf} target="_blank" rel="noopener">Full tutorial booklet · English PDF ↗</a>
+                  <a class="text-link" href={engineeringNotesEnglishPdf} target="_blank" rel="noopener">Read the full tutorial booklet · English ↗</a>
                   <a class="text-link" href="/teaching/international-engineering/#tutorial-downloads">Individual tutorial PDFs · English only ↗</a>
                   <a class="text-link" href="/teaching/international-engineering/">English lecture notes &amp; course materials ↗</a>
                 </div>
@@ -463,7 +463,7 @@ const tirgulimNewestFirst = [...tirgulim].sort((a, b) => {
                     <PdfDownloadGate
                       pdfPath={t.pdfPath}
                       code={DOWNLOAD_CODE}
-                      label="Practice sheet · Hebrew PDF"
+                      label="Read the practice sheet · Hebrew"
                     />
                   </div>
                 </div>
