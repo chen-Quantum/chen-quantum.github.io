@@ -1,5 +1,7 @@
 """Regression tests for the public CPU example, tables and graph-level outcomes."""
 import csv
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import shutil
@@ -7,10 +9,75 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
+import benchmark
 
 ROOT = Path(__file__).resolve().parent
+
+
+class FullRunTests(unittest.TestCase):
+    """Use frozen instances for fast CLI tests. CI also recomputes every instance."""
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.object(benchmark, 'ROOT', self.root))
+        self.enterContext(redirect_stdout(StringIO()))
+        self.enterContext(redirect_stderr(StringIO()))
+        self.enterContext(patch.object(benchmark, 'report'))
+        self.csv = self.root / 'results.csv'
+        self.json = self.root / 'curves.json'
+        for target in (self.csv, self.json):
+            shutil.copyfile(ROOT / target.name, target)
+        with self.csv.open(newline='') as stream:
+            self.rows = [{k: int(v) if k in ('seed', 'edges', 'optimum', 'optima') else float(v)
+                          for k, v in row.items()} for row in csv.DictReader(stream)]
+        self.curves = json.loads(self.json.read_text())['curves']
+        self.simulate = self.enterContext(patch.object(
+            benchmark, 'instance', side_effect=lambda seed: (self.rows[seed-100], self.curves[seed-100])))
+
+    def test_full_run_keeps_references(self):
+        self.csv.write_text('local csv')
+        self.json.write_text('local json')
+        benchmark.main([])
+        self.assertEqual(self.csv.read_text(), 'local csv')
+        self.assertEqual(self.json.read_text(), 'local json')
+        for path in (self.csv, self.json):
+            self.assertEqual((self.root / 'run' / path.name).read_text(), (ROOT / path.name).read_text())
+
+    def test_reject_unsafe_destinations_before_starting(self):
+        out = self.root / 'other'
+        out.mkdir()
+        (out / 'curves.json').hardlink_to(self.csv)
+        for path in (self.root, out):
+            with self.assertRaises(SystemExit) as error:
+                benchmark.main(['--out', str(path)])
+            self.assertEqual(error.exception.code, 2)
+        self.simulate.assert_not_called()
+        self.assertFalse((out / 'results.csv').exists())
+
+    def test_check_catches_offsetting_errors_without_writing(self):
+        benchmark.main(['--check'])
+        self.rows[0]['post'] += .001
+        self.rows[1]['post'] -= .001
+        with self.assertRaisesRegex(ValueError, 'results.csv seed 100 post'):
+            benchmark.main(['--check'])
+        self.assertFalse((self.root / 'run').exists())
+        for path in (self.csv, self.json):
+            self.assertEqual(path.read_bytes(), (ROOT / path.name).read_bytes())
+
+    def test_check_catches_one_changed_coefficient(self):
+        self.curves[0]['q'][6] += .0001
+        with self.assertRaisesRegex(ValueError, r'curves.json seed 100 q\[6\]'):
+            benchmark.main(['--check'])
+
+    def test_check_rejects_nonfinite_values_and_missing_points(self):
+        self.rows[1]['matched'] = float('nan')
+        with self.assertRaisesRegex(ValueError, 'seed 101 matched'):
+            benchmark.main(['--check'])
+        self.curves[0]['post'].pop()
+        with self.assertRaisesRegex(ValueError, 'seven post'):
+            benchmark.main(['--check'])
 
 
 class ReproductionTests(unittest.TestCase):

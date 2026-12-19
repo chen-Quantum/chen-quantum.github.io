@@ -5,7 +5,7 @@ import argparse
 import csv
 import json
 from itertools import combinations
-from math import comb
+from math import comb, isfinite
 from pathlib import Path
 
 import numpy as np
@@ -218,31 +218,100 @@ def report(rows):
     print('Projected MSE lower on', int((z['mse_gauge']<z['mse_inverse']).sum()), 'graphs')
 
 
-def main():
+def check_number(actual, expected, where, tolerance):
+    if (type(expected) not in (int, float) or type(actual) not in (int, float)
+            or not isfinite(actual) or not isfinite(expected)
+            or abs(actual - expected) > tolerance):
+        raise ValueError(f"{where}: computed {actual!r}, published {expected!r}")
+
+
+def check_results(rows, curves):
+    """Compare each simulation result with the published files, without writing."""
+    integers = {'seed', 'edges', 'optimum', 'optima'}
+    with (ROOT / 'results.csv').open(newline='') as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != list(rows[0]):
+            raise ValueError("Unexpected results.csv columns")
+        saved = list(reader)
+    data = json.loads((ROOT / 'curves.json').read_text())
+    if set(data) != {'angles', 'curves'} or data['angles'] != [list(pair) for pair in ANGLES]:
+        raise ValueError("Unexpected curves.json fields or circuit angles")
+    if not (len(rows) == len(curves) == len(saved) == len(data['curves']) == N_TEST):
+        raise ValueError("Expected 80 graphs in both files")
+
+    for seed, (row, ref, curve, stored) in enumerate(zip(rows, saved, curves, data['curves']), 100):
+        if row['seed'] != seed or set(row) != set(ref):
+            raise ValueError(f"results.csv seed {seed}: wrong order or fields")
+        for key, actual in row.items():
+            where = f"results.csv seed {seed} {key}"
+            if key in integers:
+                if ref[key] != str(actual):
+                    raise ValueError(f"{where}: computed {actual}, published {ref[key]}")
+            else:
+                check_number(actual, float(ref[key]), where, 1e-9)
+
+        where = f"curves.json seed {seed}"
+        if (set(stored) != set(curve) or type(stored['id']) is not int
+                or stored['id'] != seed or curve['id'] != seed):
+            raise ValueError(f"{where}: wrong order or fields")
+        for key in ('walk', 'u'):
+            check_number(curve[key], stored[key], f"{where} {key}", 1e-10)
+        for key in ('q', 'post'):
+            if not isinstance(stored[key], list) or len(stored[key]) != 7 or len(curve[key]) != 7:
+                raise ValueError(f"{where}: expected seven {key} coefficients")
+            for i, value in enumerate(curve[key]):
+                check_number(value, stored[key][i], f"{where} {key}[{i}]", 1e-10)
+
+
+def output_directory(path):
+    out = path.resolve()
+    if out == ROOT or (out.exists() and out.samefile(ROOT)):
+        raise ValueError("Choose a different --out directory to keep the published results intact")
+    out.mkdir(parents=True, exist_ok=True)
+    for name in ('results.csv', 'curves.json'):
+        target = out / name
+        if target.is_symlink() or (target.exists() and
+                                   (not target.is_file() or target.stat().st_nlink > 1)):
+            raise ValueError(f"Refusing to overwrite linked or special file: {target}")
+    return out
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Simulate all 80 graphs and save results.csv and curves.json in run/.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--quick', action='store_true', help="simulate only graph 106")
+    mode.add_argument('--summary', action='store_true', help="summarize the published results.csv")
+    mode.add_argument('--fit', action='store_true', help="refit on the training graphs only")
+    mode.add_argument('--check', action='store_true', help="rerun and verify all 80 graphs without writing")
+    mode.add_argument('--out', type=Path, help="save a full run in this directory instead of run/")
+    args = parser.parse_args(argv)
+    if args.quick:
+        return quick()
+    if args.summary:
+        return summary()
+    if args.fit:
+        return fit()
+    if not args.check:
+        try:
+            dest = output_directory(args.out or ROOT / 'run')
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
     rows, curves = zip(*[instance(seed) for seed in range(100, 100+N_TEST)])
-    with (ROOT/'results.csv').open('w', newline='') as f:
+    if args.check:
+        check_results(rows, curves)
+        print("Verified all 80 graphs against results.csv and curves.json")
+        return report(rows)
+    with (dest / 'results.csv').open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     # Complement symmetry gives q[n-k] = q[k] and post[n-k] = post[k].
     out = dict(angles=ANGLES, curves=curves)
-    (ROOT/'curves.json').write_text(json.dumps(out, separators=(',', ':'))+'\n')
+    (dest / 'curves.json').write_text(json.dumps(out, separators=(',', ':'))+'\n')
+    print(f"Saved results.csv and curves.json in {dest}")
     report(rows)
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(
-        description="By default, rerun all 80 graphs and write results.csv and curves.json.")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument('--quick', action='store_true', help="simulate only graph 106")
-    mode.add_argument('--summary', action='store_true', help="summarize the existing results.csv")
-    mode.add_argument('--fit', action='store_true', help="refit on the training graphs only")
-    args = parser.parse_args()
-    if args.quick:
-        quick()
-    elif args.summary:
-        summary()
-    elif args.fit:
-        fit()
-    else:
-        main()
+    main()

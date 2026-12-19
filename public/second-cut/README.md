@@ -35,18 +35,22 @@ Why does the score improve in the example while repair loses overall? The first 
 ```sh
 python -m unittest -v
 python benchmark.py --summary
-python benchmark.py
+python benchmark.py --check
 ```
 
-The summary reads [results.csv](results.csv) and recomputes the intervals. The final command simulates all 80 graphs with frozen angles and rewrites that CSV and [curves.json](curves.json). Each tolerance below is absolute. Probabilities and gaps are fractions.
+`--summary` reads the published [results.csv](results.csv) and recomputes the intervals. `--check` simulates all 80 graphs with frozen angles and compares each graph with that CSV and [curves.json](curves.json) without writing files. A mismatch stops the check. For example, `curves.json seed 100 q[6]` identifies the seventh coefficient for graph 100.
+
+To save a fresh copy, run `python benchmark.py`. It replaces `run/results.csv` and `run/curves.json` next to the script. Use `python benchmark.py --out run2` to keep a second run. The files in the repository root remain the references.
+
+The check requires exact graph order, integer fields and circuit angles. Absolute tolerances are 1e-9 for individual CSV measurements and 1e-10 for the JSON curve values, including all seven entries of both `q` and `post`, plus `walk` and `u`. The table below uses rounded values. Probabilities and gaps are fractions.
 
 | Check | Command | Output | Expected value | Tolerance |
 | --- | --- | --- | --- | --- |
 | Selected repair | `python benchmark.py --quick` | Console | 74 to 82 in 7 calls | Exact |
 | Graph 106 | `python benchmark.py --quick` | Console, CSV seed 106 | Repair 0.7215983, matched 0.7384269 | 0.000001 |
 | Expected calls per policy | `python benchmark.py --quick` | Console | 98.6985 | 0.0001 |
-| Coverage | `python benchmark.py` | CSV and JSON | Seeds 100 to 179, 80 each | Exact |
-| Mean success | `python benchmark.py` | CSV means | Clean 0.4830721, repair 0.6195532, matched 0.6328901 | 0.000001 |
+| Coverage | `python benchmark.py --check` | CSV and JSON | Seeds 100 to 179, 80 each | Exact |
+| Mean success | `python benchmark.py --check` | Console and CSV means | Clean 0.4830721, repair 0.6195532, matched 0.6328901 | 0.000001 |
 | Repair losses | `python -m unittest -v test_reproduction` | Paired CSV rows | 80 of 80 | Exact |
 | Paired gap | `python benchmark.py --summary` | `repair-matched` | -0.0133369 [-0.0141328, -0.0125055] | 0.000001 |
 | Exploratory gap | `python benchmark.py --summary` | `repair-pooled` | -0.0101177 [-0.0496608, 0.0284556] | 0.000001 |
