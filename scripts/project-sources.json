@@ -21,13 +21,13 @@
     }
   },
   "after-the-click": {
-    "commit": "56c84ef6764e269404919dbd0f1a96ed50727cae",
+    "commit": "db4855551f6d507a2339a1f0c2f945632af15c3b",
     "site_folder": "after-the-click",
     "files": {
       "benchmark.py": "b7cd736607f4643f729f01a2905bf072cbeef3bb",
       "cavity.webp": "793e52dd2ec3cd8c1540f31a863ee2aaaa999772",
       "default_sweep.csv": "323f31dc41a21d36ad0b996d062f33528172f4af",
-      "index.html": "5757caaf7cfd3d6b416da6cedf465c23a56be632",
+      "index.html": "88d215dbb7d02d465bb3238460cdb15b017b920f",
       "lab.js": "ecb151dbabb241dd8cc82dd7963626d7673ecea0",
       "physics.js": "0dfd92614698c896b1dbe1f83e3476a25a8d4a86",
       "ramsey.json": "5db7c5cf92c6361c63a8570c78ebfa7d0f55010c",
