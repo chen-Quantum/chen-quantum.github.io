@@ -52,7 +52,7 @@ const publicExperiments = (await getCollection("projects", ({ data }) => !data.d
         </p>
         <nav class="affiliation-links" aria-label="Experiment code and results">
           {publicExperiments.map(({id, data}) => (
-            <a class="text-link" href={"/projects/#project-" + id}>{data.title} <span aria-hidden="true">→</span></a>
+            <a class="text-link" href={"/projects/" + id + "/"}>{data.title} <span aria-hidden="true">→</span></a>
           ))}
         </nav>
       </div>

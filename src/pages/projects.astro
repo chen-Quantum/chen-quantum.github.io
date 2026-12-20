@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+import studies from "../data/studies.json";
 import { projectRank } from "../data/projectOrder";
 
 const projects = await getCollection("projects", ({ data }) => !data.draft);
@@ -14,6 +15,7 @@ const availability = (project: CollectionEntry<"projects">) => {
   if (!project.data.github) return "pending";
   return /preview/i.test(`${project.data.status ?? ""} ${project.data.repoLabel ?? ""}`) ? "preview" : "code";
 };
+const getStudy = (id: string) => studies[id as keyof typeof studies];
 const filters = [
   { id: "all", label: "All projects", count: projects.length },
   { id: "code", label: "Public code", count: projects.filter((p) => availability(p) === "code").length },
@@ -25,11 +27,10 @@ const filters = [
 <Layout title="Projects" description="Explore Chen Gadi’s standalone projects, research prototypes, public previews, code, and educational tools.">
   <section class="page-intro">
     <div class="mx-auto max-w-6xl px-6">
-      <p class="edition-label">Selected work</p>
-      <h1>Projects</h1>
+      <div><p class="edition-label">Research and simulations</p>
+      <h1>Projects</h1></div>
       <p>
-        Try an interactive simulation or run an experiment in Python.
-        Each project with public code links to a script and its results.
+        Follow a quantum measurement, change a detector setting or test a classifier. Each project pairs a short film with an interactive experiment.
       </p>
     </div>
   </section>
@@ -58,16 +59,21 @@ const filters = [
           </div>
           <div class="project-index-heading">
             <p data-project-count role="status" aria-live="polite" aria-atomic="true">{projects.length} projects</p>
-            <p>Release status is shown for each project.</p>
+            <p>Select a film to open its project page.</p>
           </div>
           <div id="project-list" class="project-list">
             {projects.map((project, index) => (
               <article id={`project-${project.id}`}
                 class:list={["project-entry", { "project-entry-text": !project.data.thumbnail }]}
                 data-project-entry data-project-availability={availability(project)}
-                data-project-search={[project.data.title, project.data.description, project.data.status, ...project.data.tech].join(" ").toLocaleLowerCase("en")}
+                data-project-search={[project.data.title, project.data.description, project.data.status, getStudy(project.id)?.lead, ...project.data.tech].join(" ").toLocaleLowerCase("en")}
                 aria-labelledby={`project-title-${project.id}`}>
-                {project.data.thumbnail && (
+                {getStudy(project.id) ? (
+                  <a class="project-media project-film" href={`/projects/${project.id}/`} aria-label={`Watch the film and explore ${project.data.title}`}>
+                    <img src={`/studies/films/${getStudy(project.id).film}.webp`} alt="" width="960" height="540" loading={index<2?"eager":"lazy"} decoding="async"/>
+                    <span><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8 3 15Z"/></svg> Film &amp; interactive</span>
+                  </a>
+                ) : project.data.thumbnail && (
                   <div class="project-media">
                     <img src={project.data.thumbnail} alt={`Visual overview of ${project.data.title}`}
                       loading="lazy" decoding="async" />
@@ -78,30 +84,31 @@ const filters = [
                     <span class="project-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     {project.data.status && <span class="project-status">{project.data.status}</span>}
                   </div>
-                  <h2 id={`project-title-${project.id}`}><a href={`#project-${project.id}`}>{project.data.title}</a></h2>
-                  <p class="project-description">{project.data.description}</p>
+                  <h2 id={`project-title-${project.id}`}><a href={getStudy(project.id) ? `/projects/${project.id}/` : `#project-${project.id}`}>{getStudy(project.id)?.title ?? project.data.title}</a></h2>
+                  <p class="project-description">{getStudy(project.id)?.lead ?? project.data.description}</p>
                   {project.data.tech.length > 0 && (
                     <ul class="project-topics" aria-label="Project topics and tools">
-                      {project.data.tech.map((topic) => <li>{topic}</li>)}
+                      {project.data.tech.slice(0,4).map((topic) => <li>{topic}</li>)}
                     </ul>
                   )}
                   <div class="project-resources">
+                    {getStudy(project.id) && <a class="project-resource project-page" href={`/projects/${project.id}/`}>Explore project <span aria-hidden="true">→</span></a>}
                     {project.data.github ? (
                       <a href={project.data.github} target="_blank" rel="noopener noreferrer" class="project-resource"
                         aria-label={`${project.data.repoLabel ?? "View on GitHub"}: ${project.data.title} (opens in a new tab)`}>
-                        {project.data.repoLabel ?? "View on GitHub"} <span aria-hidden="true">↗</span>
+                        {project.data.repoLabel ?? "View on GitHub"} <span aria-hidden="true">↗︎</span>
                       </a>
                     ) : project.data.repoNote ? <p class="project-availability-note">{project.data.repoNote}</p> : null}
                     {project.data.live && (
                       <a href={project.data.live} target="_blank" rel="noopener noreferrer" class="project-resource"
                         aria-label={`Open demo: ${project.data.title} (opens in a new tab)`}>
-                        Open demo <span aria-hidden="true">↗</span>
+                        Open demo <span aria-hidden="true">↗︎</span>
                       </a>
                     )}
                     {project.data.docs.map((document) => (
                       <a href={document.url} target="_blank" rel="noopener noreferrer" class="project-resource"
                         aria-label={`${document.label}: ${project.data.title} (opens in a new tab)`}>
-                        {document.label} <span aria-hidden="true">↗</span>
+                        {document.label} <span aria-hidden="true">↗︎</span>
                       </a>
                     ))}
                   </div>
@@ -141,7 +148,8 @@ const filters = [
     const empty = browser.querySelector<HTMLElement>("[data-project-empty]");
     const clear = browser.querySelector<HTMLButtonElement>("[data-project-clear]");
     const entries = [...browser.querySelectorAll<HTMLElement>("[data-project-entry]")];
-    const filters = [...browser.querySelectorAll<HTMLButtonElement>("[data-project-filter]")];
+    const getStudy = (id: string) => studies[id as keyof typeof studies];
+const filters = [...browser.querySelectorAll<HTMLButtonElement>("[data-project-filter]")];
     let selected = "all";
 
     const update = () => {
@@ -248,5 +256,42 @@ const filters = [
     .project-media { aspect-ratio: 16 / 9; }
     .project-controls { padding: 1rem; }
     .project-contact { padding: 1.5rem; }
+  }
+
+  .project-entry {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,54px);align-items:center}
+  .project-media.project-film{aspect-ratio:auto;display:block;border:0;background:#102538;color:#e6f5f1;text-decoration:none;border-radius:11px}
+  .project-media.project-film img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;padding:0}
+  .project-film span{border-top:1px solid #ffffff21;padding:11px 17px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:550}
+  .project-film svg{color:#77e1c7}
+  .project-film:hover span{background:#184752}
+  .project-copy h2{font:400 clamp(28px,2.6vw,38px)/1.12 "DM Serif Display",Georgia,serif;color:#13283a;letter-spacing:-.025em}
+  .project-description{font-size:15px;line-height:1.62;color:#374f5e}
+  .project-resources{gap:4px 18px}
+  .project-resource{min-height:34px}
+  .project-resource.project-page{background:#164e44;color:white;text-decoration:none;padding:6px 13px;border-radius:6px;min-height:40px}
+  .project-page:hover{background:#102b37}
+  @media(max-width:780px){.project-entry{grid-template-columns:1fr;gap:20px}}
+
+  .page-intro{background:var(--site-soft);padding:37px 0}
+  .page-intro>div{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+  .page-intro h1{font-size:clamp(44px,4.3vw,60px);margin:4px 0 0;color:#13283a}
+  .page-intro .edition-label{margin:0}
+  .page-intro>div>p{color:#415865;line-height:1.7}
+  .project-browser{padding-top:26px}
+  .project-controls{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border:0;padding:0;background:transparent}
+  .project-search-row{flex:1;min-width:min(260px,100%);align-items:center;gap:8px}
+  .project-search label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .project-search input{font-size:14px;min-height:44px}
+  .project-filters{margin:0}
+  .project-index-heading{margin:17px 0 12px}
+  .project-controls[hidden]{display:none}
+  @media(max-width:740px){
+    .page-intro>div{grid-template-columns:1fr;gap:12px}
+    .page-intro{padding:26px 0}
+    .project-browser{padding-top:18px}
+    .project-filters{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+    .project-filters button{justify-content:space-between;padding:6px 9px;gap:4px;font-size:12px}
+    .project-index-heading p:last-child{display:none}
+    .project-search-row{flex-basis:100%}
   }
 </style>

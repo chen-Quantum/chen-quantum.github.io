@@ -1,0 +1,584 @@
+{
+  "adaptive-stabilizer-readout": {
+    "title": "Adaptive Stabilizer Readout",
+    "topic": "Quantum error correction",
+    "module": "readout",
+    "lead": "Which syndrome sectors should stay coherent? On a five-qubit code, choosing the next stabilizer after seeing earlier outcomes reduces entanglement loss by 6.73% at 19% amplitude damping, compared with the best fixed triple.",
+    "finding": "Three checks. Different pairs survive.",
+    "method": "Start with one half of a Bell pair encoded into five qubits. Each physical qubit can decay independently. A full readout distinguishes 16 syndrome sectors. Three independent checks leave eight pairs, so the recovery can still use coherence within each pair.",
+    "detail": "A fixed triple pairs every sector s with s ⊕ v for the same nonzero binary vector v. Feedback lets v change from one branch to another. A classical controller plans the checks. A quantum channel recovers the logical qubit at the end of each path.",
+    "math": "B(T) = maxₕ [ B(Tₕ₀) + B(Tₕ₁) ]",
+    "explain": "For each allowed split h of the remaining sectors T, add the two branch scores. At the leaves, a semidefinite program maximizes the contribution to entanglement fidelity, including the probability of that branch.",
+    "lab": "Which two sectors survive your readout?",
+    "prompt": "Choose the three reported bits. Follow the stabilizer products along your branch, then switch to a fixed policy and compare the pairing rule.",
+    "result": "The same measurement budget, a higher Bell overlap",
+    "body": "The comparison covers 15 fixed pairing directions and 59,535 adaptive trees, up to local relabeling. Every path uses three weight-four checks. Both sides optimize a separate recovery for each final outcome. A second implementation checks lower and upper bounds with integer arithmetic.",
+    "table": [
+      [
+        "Damping",
+        "Fixed Fₑ",
+        "Adaptive Fₑ",
+        "Drop in 1 − Fₑ"
+      ],
+      [
+        "0.9975%",
+        "0.999799285",
+        "0.999817544",
+        "9.10%"
+      ],
+      [
+        "19%",
+        "0.936075666",
+        "0.940377788",
+        "6.73%"
+      ]
+    ],
+    "note": "Relative reductions use the fixed entanglement infidelity as denominator. Values are rounded. At 0.9975% damping the absolute fidelity gain is about 0.00001826.",
+    "limit": "The separation depends on restricting the readout to stabilizer products. At 19% damping, a fixed nonlinear pairing reaches 0.944440 and unrestricted recovery reaches 0.957091. The model assumes ideal projective checks and one application of noise. Gate faults, latency and repeated rounds remain open.",
+    "related": "after-the-click",
+    "label": "Research note · not peer reviewed",
+    "film": "adaptive-stabilizer-readout"
+  },
+  "second-cut": {
+    "title": "Second Cut",
+    "topic": "Quantum optimization",
+    "module": "experiments",
+    "lead": "A readout error can give a classical repair routine more chances to improve a cut. What happens if clean samples get exactly the same opportunity to search?",
+    "finding": "One flipped bit buys seven candidate repairs.",
+    "method": "Split 12 jobs into two shifts of six. The objective rewards separating jobs that conflict. A weight-preserving XY-QAOA circuit produces a balanced assignment, but an erroneous readout can put seven jobs on one side.",
+    "detail": "Moving any one of the seven jobs restores balance. Scoring all seven possibilities is useful classical work. The matched control spends the same random budget of objective evaluations searching from clean samples.",
+    "math": "P(hit in 32 shots) = 1 − (1 − p)³²",
+    "explain": "For a given graph and independent shots, p is the chance that one completed sample reaches an optimum. The reported mean averages the graph-level probabilities.",
+    "lab": "Does repair still win on each graph?",
+    "prompt": "Switch the clean baseline, then select a graph to compare its chance of reaching an optimum in 32 shots.",
+    "result": "Clean search wins on all 80 graphs",
+    "body": "With 5% independent readout flips, repair improves on the unassisted sampler. Against the matched control, the gain changes sign. The mean paired difference is −1.33 percentage points, with a 95% bootstrap interval from −1.41 to −1.25.",
+    "table": [
+      [
+        "Policy",
+        "Mean success in 32 shots"
+      ],
+      [
+        "Clean sampling",
+        "48.31%"
+      ],
+      [
+        "Readout noise and repair",
+        "61.96%"
+      ],
+      [
+        "Clean sampling and matched search",
+        "63.29%"
+      ]
+    ],
+    "note": "Weighted Max-Bisection on 80 simulated graphs. Each graph contributes equally.",
+    "limit": "The comparison matches objective evaluations. Wall-clock time and device costs may differ. The separate IBM Fez spin-chain replay in the repository does not measure hardware performance on these graph instances.",
+    "related": "qaoa-xy-assessment",
+    "film": "second-cut"
+  },
+  "after-the-click": {
+    "title": "After the Click",
+    "topic": "Cavity quantum electrodynamics",
+    "module": "experiments",
+    "lead": "A detector can make more mistakes on individual spins and still help protect a logical qubit. The difference comes from telling the decoder when the photon arrived.",
+    "finding": "An early click tells the decoder which spin to trust less.",
+    "method": "A photon reflects from a cavity containing one atom. For a chosen time cut the record is early, late or no click. Each outcome changes the estimate of the spin’s phase-error probability.",
+    "detail": "The seven-qubit Steane decoder uses those probabilities to compare errors compatible with its syndrome. At the logical optimum early clicks account for just 4.84% of trials, but their conditional Z error is 21.07%. A late click gives 1.20%.",
+    "math": "P(Z error | early) = 21.07%",
+    "explain": "An early click flags a less reliable spin. The decoder can discount it when several explanations fit the same syndrome.",
+    "lab": "How much is the detector record worth?",
+    "prompt": "Set the time cut, then hide the click labels while keeping the physical phase corrections unchanged.",
+    "result": "The best cut depends on who sees the record",
+    "body": "Optimizing the detector for the logical qubit reduces simulated failure by 15.68% relative to the single-spin setting. Hide the labels from the decoder and the preferred cut reverses.",
+    "table": [
+      [
+        "Cut κτ",
+        "Spin Z error",
+        "Steane failure",
+        "Labels hidden"
+      ],
+      [
+        "6.6",
+        "3.808%",
+        "2.272%",
+        "2.546%"
+      ],
+      [
+        "−0.4",
+        "4.080%",
+        "1.915%",
+        "2.885%"
+      ]
+    ],
+    "note": "Two points from the 201-setting sweep. The product κτ is a dimensionless time cut.",
+    "limit": "These numbers describe the default simulated cavity and a specific code and decoder. The separate Ramsey calibration example uses synthetic data. A measured device would need its own conditional error estimates.",
+    "related": "adaptive-stabilizer-readout",
+    "film": "after-the-click"
+  },
+  "coupler-atlas": {
+    "title": "Coupler Atlas",
+    "topic": "Superconducting qubits",
+    "module": "experiments",
+    "film": "coupler-atlas-preview",
+    "lead": "Would you use a 32 ns or a 96 ns controlled-Z pulse? The answer changes when you can measure frequency drift and recalibrate the local phases.",
+    "finding": "The calibration policy changes the ranking.",
+    "method": "A pulse can implement a clean gate at its design frequency yet accumulate local phase errors as the coupler drifts. Compare both pulses at the same frequency offsets and track how their gate infidelity changes.",
+    "detail": "In the fixed setting the original phase corrections stay in place. The recalibrated comparison adjusts them at each offset. A third trace keeps the original corrections and adds illustrative relaxation and dephasing.",
+    "math": "Mean infidelity = Σᵢ (1 − Fᵢ) / N",
+    "explain": "Each included offset receives the same weight. The full sweep contains 120 offsets spanning ±3 MHz, excluding the three design points.",
+    "lab": "Which pulse tolerates a wider drift window?",
+    "prompt": "Widen the range of possible frequency offsets and switch the phase calibration to compare mean gate infidelity.",
+    "result": "The shorter pulse is less sensitive with phases fixed",
+    "body": "At fixed phases the shorter pulse has a clear edge in the full sweep. Recalibration almost closes that gap and puts the longer pulse slightly ahead.",
+    "table": [
+      [
+        "Phase policy",
+        "32 ns",
+        "96 ns"
+      ],
+      [
+        "Fixed",
+        "0.230%",
+        "0.405%"
+      ],
+      [
+        "Recalibrated",
+        "0.158%",
+        "0.154%"
+      ],
+      [
+        "Fixed with noise",
+        "0.368%",
+        "0.754%"
+      ]
+    ],
+    "note": "Mean simulated gate infidelity. Lower is better. The public preview provides the precomputed curves.",
+    "limit": "A separate exercise in the full demo uses published residual ZZ measurements on four pairs from a Delft chip. Those measurements do not establish the fidelity of either simulated pulse. The pulse optimizer remains private.",
+    "related": "after-the-click"
+  },
+  "qegk-vision": {
+    "title": "QEGK Vision",
+    "topic": "Symmetry in machine learning",
+    "module": "learning",
+    "lead": "A rotated L is still an L. A rotated horizontal bar may now be vertical. The same symmetry that helps a classifier recognize shapes can erase the answer to an orientation task.",
+    "finding": "An invariant kernel makes a commitment about the label.",
+    "method": "For each image, form the eight rotations and reflections of a square. Average a kernel over transformations of both inputs. Every member of an image’s orbit now has the same representation for classification.",
+    "detail": "Repeat with an RBF kernel and a simulated fidelity kernel. All four conditions use the same splits, preprocessing fitted on the training set and validation procedure. Only the kernel and the averaging rule change.",
+    "math": "K̄(x, y) = (1/64) Σ K(gx, hy)",
+    "explain": "Here g and h range independently over the eight elements of D₄. Transforming one input merely reorders the sum.",
+    "lab": "When does symmetry erase the label?",
+    "prompt": "Switch between shape and orientation to compare the same four kernels.",
+    "result": "Both pooled kernels recognize 317 of 320 shapes",
+    "body": "On the orientation task, each test source appears twice with opposite labels. Both transformed views receive the same prediction, so exactly one of each pair is right. The 50% result follows directly from the pairing.",
+    "table": [
+      [
+        "Kernel",
+        "Shape",
+        "Orientation"
+      ],
+      [
+        "RBF",
+        "79.38%",
+        "83.28%"
+      ],
+      [
+        "RBF with D₄",
+        "99.06%",
+        "50.00%"
+      ],
+      [
+        "Fidelity",
+        "80.94%",
+        "82.97%"
+      ],
+      [
+        "Fidelity with D₄",
+        "99.06%",
+        "50.00%"
+      ]
+    ],
+    "note": "Test accuracy over eight synthetic splits per task, with 40 held-out sources in each split.",
+    "limit": "The final entangling circuit is identical on both states and cancels from their inner product. This comparison isolates a symmetry assumption and supplies no evidence of quantum speedup.",
+    "related": "qifm",
+    "film": "qegk-vision"
+  },
+  "crisp-memory-preview": {
+    "title": "CRISP Memory",
+    "topic": "Machine learning · External memory",
+    "module": "structure",
+    "lead": "The sprint review moved from Teams to Zoom. Can a small memory retrieve Zoom as reliably as if it had never seen Teams?",
+    "finding": "Writing a new answer can leave the old one intact.",
+    "method": "Replay the same stream of events three times. In one history the target receives only its final value. In another, the memory subtracts its estimate of the old binding before writing the update. The third simply adds the new binding.",
+    "detail": "Keep the final write time, query, key and 97 candidate answers fixed. This pairs the outcomes by fact and random projection, so a difference in retrieval can be traced back to the history of the write.",
+    "math": "16 facts × 3 seeds = 48 paired queries",
+    "explain": "Each history sees the same 48 queries for each bank size. A different seed changes the random projection of a fact.",
+    "lab": "Which answer survives an update?",
+    "prompt": "Choose a synthetic fact, bank size and seed to replay three histories from the published experiment.",
+    "result": "Subtracting the old binding matters",
+    "body": "At 21 cells, adding a second binding leaves the old value as the answer in 23 of 48 trials. Updating with subtraction reduces that count to two. The difference between an update and a single write is only one correct answer.",
+    "table": [
+      [
+        "Bank size",
+        "Write once",
+        "Update",
+        "Add only"
+      ],
+      [
+        "21 cells",
+        "45 / 48",
+        "46 / 48",
+        "24 / 48"
+      ],
+      [
+        "109 cells",
+        "48 / 48",
+        "48 / 48",
+        "26 / 48"
+      ]
+    ],
+    "note": "Correct final answers in the paired update experiment.",
+    "limit": "These are 16 synthetic facts evaluated with three seeds. Cell count excludes the directory and codebook. The small difference between updating and writing once gives little evidence of a systematic advantage.",
+    "related": "qbrl",
+    "film": "crisp-memory-preview"
+  },
+  "qaoa-xy-assessment": {
+    "title": "QAOA and XY-QAOA",
+    "topic": "Constrained optimization",
+    "module": "structure",
+    "lead": "Choose two vertices to cover as many edges as possible. Should the circuit penalize invalid answers, or make them unreachable?",
+    "finding": "Only ten of the 32 bitstrings are legal.",
+    "method": "Each of five qubits indicates whether a vertex is selected. The graph has seven edges. A selected vertex covers its incident edges, and an edge with both endpoints selected still counts only once.",
+    "detail": "Standard QAOA starts in a uniform superposition and uses a penalty for the wrong number of selections. The XY circuit starts in an equal superposition over weight-two strings. Its mixer exchanges excitations, conserving their number.",
+    "math": "C(x) = Σ₍ᵢ,ⱼ₎ [ 1 − (1 − xᵢ)(1 − xⱼ) ]",
+    "explain": "Sum over the graph’s edges. A term vanishes only if both endpoints are absent. Feasible strings also satisfy Σᵢ xᵢ = 2.",
+    "lab": "Which two vertices cover the most edges?",
+    "prompt": "Toggle vertices and compare the probability of that exact choice under both mixers.",
+    "result": "Both circuits find an optimum. One always stays feasible.",
+    "body": "In the default depth-one simulation, both circuits recover 01010, selecting vertices 1 and 3 and covering six edges. The probability of measuring a feasible string differs by more than 31 percentage points.",
+    "table": [
+      [
+        "Mixer",
+        "Feasible probability",
+        "Best coverage"
+      ],
+      [
+        "X with penalty",
+        "68.33%",
+        "6 / 7"
+      ],
+      [
+        "XY",
+        "100%",
+        "6 / 7"
+      ]
+    ],
+    "note": "The leftmost bit represents vertex 0. Feasibility counts every string of weight two, including suboptimal covers.",
+    "limit": "This is one five-vertex problem solved by exact statevector simulation. The comparison does not establish a speedup or account for the hardware cost of preparing a Dicke state.",
+    "related": "second-cut",
+    "film": "qaoa-xy-assessment"
+  },
+  "structural-response-theory": {
+    "title": "Structural Response Theory",
+    "topic": "Mathematical physics · Teaching",
+    "module": "structure",
+    "lead": "How does a point charge influence a particle some distance away? Start with the field on an enclosing surface, then follow a test charge through that field.",
+    "finding": "A sphere grows while the total flux stays fixed.",
+    "method": "A point charge in vacuum has no preferred direction. Its electric field is radial and has constant magnitude on a sphere centered on the source. Each surface element therefore contributes the same flux per unit area.",
+    "detail": "Gauss’s law fixes the total electric flux through the sphere. Double the radius and the same flux spreads over four times the area. The local field falls to one quarter of its original strength.",
+    "math": "4π r² Eᵣ = Q / ε₀",
+    "explain": "Q is the enclosed charge, Eᵣ is the signed radial field and ε₀ is the vacuum permittivity. The area factor explains the exponent.",
+    "lab": "Why does the field fall as the inverse square?",
+    "prompt": "Expand a sphere around a point charge and compare its area, field strength and flux.",
+    "result": "Three ways to check the same physics",
+    "body": "The Python demonstration fits the radial power law, integrates the field over five spheres and compares a test particle trajectory with a direct Coulomb calculation. The small flux discrepancy comes from numerical quadrature.",
+    "table": [
+      [
+        "Quantity",
+        "Expected",
+        "Computed"
+      ],
+      [
+        "Logarithmic slope",
+        "−2",
+        "−2.000"
+      ],
+      [
+        "Mean normalized flux",
+        "1",
+        "1.000064"
+      ],
+      [
+        "Maximum position difference",
+        "0 m",
+        "0 m"
+      ]
+    ],
+    "note": "The five radii run from 0.5 to 5 metres. The trajectory calculation uses 101 steps.",
+    "limit": "This is an educational reformulation of standard electrostatics. A general charge distribution need not have spherical symmetry, even though Gauss’s law still applies.",
+    "related": "coupler-atlas",
+    "film": "structural-response-theory"
+  },
+  "qbrl": {
+    "title": "Quantum Birkhoff Routing Layers",
+    "topic": "Machine learning · Expert routing",
+    "module": "structure",
+    "film": "qbrl-research-preview",
+    "lead": "Two routers can use every expert exactly once and still disagree on every token. What information does a balanced assignment need to get the pairing right?",
+    "finding": "Balance determines capacity. Context determines the pairing.",
+    "method": "Imagine a group of tokens that must each go to a distinct expert. Two assignments can meet the same capacity constraints while preserving different relationships between the tokens.",
+    "detail": "The public research preview describes a distribution over legal assignments. The objective can reward relationships across pairs. The example below makes those relationships visible in a small assignment problem.",
+    "math": "One token per expert · One expert per token",
+    "explain": "Each legal assignment uses every row and column once. A probability mixture of these assignments has the same row and column sums.",
+    "lab": "Can a balanced route still miss the context?",
+    "prompt": "Change which tokens belong together, then switch between local and joint assignment rules.",
+    "result": "Where context matters",
+    "body": "The published preview reports substantially better recovery for contextual routing on tasks designed to require pairwise information. The structure-aware reference remains ahead.",
+    "table": [
+      [
+        "Controlled comparison",
+        "Approximate recovery"
+      ],
+      [
+        "Token-local routing",
+        "0.25"
+      ],
+      [
+        "Soft balance",
+        "0.25"
+      ],
+      [
+        "Contextual routing",
+        "0.80"
+      ],
+      [
+        "Structure-aware reference",
+        "0.90"
+      ]
+    ],
+    "note": "Rounded values from the public results preview. The interactive example is independent of those experiments.",
+    "limit": "The benchmark generator, full method and seed-level data are private. These controlled tasks cannot establish speed or accuracy on general mixture-of-experts workloads.",
+    "extras": [
+      [
+        "Selected results",
+        "https://github.com/chen-Quantum/qbrl-research-preview/blob/main/RESULTS_PREVIEW.md"
+      ],
+      [
+        "Method overview",
+        "https://github.com/chen-Quantum/qbrl-research-preview/blob/main/METHOD_OVERVIEW.md"
+      ]
+    ],
+    "related": "crisp-memory-preview"
+  },
+  "qifm": {
+    "title": "Quantum Interference Field Machine",
+    "topic": "Quantum machine learning",
+    "module": "learning",
+    "lead": "Can the trajectory of a complex state distinguish inputs that look similar at any one instant? This simulator learns a generator and reads the evolving state at several times.",
+    "finding": "The readout time is part of the classifier.",
+    "method": "An encoder maps the input to a complex state. A trainable Hermitian generator evolves that state without changing its norm. A projector measures how much of it lies in a class-specific subspace.",
+    "detail": "Several snapshots contribute to the class scores. Training adjusts the dynamics and the readout together. The two-level example below isolates the effect of observation time before considering the fitted classifier.",
+    "math": "ψ(t) = exp(−itH) ψ(0)",
+    "explain": "H sets the evolution. A projector Π gives the probability ψ(t)†Πψ(t). Two trajectories can agree at one time and differ at another.",
+    "lab": "What can one snapshot miss?",
+    "prompt": "Change the observation time and snapshot count to compare two simple generators.",
+    "result": "The classical reference remains competitive",
+    "body": "For the low-data XOR example, the interference classifier beats logistic regression on both released seeds. The RBF support vector machine scores higher on both. With only 32 test examples per seed, one prediction changes accuracy by 3.125 percentage points.",
+    "table": [
+      [
+        "XOR test accuracy",
+        "Seed 0",
+        "Seed 1"
+      ],
+      [
+        "Logistic regression",
+        "53.13%",
+        "46.88%"
+      ],
+      [
+        "QIFM",
+        "84.38%",
+        "71.88%"
+      ],
+      [
+        "RBF SVM",
+        "87.50%",
+        "84.38%"
+      ]
+    ],
+    "note": "Twenty training examples per seed. This is one selected task from the public experiment table.",
+    "limit": "These simulated states are small enough to evolve classically. Parameter counts differ across the baselines. The runs omit hardware faults and measurement shot noise.",
+    "related": "qegk-vision",
+    "film": "qifm"
+  },
+  "qwave-opt": {
+    "title": "Quantum Wavefunction Optimizer",
+    "topic": "Optimization · Simulation",
+    "module": "learning",
+    "lead": "A loss-dependent phase can change a complex amplitude without changing its sampling probability. The interesting step comes next, when neighboring amplitudes mix.",
+    "finding": "A phase alone cannot move probability.",
+    "method": "Represent candidate parameters on a grid. Each grid point carries a complex amplitude whose squared magnitude gives its sampling weight. A loss-dependent phase rotates each amplitude by a different angle.",
+    "detail": "After mixing, the contributions can reinforce or cancel. The optimizer samples candidate points from the resulting distribution and applies classical local refinement. The latter can account for a large part of the improvement.",
+    "math": "ψ′ ∝ M [ exp(−iηL) ψ ]",
+    "explain": "L gives the loss at each candidate, η sets the strength of the phase shift and M mixes candidates. Normalize before sampling.",
+    "lab": "Can a phase change the sampling odds?",
+    "prompt": "Adjust the phase and switch the mixer on or off to see how a probability distribution forms.",
+    "result": "The ranking changes between seeds",
+    "body": "On the two-dimensional Rastrigin landscape, random search finds a much smaller loss on seed 0. On seed 1 the wavefunction optimizer is slightly ahead after more evaluations. The released counts make that cost visible.",
+    "table": [
+      [
+        "Method",
+        "Seed 0",
+        "Seed 1"
+      ],
+      [
+        "QWO best loss",
+        "4.892",
+        "1.013"
+      ],
+      [
+        "QWO evaluations",
+        "1,593",
+        "1,589"
+      ],
+      [
+        "Random best loss",
+        "0.241",
+        "1.038"
+      ],
+      [
+        "Random evaluations",
+        "1,312",
+        "1,312"
+      ]
+    ],
+    "note": "Lower loss is better. Evaluation counts are unequal in these two runs.",
+    "limit": "The grid grows rapidly with dimension. These small synthetic tests mix amplitude dynamics with a classical local search, so the final score cannot isolate a benefit from either stage.",
+    "related": "qifm",
+    "film": "qwave-opt"
+  },
+  "qtcl-video-teaser": {
+    "title": "Temporal Control for Video",
+    "topic": "Computer vision · QTCL",
+    "module": "learning",
+    "lead": "A single frame can look convincing while an edge shimmers across the sequence. Compare the same moment in two clips, then step forward and watch what persists.",
+    "finding": "Some artifacts only appear over time.",
+    "method": "Pick a small feature such as the outline of an ear or the rim of a cup. Follow it at normal speed, then inspect adjacent frames to separate a change of position from a change in texture.",
+    "detail": "The film pairs three released examples in time. The viewer below aligns the two clips from the first example and lets you slide the boundary across a single frame.",
+    "math": "14 frames  ·  8 frames per second",
+    "explain": "Both views of the first example have the same duration. The divider reveals the source and edited footage at the same frame index.",
+    "lab": "What changes from frame to frame?",
+    "prompt": "Scrub through the released before and after clips in lockstep, then move the divider for a closer comparison.",
+    "result": "Three places to look",
+    "body": "The cat sequence has fine contours, the cup has a rigid outline, and the cratered surface has repeating detail. Comparing them makes it easier to distinguish motion, appearance and texture when inspecting the edits.",
+    "table": [
+      [
+        "Public clip",
+        "Feature to follow"
+      ],
+      [
+        "01 · Cat",
+        "Ear outline and fur texture"
+      ],
+      [
+        "03 · Cup",
+        "Rim and handle as the object moves"
+      ],
+      [
+        "04 · Surface",
+        "Local contrast around the craters"
+      ]
+    ],
+    "note": "The project film selects three of the five released before-and-after pairs.",
+    "limit": "These are selected visual examples from a private prototype. No blinded ratings, quantitative evaluation or training code accompany them. The viewer supports inspection only.",
+    "extras": [
+      [
+        "All five clip pairs",
+        "https://github.com/chen-Quantum/qtcl-video-teaser/tree/main/media"
+      ]
+    ],
+    "related": "qsemantic-progress",
+    "film": "qtcl-video-teaser"
+  },
+  "qsemantic-progress": {
+    "title": "Quantum Semantic Progress",
+    "topic": "Computer vision · Q-SPF",
+    "module": "structure",
+    "film": "visual-sequence-teaser",
+    "lead": "If most of the change in a clip occurs in a few frames, should a summary still sample the video at equal time intervals?",
+    "finding": "A video has more than one way to measure progress.",
+    "method": "The Q-SPF prototype investigates content-aware retiming with quantum kernels. The public sequence provides a way to see why a choice of progress measure matters.",
+    "detail": "For a transparent comparison, the viewer below uses a simple baseline. It adds up the mean absolute pixel changes between adjacent frames, then samples the clip at equal fractions of that cumulative change.",
+    "math": "36 source frames  ·  2 playback rules",
+    "explain": "The first rule follows the frame index. The second follows pixel change. Both begin and end on the same frames.",
+    "lab": "Where does the image change fastest?",
+    "prompt": "Scrub through the clip and compare equal time steps with equal steps in pixel change.",
+    "result": "Watch the two clocks drift apart",
+    "body": "A large change between adjacent frames occupies more of the second timeline. A quiet interval gets less room. The difference is visible even though both views are built from the same sequence.",
+    "table": [
+      [
+        "Sampling rule",
+        "What advances the clock"
+      ],
+      [
+        "Equal time",
+        "One step per source frame"
+      ],
+      [
+        "Equal change",
+        "The accumulated change in RGB values"
+      ]
+    ],
+    "note": "The pixel comparison is calculated from the released visual preview. It is a separate teaching example.",
+    "limit": "A lighting change can produce a large pixel difference without any change in meaning. The original Q-SPF implementation and its evaluation remain private. The example cannot establish semantic accuracy.",
+    "extras": [
+      [
+        "Public visual sample",
+        "https://github.com/chen-Quantum/visual-sequence-teaser/blob/main/media/demo1.mp4"
+      ]
+    ],
+    "related": "qtcl-video-teaser"
+  },
+  "qmeasure-flow": {
+    "title": "Quantum Measurement Flow",
+    "topic": "Quantum machine learning · QMF",
+    "module": "learning",
+    "film": "measurement-learning-teaser",
+    "lead": "When measurements are scarce, which observable should get the next copy of a quantum state? The answer depends on what is already known about the state.",
+    "finding": "A measurement budget has to be divided.",
+    "method": "The QMF prototype studies adaptive feature acquisition with noncommuting observables. To see the allocation problem on its own, consider 100 identically prepared qubits and estimate the X and Z expectations on separate copies.",
+    "detail": "The outcomes are +1 or −1. An axis with a nearly certain outcome needs fewer independent observations to estimate its mean to a given precision. Explore how the best split changes as the state rotates.",
+    "math": "Var(mean) = (1 − μ²) / n",
+    "explain": "A binary outcome with values ±1 has second moment one. Subtracting its squared mean μ² gives the variance. Averaging n independent copies divides this by n.",
+    "lab": "How should a fixed shot budget be split?",
+    "prompt": "Allocate independent copies between two measurement axes and compare the expected errors.",
+    "result": "A symmetric state favors an even split",
+    "body": "When the two measurement variances are equal and the errors receive equal weight, splitting the copies equally minimizes their total variance. When one axis is nearly deterministic, the other can benefit from a larger share.",
+    "table": [
+      [
+        "State in the XZ plane",
+        "Allocation for this example"
+      ],
+      [
+        "Near the Z axis",
+        "More copies for X"
+      ],
+      [
+        "Halfway between X and Z",
+        "50 copies on each axis"
+      ],
+      [
+        "Near the X axis",
+        "More copies for Z"
+      ]
+    ],
+    "note": "The viewer requires at least one copy for each mean. It can use the true angle to compute a reference optimum.",
+    "limit": "The public film shows selected frames from the prototype. The allocation exercise is a separate textbook calculation. A real adaptive policy has to learn from outcomes without access to the true state. The research implementation and benchmark remain private.",
+    "extras": [
+      [
+        "Public visual sample",
+        "https://github.com/chen-Quantum/measurement-learning-teaser/blob/main/media/demo1.mp4"
+      ]
+    ],
+    "related": "adaptive-stabilizer-readout"
+  }
+}

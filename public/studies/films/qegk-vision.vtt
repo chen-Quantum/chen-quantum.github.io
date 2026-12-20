@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+An L and a bar rotate through the symmetries of a square.
+
+00:00:05.000 --> 00:00:10.000
+Rotating the L preserves its label. Turning the bar changes its orientation.
+
+00:00:10.000 --> 00:00:15.000
+Both pooled kernels score 99.06% on shape and 50% on orientation.

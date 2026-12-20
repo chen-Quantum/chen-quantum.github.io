@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+A fixed readout pairs sectors in one direction. An adaptive tree can vary it.
+
+00:00:05.000 --> 00:00:09.000
+Checks 13, 1 and 4 give outcomes 000, keeping sectors 0 and 2.
+
+00:00:09.000 --> 00:00:13.000
+Checks 13, 2 and 5 give outcomes 101, keeping sectors 1 and 4.
+
+00:00:13.000 --> 00:00:18.000
+Three adaptive checks reduce infidelity by 6.73% relative to the best fixed triple.

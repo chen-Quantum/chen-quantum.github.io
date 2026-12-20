@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Twelve jobs begin in two equal shifts with a cut score of 74.
+
+00:00:03.000 --> 00:00:05.000
+Misreading job B breaks the balance.
+
+00:00:05.000 --> 00:00:09.000
+There are seven ways to restore equal shifts.
+
+00:00:09.000 --> 00:00:12.000
+Moving K gives the best cut, scoring 82.
+
+00:00:12.000 --> 00:00:18.000
+With equal scoring budgets, clean search beats repair on all 80 test graphs.

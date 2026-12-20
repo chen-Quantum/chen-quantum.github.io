@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+With fixed phases, the 32 ns pulse has lower mean gate infidelity.
+
+00:00:06.000 --> 00:00:12.000
+Recalibrating at each offset gives the 96 ns pulse a small lead.
+
+00:00:12.000 --> 00:00:18.000
+With fixed phases and added noise, the 32 ns pulse performs better.

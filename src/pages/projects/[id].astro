@@ -1,0 +1,135 @@
+---
+import { readFileSync } from "node:fs";
+import { getCollection, type CollectionEntry } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import studies from "../../data/studies.json";
+import "../../styles/studies.css";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects", ({data}) => !data.draft);
+  return projects.filter(({id}) => Object.hasOwn(studies,id)).map(project => ({
+    params: {id: project.id}, props: {project}
+  }));
+}
+
+interface Props { project: CollectionEntry<"projects"> }
+const { project: { id, data } } = Astro.props;
+type Study = (typeof studies)[keyof typeof studies] & { extras?: string[][], label?: string };
+const page: Study = studies[id as keyof typeof studies];
+const related = studies[page.related as keyof typeof studies];
+const media = "/studies/films/" + page.film;
+const transcript = readFileSync("public"+media+".vtt","utf8").trim().split(/\r?\n\s*\r?\n/).slice(1).map(cue => {
+  const [times,...lines] = cue.trim().split(/\r?\n/);
+  const [h,m,s] = times.split(" ")[0].split(":").map(Number);
+  return { time: 3600*h+60*m+s, stamp:times.slice(3,8), line:lines.join(" ") };
+});
+const paper = data.docs.find(d => /pdf/i.test(d.label));
+const isQEC = id === "adaptive-stabilizer-readout";
+const preview = !!data.status?.toLowerCase().includes("preview");
+const resources = [
+  ...(data.github ? [[preview ? "Public preview" : "Code and instructions", data.github]] : []),
+  ...(data.live ? [["Full interactive demo", data.live]] : []),
+  ...data.docs.map(d => [d.label,d.url]),
+  ...(page.extras ?? []),
+  ["Project film (MP4)",media+".mp4"],
+];
+const cite = "@misc{gadi_" + id.replaceAll("-","_") + ",\n  author = {Gadi, Chen},\n  title  = {{" + page.title + "}},\n  year   = {" + data.date.getUTCFullYear() + "},\n  url    = {https://chengadi.science/projects/" + id + "/},\n  note   = {" + (page.label ?? data.status ?? "Project page").replace(" · ",", ") + "}\n}";
+---
+<Layout title={page.title} description={page.lead} image={media+".webp"}>
+  <article class="study" data-study={id}>
+    <nav class="s-index s-wrap" aria-label="Project sections">
+      <a href={"/projects/#project-"+id} class="s-back">← All projects</a>
+      <div><a href="#idea">Idea</a><a href="#lab">Interactive</a><a href="#results">Results</a><a href="#resources">Resources</a><a href="#cite">Cite</a></div>
+    </nav>
+    <header class="s-hero s-wrap">
+      <div>
+        <p class="s-eyebrow">{page.topic}</p>
+        <h1 class:list={{"long":page.title.length>30}}>{page.title}</h1>
+        <p class="s-byline"><a href="/about">Chen Gadi</a><span aria-hidden="true">/</span>{page.label ?? data.status}</p>
+        <p class="s-lead">{page.lead}</p>
+        <div class="s-actions">
+          {paper && <a class="s-action" href={paper.url}>{isQEC?"Paper PDF":paper.label} ↗︎</a>}
+          <a class="s-action" href="#lab">Explore <span aria-hidden="true">↓</span></a>
+          {data.github && <a class="s-action" href={data.github}>{preview ? "Preview" : "Code"} ↗︎</a>}
+          {data.live && <a class="s-action" href={data.live}>Full demo ↗︎</a>}
+          {!data.github && <a class="s-action" href="#resources">Public material ↓</a>}
+        </div>
+      </div>
+      <figure class="s-feature">
+        <div class="s-player">
+          <video controls muted playsinline preload="metadata" poster={media+".webp"} width="1120" height="630" aria-label={page.title+" short film"} src={media+".mp4"}>
+            <track src={media+".vtt"} kind="descriptions" srclang="en" label="English" />
+            <a href={media+".mp4"}>Open the film</a>
+          </video>
+          <div class="s-transport" hidden>
+            <button type="button" class="s-play" aria-label="Play film" title="Play or pause">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2 18 10 5 18Z"/></svg>
+            </button>
+            <input type="range" min="0" max="1000" value="0" aria-label="Seek through the film" />
+            <span class="s-time" aria-hidden="true"></span>
+            <button type="button" class="s-expand" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+          </div>
+        </div>
+        <figcaption><details>
+          <summary>Film transcript</summary>
+          {transcript.map(c => <p><button type="button" data-cue={c.time} aria-label={"Play from "+c.stamp}>{c.stamp}</button><span>{c.line}</span></p>)}
+        </details><a href={media+".mp4"} download>MP4 ↓</a></figcaption>
+      </figure>
+    </header>
+    <section id="idea" class="s-band">
+      <div class="s-wrap s-grid">
+        <div><p class="s-eyebrow">01 &nbsp; / &nbsp; The idea</p><h2>{page.finding}</h2><p>{page.method}</p><p>{page.detail}</p></div>
+        <figure class="s-equation"><div>{page.math}</div><figcaption>{page.explain}</figcaption></figure>
+      </div>
+    </section>
+    <section id="lab" class="s-wrap s-section">
+      <p class="s-eyebrow">02 &nbsp; / &nbsp; Interactive experiment</p>
+      <h2>{page.lab}</h2><p class="s-instructions">{page.prompt}</p>
+      <div class="s-lab" data-module={page.module}><noscript>Enable JavaScript to interact. The film and results are available without it.</noscript></div>
+    </section>
+    <section id="results" class="s-wrap s-section s-line">
+      <p class="s-eyebrow">03 &nbsp; / &nbsp; {preview || !data.github ? "Observations" : "Results"}</p>
+      <h2>{page.result}</h2>
+      <div class="s-grid s-result">
+        <div><p>{page.body}</p><h3>Scope</h3><p>{page.limit}</p></div>
+        <figure class="s-evidence"><div class="s-scroll">
+          <table aria-label={page.result}>
+            <thead><tr>{page.table[0].map(t=><th scope="col">{t}</th>)}</tr></thead>
+            <tbody>{page.table.slice(1).map(row=><tr><th scope="row">{row[0]}</th>{row.slice(1).map(t=><td>{t}</td>)}</tr>)}</tbody>
+          </table>
+        </div><figcaption>{page.note}</figcaption></figure>
+      </div>
+      {isQEC && <>
+        <div class="s-extra">
+          <h3>When calibration changes the answer</h3>
+          <p>Adjust the actual damping and choose whether the adaptive decoder can be recalibrated. The fixed comparator is always tuned to the actual noise.</p>
+          <div class="s-lab" data-calibration></div>
+        </div>
+        <div class="s-extra s-grid">
+          <div><h3>Why the first-order term disappears</h3>
+          <p>Take m independent four-qubit Leung blocks. Measure 3m − r stabilizer products before recovery, with 1 ≤ r &lt; m. Pair parities reveal the block hit by a single decay. The adaptive controller can defer its XXXX check there. Every fixed subgroup leaves at least m − r blocks exposed to first-order loss.</p>
+          <p><a class="s-inline" href={data.github+"/blob/main/docs/product.md"}>Follow the proof and its assumptions ↗︎</a></p></div>
+          <figure class="s-theorem"><div>1 − F<sub>ad</sub> = O<sub>m</sub>(γ²)<br/>1 − F<sub>fix</sub> = (m − r)γ + O<sub>m</sub>(γ²)</div>
+          <figcaption>At fixed m as γ tends to zero. The fixed strategy may measure across blocks and use joint recovery.</figcaption></figure>
+        </div>
+      </>}
+    </section>
+    <div class="s-wrap s-section s-grid s-line">
+      <section id="resources">
+        <p class="s-eyebrow">04 &nbsp; / &nbsp; Resources</p><h2>Project materials</h2>
+        {data.repoNote && <p>{data.repoNote}</p>}
+        <ul>{resources.map(([label,url]) => <li><a href={url}>{label}<span aria-hidden="true">↗︎</span></a></li>)}</ul>
+      </section>
+      <section id="cite">
+        <p class="s-eyebrow">05 &nbsp; / &nbsp; Citation</p><h2>Cite this project</h2>
+        <pre><code>{cite}</code></pre><button class="s-action" data-copy type="button" hidden>Copy BibTeX</button>
+        <span class="s-copy-status" role="status"></span>
+      </section>
+    </div>
+    <nav class="s-wrap s-next" aria-label="Related project">
+      <a href={"/projects/"+page.related+"/"}><img src={"/studies/films/"+related.film+".webp"} width="208" height="117" alt="" loading="lazy"/>
+      <div><small>Related project</small><strong>{related.title}</strong></div><span aria-hidden="true">→</span></a>
+    </nav>
+  </article>
+</Layout>
+<script is:inline type="module" src="/studies/player.js"></script>

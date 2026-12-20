@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+Cut 6.6 gives the lowest physical Z error, 3.808%.
+
+00:00:06.000 --> 00:00:12.000
+Cut -0.4 minimizes logical failure at 1.915% despite higher physical error.
+
+00:00:12.000 --> 00:00:18.000
+Hiding detector labels reverses which cut performs better.

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.800
+Choose two vertices. Each edge touching either is covered.
+
+00:00:04.800 --> 00:00:08.400
+Both circuits favor vertices 1 and 3, covering six edges.
+
+00:00:08.400 --> 00:00:11.000
+The X mixer with a penalty yields 68.3% feasible probability.
+
+00:00:11.000 --> 00:00:14.000
+The XY mixer keeps all probability on pairs.

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Sprint Review moves from Teams to Zoom.
+
+00:00:03.000 --> 00:00:05.900
+With seed zero, adding alone still recalls Teams.
+
+00:00:05.900 --> 00:00:09.600
+Each colored dot represents one of 48 trials.
+
+00:00:09.600 --> 00:00:14.000
+At 21 cells, update succeeds 46 times and add succeeds 24 times.

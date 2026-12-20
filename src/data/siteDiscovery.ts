@@ -1,3 +1,4 @@
+import studies from "./studies.json";
 import { readingPicks } from "./reading";
 import { getCollection } from "astro:content";
 import { engineeringTutorials } from "./academicYear2026";
@@ -98,7 +99,7 @@ export async function getSiteSearchEntries(): Promise<SiteSearchEntry[]> {
       keywords: [session.titleHe, ...session.topics, "calculus hedva חדוא"].join(" "),
     })),
     ...projects.map(({ id, data }) => ({
-      title: data.title, url: "/projects#project-" + id,
+      title: data.title, url: Object.hasOwn(studies, id) ? "/projects/" + id + "/" : "/projects#project-" + id,
       description: data.description, category: "Projects",
       keywords: [...data.tech, data.status || "", data.repoLabel || "", data.repoNote || ""].join(" "),
     })),

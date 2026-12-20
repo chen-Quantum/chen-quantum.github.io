@@ -1,5 +1,6 @@
 // One order for the home shortcuts, research links and full project list.
 export const experiments = [
+  "adaptive-stabilizer-readout",
   "second-cut",
   "qegk-vision",
   "crisp-memory-preview",

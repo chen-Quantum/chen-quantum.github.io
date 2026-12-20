@@ -1,0 +1,29 @@
+# Research project pages
+
+Astro builds a page at `/projects/<id>/` for each published project with an entry in [studies.json](../../src/data/studies.json). The project collection remains the source of repository, demo and paper links. Legacy index fragments and standalone demos still work.
+
+## Add or revise a study
+
+1. Check the public repository and record the experiment's assumptions, comparison, result and limitations. Keep any private implementation outside the site. Distinguish a conceptual illustration from a replay of a released run.
+2. Add a collection entry in `src/content/projects` and a record in `src/data/studies.json`. Use a stable id. The film stem can differ from the project id. Keep tables rectangular and link another published project.
+3. Export an initializer keyed by the project id in a module under `public/studies/labs`. Each module loads only on its associated pages. Use native controls, label units and identify the source data.
+4. Place the MP4, WebP poster and English VTT descriptions together in `public/studies/films`. The page reads the VTT source when it builds the transcript. Cue buttons seek to their respective start times.
+5. Run `pnpm build` and `node scripts/check-studies.mjs`. Test playback, reduced motion, keyboard operation and mobile layout. The static check covers discovery, page sections, lab exports and files. It does not evaluate scientific claims.
+
+## Regenerate the films
+
+The checked-in MP4s are ready for the static build. Rendering is an offline step. Use Python 3.11 or later with NumPy and Pillow, plus FFmpeg with libx264. The module headers list fonts and public source clips. Run each script from its own directory.
+
+| Directory | Command | Contents |
+|---|---|---|
+| experiments | `python3 render.py` | Stabilizer readout, Second Cut, After the Click and Coupler Atlas. The header names the public data revisions used for the animations. |
+| learning | `python3 render.py` | QEGK, QIFM, QWO and two public video previews. Supply the seven source clips in `originals/`. |
+| structure | `python3 films.py` | XY-QAOA, QBRL, electrostatics, CRISP and visual sequences. Supply the released visual sequence in `assets/sequence_source.mp4`. |
+
+Review the files before copying the three outputs for each film to the public folder. Keep temporary render frames and local inputs out of the build. Font and codec versions may change the encoded bytes.
+
+## Data and interpretation
+
+The five-qubit page uses the two policy trees returned by `replay.compile_recovery` for the 19% release of [adaptive-stabilizer-readout](https://github.com/chen-Quantum/adaptive-stabilizer-readout/tree/c9e4c050642e4dd2cc8c3593bce56b1358795759). The browser independently evaluates the parity constraints on each click. Its calibration chart takes the full, fixed, recalibrated and frozen values from `results/replay.csv`. The PDF is the corresponding research note.
+
+The other modules document their source tables or model equations alongside the implementation. The QTCL wipe uses public demo 1. The visual sequence viewer uses a six-by-six WebP atlas of the 36 source frames. Regenerate it with `ffmpeg -i assets/sequence_source.mp4 -vf tile=6x6 -frames:v 1 -quality 94 sequence.webp`. The pixel differences use the decoded source, before atlas compression.

@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+The loss changes the phases of a uniform distribution of amplitudes.
+
+00:00:05.000 --> 00:00:10.000
+Mixing changes the sampling probabilities on this illustrative grid.
+
+00:00:10.000 --> 00:00:15.000
+A white dot follows a local search from a sampled point toward a minimum.
