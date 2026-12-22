@@ -26,7 +26,7 @@ const sources = [
       <div>
         <a class="dr-back" href="/teaching/">חומרי הוראה</a>
         <h1>דוקטור <bdi>AI</bdi></h1>
-        <p>איך הופכים מודל שפה <bdi dir="ltr">(LLM)</bdi> למורה פרטי שמחכה שתנסו בעצמכם?</p>
+        <p>איך הופכים מודל שפה גדול <bdi dir="ltr">(LLM)</bdi> למורה פרטי שמחכה שתנסו בעצמכם?</p>
       </div>
       <nav aria-label="קיצורי דרך במדריך">
         <a class="dr-solid" href="#builder">
@@ -47,7 +47,7 @@ const sources = [
                 poster={"/dr-ai/"+l.file+".jpg"} src={"/dr-ai/"+l.file+".mp4"}>
                 <a href={"/dr-ai/"+l.file+".mp4"}>לסרטון</a>
               </video>
-              <button class="dr-play" type="button" hidden aria-label={"נגינה · "+l.name}>
+              <button class="dr-play" type="button" hidden aria-label={"להפעלת הסרטון · "+l.name}>
                 <span dir="rtl"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M6 3.8Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/></svg>להפעלת הסרטון</span>
               </button>
             </div>
@@ -89,7 +89,7 @@ const sources = [
           <summary>תמלול הסרטון והחישובים</summary>
           <ol role="list" id={"read-"+l.file}>
             {l.transcript.map(t => <li>
-              <button data-jump={t.time} aria-label={"נגינה מהשנייה "+t.time} dir="ltr">{clock(t.time)}</button>
+              <button data-jump={t.time} aria-label={clock(t.time)+" · נגינה מהשנייה "+t.time} dir="ltr">{clock(t.time)}</button>
               <p><strong>{t.who}</strong> {math(t.line)}{"math" in t && <bdi dir="ltr">{t.math}</bdi>}</p>
             </li>)}
           </ol>
@@ -180,7 +180,7 @@ const sources = [
       <h2>מה נשאר כשסוגרים את הצ׳אט?</h2>
       <p class="dr-intro">המחקרים בדקו כלים שונים ומשימות שונות. הפרומפטים כאן הם הצעות לתרגול, והנוסח המדויק שלהם לא נבדק בניסויים האלה.</p>
       <div class="dr-sources">
-        {sources.map(s => <article><h3>{s.tag}</h3><p>{s.body}</p><a dir="ltr" lang="en" href={s.url}>{s.name} ↗</a></article>)}
+        {sources.map(s => <article><h3>{s.tag}</h3><p>{s.body}</p><a dir="ltr" lang="en" href={s.url}>{s.name} <svg aria-hidden="true" style="display:inline-block;vertical-align:middle" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9"/></svg></a></article>)}
       </div>
       <p class="dr-further">
         <a href="https://cetli.upenn.edu/resources/generative-ai/supporting-students-in-using-ai-for-learning/" class="dr-link">עוד שיטות תרגול מאוניברסיטת פנסילבניה</a>
