@@ -1,20 +1,17 @@
 ---
-title: "QMF: Quantum Measurement Flow"
-description: "Adaptive quantum measurement-flow prototype for non-commuting feature acquisition under finite measurement budgets."
+title: "Quantum Measurement Flow (QMF)"
+description: "You have 100 copies of a qubit and two quantities to estimate. How many copies would you spend on each measurement?"
 date: 2026-05-23
 thumbnail: "/media/qmeasure-flow/gallery.png"
-status: "Research prototype (private)"
-repoNote: "The implementation is private."
+status: "Research preview"
+repoNote: "The research implementation is private."
 tech:
   - adaptive measurement
   - Pauli observables
   - Bayesian update
   - quantum ML
 featured: true
+docs:
+  - label: "Video preview on GitHub"
+    url: "https://github.com/chen-Quantum/measurement-learning-teaser/tree/main/media"
 ---
-
-<!-- TODO: no exact public source repo is linked (qmeasure-flow-v2 returns 404).
-     A public *preview* of this prototype exists at
-     https://github.com/chen-Quantum/measurement-learning-teaser
-     Per the agreed rule, do NOT use the teaser as this project's repo link.
-     Add `github:` here only once the implementing repo is public. -->

@@ -51,18 +51,20 @@ if(film.readyState>=1) setup()
 else film.addEventListener('loadedmetadata',setup,{once:true})
 film.addEventListener('error',()=>{film.controls=true;control.hidden=true})
 const copy = $('[data-copy]')
-copy.hidden = false
-copy.onclick=async()=>{
-  const code=$('#cite code'), status=$('.s-copy-status')
-  try {
-    await navigator.clipboard.writeText(code.textContent)
-    status.textContent='Copied'
-  } catch {
-    const r=document.createRange()
-    r.selectNodeContents(code)
-    getSelection().removeAllRanges()
-    getSelection().addRange(r)
-    status.textContent='Text selected. Use your copy shortcut.'
+if (copy) {
+  copy.hidden = false
+  copy.onclick=async()=>{
+    const code=$('#cite code'), status=$('.s-copy-status')
+    try {
+      await navigator.clipboard.writeText(code.textContent)
+      status.textContent='Copied'
+    } catch {
+      const r=document.createRange()
+      r.selectNodeContents(code)
+      getSelection().removeAllRanges()
+      getSelection().addRange(r)
+      status.textContent='Text selected. Use your copy shortcut.'
+    }
   }
 }
 const lab = $('[data-module]')
@@ -71,5 +73,5 @@ try {
   labs[$('[data-study]').dataset.study](lab)
 } catch(error) {
   console.error(error)
-  lab.textContent='The interactive view could not load. See the results and source files below.'
+  lab.textContent='The interactive view could not load. Try reloading the page or follow the film transcript above.'
 }

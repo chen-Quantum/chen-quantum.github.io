@@ -4,7 +4,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1] / 'public' / 'second-cut'
 MEMBERS = (
-    'README.md', 'Second_Cut.tex', 'Second_Cut.pdf', 'benchmark.py', 'curves.json', 'estimator.py',
+    'README.md', 'benchmark.py', 'curves.json', 'estimator.py',
     'quantum.py', 'replay.csv', 'replay.py', 'requirements.txt', 'results.csv',
     'test_decisions.py', 'test_estimator.py', 'test_quantum.py', 'test_reproduction.py',
 )

@@ -11,9 +11,8 @@ projects.sort((a, b) => projectRank(a.id) - projectRank(b.id)
   || a.id.localeCompare(b.id));
 
 const availability = (project: CollectionEntry<"projects">) => {
-  if (project.data.live && /preview/i.test(project.data.status ?? "")) return "preview";
-  if (!project.data.github) return "pending";
-  return /preview/i.test(`${project.data.status ?? ""} ${project.data.repoLabel ?? ""}`) ? "preview" : "code";
+  if (/preview/i.test(`${project.data.status ?? ""} ${project.data.repoLabel ?? ""}`)) return "preview";
+  return project.data.github ? "code" : "pending";
 };
 const getStudy = (id: string) => studies[id as keyof typeof studies];
 const filters = [
@@ -21,10 +20,10 @@ const filters = [
   { id: "code", label: "Public code", count: projects.filter((p) => availability(p) === "code").length },
   { id: "preview", label: "Public previews", count: projects.filter((p) => availability(p) === "preview").length },
   { id: "pending", label: "Unreleased code", count: projects.filter((p) => availability(p) === "pending").length },
-];
+].filter(filter => filter.count > 0);
 ---
 
-<Layout title="Projects" description="Explore Chen Gadi’s learning dynamics experiments, quantum simulations, code, and research notes.">
+<Layout title="Projects" description="Explore Chen Gadi’s learning dynamics experiments and quantum simulations through films, interactive previews and public code.">
   <section class="page-intro">
     <div class="mx-auto max-w-6xl px-6">
       <div><p class="edition-label">Research and simulations</p>
@@ -92,13 +91,18 @@ const filters = [
                     </ul>
                   )}
                   <div class="project-resources">
-                    {hasProjectPage(project.id) && <a class="project-resource project-page" href={`/projects/${project.id}/`}>Explore project <span aria-hidden="true">→</span></a>}
+                    {hasProjectPage(project.id) && <a class="project-resource project-page" href={`/projects/${project.id}/`}>{availability(project) === "preview" ? "Open preview" : "Explore project"} <span aria-hidden="true">→</span></a>}
                     {project.data.github ? (
                       <a href={project.data.github} target="_blank" rel="noopener noreferrer" class="project-resource"
                         aria-label={`${project.data.repoLabel ?? "View on GitHub"}: ${project.data.title} (opens in a new tab)`}>
                         {project.data.repoLabel ?? "View on GitHub"} <span aria-hidden="true">↗︎</span>
                       </a>
                     ) : project.data.repoNote ? <p class="project-availability-note">{project.data.repoNote}</p> : null}
+                    {!project.data.live && availability(project) === "preview" && getStudy(project.id) && (
+                      <a href={`/projects/${project.id}/#lab`} class="project-resource">
+                        Try the demo <span aria-hidden="true">→</span>
+                      </a>
+                    )}
                     {project.data.live && (
                       <a href={project.data.live} target="_blank" rel="noopener noreferrer" class="project-resource"
                         aria-label={`Open demo: ${project.data.title} (opens in a new tab)`}>
@@ -148,8 +152,7 @@ const filters = [
     const empty = browser.querySelector<HTMLElement>("[data-project-empty]");
     const clear = browser.querySelector<HTMLButtonElement>("[data-project-clear]");
     const entries = [...browser.querySelectorAll<HTMLElement>("[data-project-entry]")];
-    const getStudy = (id: string) => studies[id as keyof typeof studies];
-const filters = [...browser.querySelectorAll<HTMLButtonElement>("[data-project-filter]")];
+    const filters = [...browser.querySelectorAll<HTMLButtonElement>("[data-project-filter]")];
     let selected = "all";
 
     const update = () => {

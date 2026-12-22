@@ -11,10 +11,10 @@ export function hasProjectPage(id: string) {
 export const experiments = [
   ...standalone,
   "adaptive-stabilizer-readout",
-  "second-cut",
-  "qegk-vision",
+  "qbrl",
+  "qmeasure-flow",
   "crisp-memory-preview",
-  "after-the-click",
+  "second-cut",
 ];
 
 export function projectRank(id: string) {

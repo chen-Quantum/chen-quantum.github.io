@@ -46,11 +46,11 @@ const publicExperiments = (await getCollection("projects", ({ data }) => !data.d
     <section class="research-projects" aria-labelledby="public-work-heading">
       <div>
         <p class="edition-label">Public projects</p>
-        <h2 id="public-work-heading" class="font-display">Experiments you can run</h2>
+        <h2 id="public-work-heading" class="font-display">Interactive previews</h2>
         <p>
-          Each link takes you to the experiment, its Python code and the results you can check.
+          Choose a question, watch a short film and change one part of the experiment. What changes when you reverse a training sequence or spend your last measurement differently?
         </p>
-        <nav class="affiliation-links" aria-label="Experiment code and results">
+        <nav class="affiliation-links" aria-label="Research previews">
           {publicExperiments.map(({id, data}) => (
             <a class="text-link" href={"/projects/" + id + "/"}>{data.title} <span aria-hidden="true">→</span></a>
           ))}

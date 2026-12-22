@@ -1,19 +1,10 @@
 ---
 title: "Second Cut"
-description: "Across 80 weighted graphs, repairing noisy XY-QAOA samples found an optimal cut with a mean probability of 61.96%. Noise-free sampling followed by classical search reached 63.29% at the same objective-evaluation budget. The IBM Fez spin-chain analysis is separate from this simulation."
+description: "A noisy quantum sample gets a second chance when a classical algorithm repairs it. What happens if a clean sample gets the same search budget?"
 date: 2026-12-15
-status: "Interactive simulation"
+status: "Research preview"
 thumbnail: "/second-cut/network.svg"
 live: "https://chengadi.science/second-cut/"
-github: "https://github.com/chen-Quantum/second-cut"
-repoLabel: "Code & setup"
 tech: ["Quantum optimization", "XY-QAOA", "Max-Bisection", "Error mitigation", "Python"]
-docs:
-  - label: "Python benchmark"
-    url: "https://github.com/chen-Quantum/second-cut/blob/main/benchmark.py"
-  - label: "80 graphs (CSV)"
-    url: "https://github.com/chen-Quantum/second-cut/blob/main/results.csv"
-  - label: "Technical note (PDF)"
-    url: "https://chengadi.science/second-cut/Second_Cut.pdf"
 featured: true
 ---

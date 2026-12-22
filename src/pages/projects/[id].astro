@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 
 interface Props { project: CollectionEntry<"projects"> }
 const { project: { id, data } } = Astro.props;
-type Study = (typeof studies)[keyof typeof studies] & { extras?: string[][], label?: string };
+type Study = (typeof studies)[keyof typeof studies] & { extras?: string[][], detail?: string, note?: string };
 const page: Study = studies[id as keyof typeof studies];
 const related = studies[page.related as keyof typeof studies];
 const media = "/studies/films/" + page.film;
@@ -23,36 +23,42 @@ const transcript = readFileSync("public"+media+".vtt","utf8").trim().split(/\r?\
   const [h,m,s] = times.split(" ")[0].split(":").map(Number);
   return { time: 3600*h+60*m+s, stamp:times.slice(3,8), line:lines.join(" ") };
 });
-const paper = data.docs.find(d => /pdf/i.test(d.label));
 const isQEC = id === "adaptive-stabilizer-readout";
-const preview = !!data.status?.toLowerCase().includes("preview");
+const preview = /preview/i.test(data.status ?? "");
+const guide = !preview && data.docs.find(d => d.label === "Guide PDF");
 const resources = [
   ...(data.github ? [[preview ? "Public preview" : "Code and instructions", data.github]] : []),
-  ...(data.live ? [["Full interactive demo", data.live]] : []),
+  ...(data.live ? [["Extended demo", data.live]] : []),
   ...data.docs.map(d => [d.label,d.url]),
   ...(page.extras ?? []),
   ["Project film (MP4)",media+".mp4"],
 ];
-const cite = "@misc{gadi_" + id.replaceAll("-","_") + ",\n  author = {Gadi, Chen},\n  title  = {{" + page.title + "}},\n  year   = {" + data.date.getUTCFullYear() + "},\n  url    = {https://chengadi.science/projects/" + id + "/},\n  note   = {" + (page.label ?? data.status ?? "Project page").replace(" · ",", ") + "}\n}";
+const cite = preview ? null : "@misc{gadi_" + id.replaceAll("-","_") + ",\n  author = {Gadi, Chen},\n  title  = {{" + page.title + "}},\n  year   = {" + data.date.getUTCFullYear() + "},\n  url    = {https://chengadi.science/projects/" + id + "/},\n  note   = {" + (data.status ?? "Project page").replace(" · ",", ") + "}\n}";
 ---
 <Layout title={page.title} description={page.lead} image={media+".webp"}>
   <article class="study" data-study={id}>
     <nav class="s-index s-wrap" aria-label="Project sections">
       <a href={"/projects/#project-"+id} class="s-back">← All projects</a>
-      <div><a href="#idea">Idea</a><a href="#lab">Interactive</a><a href="#results">Results</a><a href="#resources">Resources</a><a href="#cite">Cite</a></div>
+      <div>
+        <a href="#idea">Idea</a>
+        <a href="#lab">{preview ? "Demo" : "Interactive"}</a>
+        <a href="#results">{preview ? "Compare" : "Results"}</a>
+        <a href="#resources">{preview ? "Media" : "Resources"}</a>
+        <a href="#cite">{preview ? "Scope" : "Cite"}</a>
+      </div>
     </nav>
     <header class="s-hero s-wrap">
       <div>
         <p class="s-eyebrow">{page.topic}</p>
         <h1 class:list={{"long":page.title.length>30}}>{page.title}</h1>
-        <p class="s-byline"><a href="/about">Chen Gadi</a><span aria-hidden="true">/</span>{page.label ?? data.status}</p>
+        <p class="s-byline"><a href="/about">Chen Gadi</a><span aria-hidden="true">/</span>{data.status}</p>
         <p class="s-lead">{page.lead}</p>
         <div class="s-actions">
-          {paper && <a class="s-action" href={paper.url}>{isQEC?"Paper PDF":paper.label} ↗︎</a>}
-          <a class="s-action" href="#lab">Explore <span aria-hidden="true">↓</span></a>
+          {guide && <a class="s-action" href={guide.url}>{guide.label} ↗︎</a>}
+          <a class="s-action" href="#lab">{preview ? "Try the demo" : "Explore"} <span aria-hidden="true">↓</span></a>
           {data.github && <a class="s-action" href={data.github}>{preview ? "Preview" : "Code"} ↗︎</a>}
-          {data.live && <a class="s-action" href={data.live}>Full demo ↗︎</a>}
-          {!data.github && <a class="s-action" href="#resources">Public material ↓</a>}
+          {data.live && <a class="s-action" href={data.live}>Extended demo ↗︎</a>}
+          {!data.github && !data.live && <a class="s-action" href="#resources">Media ↓</a>}
         </div>
       </div>
       <figure class="s-feature">
@@ -78,52 +84,54 @@ const cite = "@misc{gadi_" + id.replaceAll("-","_") + ",\n  author = {Gadi, Chen
     </header>
     <section id="idea" class="s-band">
       <div class="s-wrap s-grid">
-        <div><p class="s-eyebrow">01 &nbsp; / &nbsp; The idea</p><h2>{page.finding}</h2><p>{page.method}</p><p>{page.detail}</p></div>
+        <div><p class="s-eyebrow">01 &nbsp; / &nbsp; The idea</p><h2>{page.finding}</h2><p>{page.method}</p>{page.detail && <p>{page.detail}</p>}</div>
         <figure class="s-equation"><div>{page.math}</div><figcaption>{page.explain}</figcaption></figure>
       </div>
     </section>
     <section id="lab" class="s-wrap s-section">
-      <p class="s-eyebrow">02 &nbsp; / &nbsp; Interactive experiment</p>
+      <p class="s-eyebrow">02 &nbsp; / &nbsp; {preview ? "Interactive demo" : "Interactive experiment"}</p>
       <h2>{page.lab}</h2><p class="s-instructions">{page.prompt}</p>
-      <div class="s-lab" data-module={page.module}><noscript>Enable JavaScript to interact. The film and results are available without it.</noscript></div>
+      <div class="s-lab" data-module={page.module}><noscript>Enable JavaScript to interact. The film and transcript are available without it.</noscript></div>
     </section>
     <section id="results" class="s-wrap s-section s-line">
-      <p class="s-eyebrow">03 &nbsp; / &nbsp; {preview || !data.github ? "Observations" : "Results"}</p>
+      <p class="s-eyebrow">03 &nbsp; / &nbsp; {preview ? "Try a comparison" : "Results"}</p>
       <h2>{page.result}</h2>
       <div class="s-grid s-result">
-        <div><p>{page.body}</p><h3>Scope</h3><p>{page.limit}</p></div>
+        <div>
+          <p>{page.body}</p>
+          {preview
+            ? !isQEC && <p><a class="s-inline" href="#lab">Back to the controls ↑</a></p>
+            : <><h3>Scope</h3><p>{page.limit}</p></>}
+        </div>
         <figure class="s-evidence"><div class="s-scroll">
           <table aria-label={page.result}>
             <thead><tr>{page.table[0].map(t=><th scope="col">{t}</th>)}</tr></thead>
             <tbody>{page.table.slice(1).map(row=><tr><th scope="row">{row[0]}</th>{row.slice(1).map(t=><td>{t}</td>)}</tr>)}</tbody>
           </table>
-        </div><figcaption>{page.note}</figcaption></figure>
+        </div>{page.note && <figcaption>{page.note}</figcaption>}</figure>
       </div>
-      {isQEC && <>
-        <div class="s-extra">
-          <h3>When calibration changes the answer</h3>
-          <p>Adjust the actual damping and choose whether the adaptive decoder can be recalibrated. The fixed comparator is always tuned to the actual noise.</p>
-          <div class="s-lab" data-calibration></div>
-        </div>
-        <div class="s-extra s-grid">
-          <div><h3>Why the first-order term disappears</h3>
-          <p>Take m independent four-qubit Leung blocks. Measure 3m − r stabilizer products before recovery, with 1 ≤ r &lt; m. Pair parities reveal the block hit by a single decay. The adaptive controller can defer its XXXX check there. Every fixed subgroup leaves at least m − r blocks exposed to first-order loss.</p>
-          <p><a class="s-inline" href={data.github+"/blob/main/docs/product.md"}>Follow the proof and its assumptions ↗︎</a></p></div>
-          <figure class="s-theorem"><div>1 − F<sub>ad</sub> = O<sub>m</sub>(γ²)<br/>1 − F<sub>fix</sub> = (m − r)γ + O<sub>m</sub>(γ²)</div>
-          <figcaption>At fixed m as γ tends to zero. The fixed strategy may measure across blocks and use joint recovery.</figcaption></figure>
-        </div>
-      </>}
+      {isQEC && <div class="s-lab" data-calibration></div>}
     </section>
     <div class="s-wrap s-section s-grid s-line">
       <section id="resources">
-        <p class="s-eyebrow">04 &nbsp; / &nbsp; Resources</p><h2>Project materials</h2>
+        <p class="s-eyebrow">04 &nbsp; / &nbsp; {preview ? "Media" : "Resources"}</p><h2>{preview ? "Watch and explore" : "Project materials"}</h2>
         {data.repoNote && <p>{data.repoNote}</p>}
         <ul>{resources.map(([label,url]) => <li><a href={url}>{label}<span aria-hidden="true">↗︎</span></a></li>)}</ul>
       </section>
       <section id="cite">
-        <p class="s-eyebrow">05 &nbsp; / &nbsp; Citation</p><h2>Cite this project</h2>
-        <pre><code>{cite}</code></pre><button class="s-action" data-copy type="button" hidden>Copy BibTeX</button>
-        <span class="s-copy-status" role="status"></span>
+        {preview ? (
+          <>
+            <p class="s-eyebrow">05 &nbsp; / &nbsp; Scope</p>
+            <h2>About this demo</h2>
+            <p class="s-instructions">{page.limit}</p>
+          </>
+        ) : (
+          <>
+            <p class="s-eyebrow">05 &nbsp; / &nbsp; Citation</p><h2>Cite this project</h2>
+            <pre><code>{cite}</code></pre><button class="s-action" data-copy type="button" hidden>Copy BibTeX</button>
+            <span class="s-copy-status" role="status"></span>
+          </>
+        )}
       </section>
     </div>
     <nav class="s-wrap s-next" aria-label="Related project">

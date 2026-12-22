@@ -3,76 +3,61 @@
     "title": "Adaptive Stabilizer Readout",
     "topic": "Quantum error correction",
     "module": "readout",
-    "lead": "Which syndrome sectors should stay coherent? On a five-qubit code, choosing the next stabilizer after seeing earlier outcomes reduces entanglement loss by 6.73% at 19% amplitude damping, compared with the best fixed triple.",
-    "finding": "Three checks. Different pairs survive.",
-    "method": "Start with one half of a Bell pair encoded into five qubits. Each physical qubit can decay independently. A full readout distinguishes 16 syndrome sectors. Three independent checks leave eight pairs, so the recovery can still use coherence within each pair.",
-    "detail": "A fixed triple pairs every sector s with s ⊕ v for the same nonzero binary vector v. Feedback lets v change from one branch to another. A classical controller plans the checks. A quantum channel recovers the logical qubit at the end of each path.",
-    "math": "B(T) = maxₕ [ B(Tₕ₀) + B(Tₕ₁) ]",
-    "explain": "For each allowed split h of the remaining sectors T, add the two branch scores. At the leaves, a semidefinite program maximizes the contribution to entanglement fidelity, including the probability of that branch.",
-    "lab": "Which two sectors survive your readout?",
-    "prompt": "Choose the three reported bits. Follow the stabilizer products along your branch, then switch to a fixed policy and compare the pairing rule.",
-    "result": "The same measurement budget, a higher Bell overlap",
-    "body": "The comparison covers 15 fixed pairing directions and 59,535 adaptive trees, up to local relabeling. Every path uses three weight-four checks. Both sides optimize a separate recovery for each final outcome. A second implementation checks lower and upper bounds with integer arithmetic.",
+    "lead": "You have three checks to diagnose a quantum error. Would you choose them all in advance or let the first answer guide the next check?",
+    "finding": "What can three checks leave undecided?",
+    "method": "The code has five qubits and 16 possible error syndromes. Each check cuts the possibilities in half. The last two sectors can still share quantum coherence.",
+    "math": "16 → 8 → 4 → 2",
+    "explain": "Each step follows one measurement outcome. The highlighted line connects the two sectors left at the end.",
+    "lab": "Follow a branch",
+    "prompt": "Change the first outcome bit. Watch the next two checks, then try the same record with a fixed policy.",
+    "result": "What if the noise changes?",
+    "body": "Move the damping slider and watch the loss bars. The fixed policy always uses the current damping value. Can you find a setting where recalibration changes which policy you would choose?",
     "table": [
       [
-        "Damping",
-        "Fixed Fₑ",
-        "Adaptive Fₑ",
-        "Drop in 1 − Fₑ"
+        "Adaptive policy",
+        "Calibration"
       ],
       [
-        "0.9975%",
-        "0.999799285",
-        "0.999817544",
-        "9.10%"
+        "Frozen",
+        "Tuned for 19% damping"
       ],
       [
-        "19%",
-        "0.936075666",
-        "0.940377788",
-        "6.73%"
+        "Recalibrated",
+        "Tuned for the current setting"
       ]
     ],
-    "note": "Relative reductions use the fixed entanglement infidelity as denominator. Values are rounded. At 0.9975% damping the absolute fidelity gain is about 0.00001826.",
-    "limit": "The separation depends on restricting the readout to stabilizer products. At 19% damping, a fixed nonlinear pairing reaches 0.944440 and unrestricted recovery reaches 0.957091. The model assumes ideal projective checks and one application of noise. Gate faults, latency and repeated rounds remain open.",
+    "limit": "This simulation assumes ideal checks and one round of amplitude damping. Real devices also introduce gate errors and delays.",
     "related": "after-the-click",
-    "label": "Research note · not peer reviewed",
     "film": "adaptive-stabilizer-readout"
   },
   "second-cut": {
     "title": "Second Cut",
     "topic": "Quantum optimization",
     "module": "experiments",
-    "lead": "A readout error can give a classical repair routine more chances to improve a cut. What happens if clean samples get exactly the same opportunity to search?",
-    "finding": "One flipped bit buys seven candidate repairs.",
-    "method": "Split 12 jobs into two shifts of six. The objective rewards separating jobs that conflict. A weight-preserving XY-QAOA circuit produces a balanced assignment, but an erroneous readout can put seven jobs on one side.",
-    "detail": "Moving any one of the seven jobs restores balance. Scoring all seven possibilities is useful classical work. The matched control spends the same random budget of objective evaluations searching from clean samples.",
-    "math": "P(hit in 32 shots) = 1 − (1 − p)³²",
-    "explain": "For a given graph and independent shots, p is the chance that one completed sample reaches an optimum. The reported mean averages the graph-level probabilities.",
-    "lab": "Does repair still win on each graph?",
-    "prompt": "Switch the clean baseline, then select a graph to compare its chance of reaching an optimum in 32 shots.",
-    "result": "Clean search wins on all 80 graphs",
-    "body": "With 5% independent readout flips, repair improves on the unassisted sampler. Against the matched control, the gain changes sign. The mean paired difference is −1.33 percentage points, with a 95% bootstrap interval from −1.41 to −1.25.",
+    "lead": "A noisy quantum sample gets a second chance when a classical algorithm repairs it. What happens if a clean sample gets the same search budget?",
+    "finding": "A repair can also improve the score",
+    "method": "Split twelve jobs into two shifts of six. Conflicting jobs should work different shifts. A readout error can move one job to the wrong shift.",
+    "math": "7 jobs · 7 possible moves",
+    "explain": "Moving any job off the crowded shift restores balance. Scoring each possible move gives the algorithm a chance to find a better schedule.",
+    "lab": "Change the comparison",
+    "prompt": "Select a graph and switch the clean circuit from plain sampling to matched search. Watch the gap in success probability over 32 shots.",
+    "result": "Which side of zero?",
+    "body": "A point above zero favors repair. A point below zero favors the clean circuit. Keep the graph seed fixed as you change the baseline.",
     "table": [
       [
-        "Policy",
-        "Mean success in 32 shots"
+        "Clean circuit",
+        "Extra search"
       ],
       [
-        "Clean sampling",
-        "48.31%"
+        "Plain sampling",
+        "None"
       ],
       [
-        "Readout noise and repair",
-        "61.96%"
-      ],
-      [
-        "Clean sampling and matched search",
-        "63.29%"
+        "Matched search",
+        "Same scoring budget as repair"
       ]
     ],
-    "note": "Weighted Max-Bisection on 80 simulated graphs. Each graph contributes equally.",
-    "limit": "The comparison matches objective evaluations. Wall-clock time and device costs may differ. The separate IBM Fez spin-chain replay in the repository does not measure hardware performance on these graph instances.",
+    "limit": "This demo uses simulated graphs. Matching the number of scores computed does not guarantee equal runtime or hardware cost.",
     "related": "qaoa-xy-assessment",
     "film": "second-cut"
   },
@@ -80,38 +65,30 @@
     "title": "After the Click",
     "topic": "Cavity quantum electrodynamics",
     "module": "experiments",
-    "lead": "A detector can make more mistakes on individual spins and still help protect a logical qubit. The difference comes from telling the decoder when the photon arrived.",
-    "finding": "An early click tells the decoder which spin to trust less.",
-    "method": "A photon reflects from a cavity containing one atom. For a chosen time cut the record is early, late or no click. Each outcome changes the estimate of the spin’s phase-error probability.",
-    "detail": "The seven-qubit Steane decoder uses those probabilities to compare errors compatible with its syndrome. At the logical optimum early clicks account for just 4.84% of trials, but their conditional Z error is 21.07%. A late click gives 1.20%.",
-    "math": "P(Z error | early) = 21.07%",
-    "explain": "An early click flags a less reliable spin. The decoder can discount it when several explanations fit the same syndrome.",
-    "lab": "How much is the detector record worth?",
-    "prompt": "Set the time cut, then hide the click labels while keeping the physical phase corrections unchanged.",
-    "result": "The best cut depends on who sees the record",
-    "body": "Optimizing the detector for the logical qubit reduces simulated failure by 15.68% relative to the single-spin setting. Hide the labels from the decoder and the preferred cut reverses.",
+    "lead": "A detector records when a photon arrives. Could that small detail change how a decoder protects a logical qubit?",
+    "finding": "The clock provides a clue",
+    "method": "In a simulated cavity, a photon can arrive early, arrive late or escape detection. Each outcome tells the decoder something about the reliability of one spin.",
+    "math": "Early · Late · No click",
+    "explain": "Move the time threshold to change which clicks count as early. The Steane decoder combines information from seven spins.",
+    "lab": "Hide the timing labels",
+    "prompt": "Choose a time threshold and switch between visible and hidden labels. Watch the logical error while the physical error stays fixed.",
+    "result": "Where do the curves reach their minima?",
+    "body": "Use the two shortcuts to compare thresholds. Would you choose the same detector setting for a single spin and for the encoded qubit?",
     "table": [
       [
-        "Cut κτ",
-        "Spin Z error",
-        "Steane failure",
-        "Labels hidden"
+        "Shortcut",
+        "What it minimizes"
       ],
       [
-        "6.6",
-        "3.808%",
-        "2.272%",
-        "2.546%"
+        "Spin minimum",
+        "Physical phase errors"
       ],
       [
-        "−0.4",
-        "4.080%",
-        "1.915%",
-        "2.885%"
+        "Flagged minimum",
+        "Logical failures with labels"
       ]
     ],
-    "note": "Two points from the 201-setting sweep. The product κτ is a dimensionless time cut.",
-    "limit": "These numbers describe the default simulated cavity and a specific code and decoder. The separate Ramsey calibration example uses synthetic data. A measured device would need its own conditional error estimates.",
+    "limit": "The curves describe one cavity model with independent spins. A device would need its own timing and error calibration.",
     "related": "adaptive-stabilizer-readout",
     "film": "after-the-click"
   },
@@ -120,40 +97,30 @@
     "topic": "Superconducting qubits",
     "module": "experiments",
     "film": "coupler-atlas-preview",
-    "lead": "Would you use a 32 ns or a 96 ns controlled-Z pulse? The answer changes when you can measure frequency drift and recalibrate the local phases.",
-    "finding": "The calibration policy changes the ranking.",
-    "method": "A pulse can implement a clean gate at its design frequency yet accumulate local phase errors as the coupler drifts. Compare both pulses at the same frequency offsets and track how their gate infidelity changes.",
-    "detail": "In the fixed setting the original phase corrections stay in place. The recalibrated comparison adjusts them at each offset. A third trace keeps the original corrections and adds illustrative relaxation and dephasing.",
-    "math": "Mean infidelity = Σᵢ (1 − Fᵢ) / N",
-    "explain": "Each included offset receives the same weight. The full sweep contains 120 offsets spanning ±3 MHz, excluding the three design points.",
-    "lab": "Which pulse tolerates a wider drift window?",
-    "prompt": "Widen the range of possible frequency offsets and switch the phase calibration to compare mean gate infidelity.",
-    "result": "The shorter pulse is less sensitive with phases fixed",
-    "body": "At fixed phases the shorter pulse has a clear edge in the full sweep. Recalibration almost closes that gap and puts the longer pulse slightly ahead.",
+    "lead": "A gate takes 32 ns with one pulse and 96 ns with another. Which would you choose if the coupler frequency could drift?",
+    "finding": "Calibration is part of the decision",
+    "method": "Two pulses target the same controlled Z gate. As the coupler drifts, the phases on the individual qubits can drift too.",
+    "math": "32 ns  ·  96 ns",
+    "explain": "Compare both pulses over the same range of offsets. Lower average gate infidelity means a closer match to the target.",
+    "lab": "Widen the drift window",
+    "prompt": "Start with fixed phases, then recalibrate at each offset. Track the gap between the two pulses.",
+    "result": "Can you make the ranking change?",
+    "body": "Keep the drift window fixed as you switch settings. Read the numbers below the chart because the vertical scale changes.",
     "table": [
       [
-        "Phase policy",
-        "32 ns",
-        "96 ns"
+        "Setting",
+        "Phase corrections"
       ],
       [
-        "Fixed",
-        "0.230%",
-        "0.405%"
+        "Fixed phases",
+        "Original values"
       ],
       [
-        "Recalibrated",
-        "0.158%",
-        "0.154%"
-      ],
-      [
-        "Fixed with noise",
-        "0.368%",
-        "0.754%"
+        "Recalibrate",
+        "Adjusted at each offset"
       ]
     ],
-    "note": "Mean simulated gate infidelity. Lower is better. The public preview provides the precomputed curves.",
-    "limit": "A separate exercise in the full demo uses published residual ZZ measurements on four pairs from a Delft chip. Those measurements do not establish the fidelity of either simulated pulse. The pulse optimizer remains private.",
+    "limit": "The curves come from a simulation that assumes known drift during recalibration. The separate chip exercise uses measured data for a different task.",
     "related": "after-the-click"
   },
   "qegk-vision": {
@@ -206,38 +173,34 @@
     "title": "CRISP Memory",
     "topic": "Machine learning · External memory",
     "module": "structure",
-    "lead": "The sprint review moved from Teams to Zoom. Can a small memory retrieve Zoom as reliably as if it had never seen Teams?",
-    "finding": "Writing a new answer can leave the old one intact.",
-    "method": "Replay the same stream of events three times. In one history the target receives only its final value. In another, the memory subtracts its estimate of the old binding before writing the update. The third simply adds the new binding.",
-    "detail": "Keep the final write time, query, key and 97 candidate answers fixed. This pairs the outcomes by fact and random projection, so a difference in retrieval can be traced back to the history of the write.",
-    "math": "16 facts × 3 seeds = 48 paired queries",
-    "explain": "Each history sees the same 48 queries for each bank size. A different seed changes the random projection of a fact.",
-    "lab": "Which answer survives an update?",
-    "prompt": "Choose a synthetic fact, bank size and seed to replay three histories from the published experiment.",
-    "result": "Subtracting the old binding matters",
-    "body": "At 21 cells, adding a second binding leaves the old value as the answer in 23 of 48 trials. Updating with subtraction reduces that count to two. The difference between an update and a single write is only one correct answer.",
+    "lead": "The sprint review moved from Teams to Zoom. Can a small memory recall the new location as reliably as if it had never stored the old one?",
+    "finding": "One question, three histories",
+    "method": "Ask where the meeting takes place. The memory might have seen only the latest invitation, received an update or kept both invitations.",
+    "math": "Teams → Zoom",
+    "explain": "The correct answer stays the same across all three histories. The old answer is a clue that a previous write still matters.",
+    "lab": "Which answer comes back?",
+    "prompt": "Pick a fact and a seed. Compare the three answers, then change the number of memory cells.",
+    "result": "Can a larger memory keep a stale answer?",
+    "body": "Look for a case where adding a value and updating it produce different answers. Change the seed to see whether that example holds up.",
     "table": [
       [
-        "Bank size",
-        "Write once",
+        "History",
+        "What gets stored"
+      ],
+      [
+        "Once",
+        "Only the final value"
+      ],
+      [
         "Update",
-        "Add only"
+        "A replacement"
       ],
       [
-        "21 cells",
-        "45 / 48",
-        "46 / 48",
-        "24 / 48"
-      ],
-      [
-        "109 cells",
-        "48 / 48",
-        "48 / 48",
-        "26 / 48"
+        "Add",
+        "Both values"
       ]
     ],
-    "note": "Correct final answers in the paired update experiment.",
-    "limit": "These are 16 synthetic facts evaluated with three seeds. Cell count excludes the directory and codebook. The small difference between updating and writing once gives little evidence of a systematic advantage.",
+    "limit": "This replay uses 16 synthetic facts and three random seeds. The cell count excludes the directory and codebook.",
     "related": "qbrl",
     "film": "crisp-memory-preview"
   },
@@ -323,50 +286,30 @@
     "topic": "Machine learning · Expert routing",
     "module": "structure",
     "film": "qbrl-research-preview",
-    "lead": "Two routers can use every expert exactly once and still disagree on every token. What information does a balanced assignment need to get the pairing right?",
-    "finding": "Balance determines capacity. Context determines the pairing.",
-    "method": "Imagine a group of tokens that must each go to a distinct expert. Two assignments can meet the same capacity constraints while preserving different relationships between the tokens.",
-    "detail": "The public research preview describes a distribution over legal assignments. The objective can reward relationships across pairs. The example below makes those relationships visible in a small assignment problem.",
-    "math": "One token per expert · One expert per token",
-    "explain": "Each legal assignment uses every row and column once. A probability mixture of these assignments has the same row and column sums.",
-    "lab": "Can a balanced route still miss the context?",
-    "prompt": "Change which tokens belong together, then switch between local and joint assignment rules.",
-    "result": "Where context matters",
-    "body": "The published preview reports substantially better recovery for contextual routing on tasks designed to require pairwise information. The structure-aware reference remains ahead.",
+    "lead": "Four tokens, four experts. Can a perfectly balanced router still miss the pair that belongs together?",
+    "finding": "A pair of tokens needs special attention",
+    "method": "Each expert can take one token. The two purple tokens need experts 1 and 2 in either order. The other two tokens can use experts 3 and 4.",
+    "math": "4 tokens · 4 experts",
+    "explain": "Follow the colored lines. Check the load on the right, then look at where the purple tokens landed.",
+    "lab": "Choose the pair",
+    "prompt": "Start with the fixed balanced rule. Change the purple pair, then compare all three assignment rules.",
+    "result": "What does a load count miss?",
+    "body": "Try A and B, then A and C. Can the load stay identical while the pair requirement changes from met to missed?",
     "table": [
       [
-        "Controlled comparison",
-        "Approximate recovery"
+        "Check",
+        "Question"
       ],
       [
-        "Token-local routing",
-        "0.25"
+        "Capacity",
+        "One token per expert?"
       ],
       [
-        "Soft balance",
-        "0.25"
-      ],
-      [
-        "Contextual routing",
-        "0.80"
-      ],
-      [
-        "Structure-aware reference",
-        "0.90"
+        "Context",
+        "Purple tokens on 1 and 2?"
       ]
     ],
-    "note": "Rounded values from the public results preview. The interactive example is independent of those experiments.",
-    "limit": "The benchmark generator, full method and seed-level data are private. These controlled tasks cannot establish speed or accuracy on general mixture-of-experts workloads.",
-    "extras": [
-      [
-        "Selected results",
-        "https://github.com/chen-Quantum/qbrl-research-preview/blob/main/RESULTS_PREVIEW.md"
-      ],
-      [
-        "Method overview",
-        "https://github.com/chen-Quantum/qbrl-research-preview/blob/main/METHOD_OVERVIEW.md"
-      ]
-    ],
+    "limit": "The demo uses simple rules written for four tokens. It illustrates the routing problem independently of the research prototype.",
     "related": "crisp-memory-preview"
   },
   "qifm": {
@@ -530,12 +473,6 @@
     ],
     "note": "The pixel comparison is calculated from the released visual preview. It is a separate teaching example.",
     "limit": "A lighting change can produce a large pixel difference without any change in meaning. The original Q-SPF implementation and its evaluation remain private. The example cannot establish semantic accuracy.",
-    "extras": [
-      [
-        "Public visual sample",
-        "https://github.com/chen-Quantum/visual-sequence-teaser/blob/main/media/demo1.mp4"
-      ]
-    ],
     "related": "qtcl-video-teaser"
   },
   "qmeasure-flow": {
@@ -543,42 +480,30 @@
     "topic": "Quantum machine learning · QMF",
     "module": "learning",
     "film": "measurement-learning-teaser",
-    "lead": "When measurements are scarce, which observable should get the next copy of a quantum state? The answer depends on what is already known about the state.",
-    "finding": "A measurement budget has to be divided.",
-    "method": "The QMF prototype studies adaptive feature acquisition with noncommuting observables. To see the allocation problem on its own, consider 100 identically prepared qubits and estimate the X and Z expectations on separate copies.",
-    "detail": "The outcomes are +1 or −1. An axis with a nearly certain outcome needs fewer independent observations to estimate its mean to a given precision. Explore how the best split changes as the state rotates.",
-    "math": "Var(mean) = (1 − μ²) / n",
-    "explain": "A binary outcome with values ±1 has second moment one. Subtracting its squared mean μ² gives the variance. Averaging n independent copies divides this by n.",
-    "lab": "How should a fixed shot budget be split?",
-    "prompt": "Allocate independent copies between two measurement axes and compare the expected errors.",
-    "result": "A symmetric state favors an even split",
-    "body": "When the two measurement variances are equal and the errors receive equal weight, splitting the copies equally minimizes their total variance. When one axis is nearly deterministic, the other can benefit from a larger share.",
+    "lead": "You have 100 copies of a qubit and two quantities to estimate. How many copies would you spend on each measurement?",
+    "finding": "Each copy buys one measurement",
+    "method": "Measure X on one group and Z on the other. If one axis gives nearly predictable outcomes, the other may deserve more of the budget.",
+    "math": "X copies + Z copies = 100",
+    "explain": "Each colored square represents one copy. The curve traces the total mean squared error across possible splits.",
+    "lab": "Choose your split",
+    "prompt": "Start with 50 copies for X. Rotate the state, then move the allocation slider to bring your marker close to the minimum.",
+    "result": "Where does an even split work?",
+    "body": "Keep your allocation fixed and compare two angles. How far does the minimum move when the state tilts toward the Z axis?",
     "table": [
       [
-        "State in the XZ plane",
-        "Allocation for this example"
+        "Bloch angle",
+        "State direction"
       ],
       [
-        "Near the Z axis",
-        "More copies for X"
+        "45°",
+        "Halfway between X and Z"
       ],
       [
-        "Halfway between X and Z",
-        "50 copies on each axis"
-      ],
-      [
-        "Near the X axis",
-        "More copies for Z"
+        "10°",
+        "Close to Z"
       ]
     ],
-    "note": "The viewer requires at least one copy for each mean. It can use the true angle to compute a reference optimum.",
-    "limit": "The public film shows selected frames from the prototype. The allocation exercise is a separate textbook calculation. A real adaptive policy has to learn from outcomes without access to the true state. The research implementation and benchmark remain private.",
-    "extras": [
-      [
-        "Public visual sample",
-        "https://github.com/chen-Quantum/measurement-learning-teaser/blob/main/media/demo1.mp4"
-      ]
-    ],
+    "limit": "This teaching example uses the true state angle to calculate a reference minimum. A real adaptive policy has to learn from measurement outcomes.",
     "related": "adaptive-stabilizer-readout"
   }
 }

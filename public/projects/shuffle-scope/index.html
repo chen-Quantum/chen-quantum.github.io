@@ -3,66 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShuffleScope | Training order and learning dynamics · Chen Gadi</title>
-<meta name="description" content="Compare order sampling on three pretrained Transformers with LoRA and explore every shuffle of six training batches.">
+<title>ShuffleScope | An interactive preview of batch order effects · Chen Gadi</title>
+<meta name="description" content="Swap the batches, compare 720 training paths and explore LoRA fine-tuning on three pretrained Transformers.">
 <link rel="canonical" href="https://chengadi.science/projects/shuffle-scope/">
 <meta property="og:title" content="ShuffleScope · Chen Gadi">
 <meta property="og:image" content="https://chengadi.science/projects/shuffle-scope/poster.jpg">
 <link rel="stylesheet" href="style.css">
-<script defer src="data.js"></script><script defer src="summary.js"></script><script defer src="lab.js"></script>
-<script defer src="transfer.js"></script><script defer src="bench.js"></script>
+<script defer src="data.js"></script>
+<script defer src="lab.js"></script>
+<script defer src="transfer.js"></script>
+<script defer src="bench.js"></script>
 </head>
 <body>
-<header><nav class="wrap"><a class="brand" href="https://chengadi.science/">← &nbsp; Chen Gadi</a>
-<div><a href="#lora">LoRA</a><a href="#lab">Lab</a><a href="paper.pdf">Paper →</a><a href="https://github.com/chen-Quantum/shuffle-scope">Code →</a></div></nav></header>
+<header><nav class="wrap" aria-label="Project">
+<a class="brand" href="https://chengadi.science/">← &nbsp; Chen Gadi</a>
+<div><a href="#lab">Lab</a><a href="#lora">LoRA</a><a href="#film">Film</a><a href="https://github.com/chen-Quantum/shuffle-scope">Code ↗</a></div>
+</nav></header>
 <main>
 <section class="hero wrap">
-<div><div class="eyebrow"><span class="pulse"></span> Learning dynamics &nbsp; / &nbsp; Transformers</div>
+<div><div class="eyebrow"><span class="pulse"></span> Learning dynamics &nbsp; / &nbsp; Interactive preview</div>
 <h1>Shuffle<span>Scope</span></h1>
-<p class="lead">Same batches, different order.<br>How precise is the average?</p>
-<p>Test how batch order affects LoRA fine-tuning on three pretrained Transformers. For a closer look, follow every one of the 720 paths of a six-step digit classifier.</p>
-<div class="buttons"><a class="primary" href="#lora">LoRA results ↓</a><a href="#lab">Try a shuffle</a><a href="paper.pdf">Read paper →</a><a href="#film">▷ 42s</a></div>
+<p class="lead">Same six batches.<br>720 ways to train.</p>
+<p>A digit classifier starts from the same checkpoint each time. One path follows the batches forward. The other runs them in reverse. Where will they finish?</p>
+<div class="buttons"><a class="primary" href="#lab" id="tryPair">Try this pair ↓</a><a href="#lora">Explore LoRA</a><a href="#film">▷ 42s film</a></div>
 </div>
 <figure id="heroChart">
 <div class="caption"><span>Held-out log loss</span><button id="play" type="button" aria-label="Pause trajectory animation">Pause</button></div>
-<canvas id="path" width="1140" height="760" aria-label="Loss paths over six training steps for every ordering, with a schedule and its reversal highlighted."></canvas>
-<figcaption><span class="mint" id="seq">ABCDEF</span><span class="orange" id="inv">FEDCBA</span><span>Digits · MLP · η = 0.8</span></figcaption>
+<canvas id="path" width="1140" height="760" role="img" aria-label="All 720 measured loss paths over six training steps, highlighting one batch order and its reverse."></canvas>
+<figcaption><span class="mint" id="seq">ABCDEF</span><span class="orange" id="inv">FEDCBA</span><span>Digits · MLP · SGD 0.8</span></figcaption>
 </figure>
 </section>
-<div class="paper">
-<section id="lora" class="wrap block">
-<div class="eyebrow">01 &nbsp; / &nbsp; Pretrained models</div>
-<div><h2>How precise are twelve fine-tuning runs?</h2>
-<p>Each run starts from the same adapted Transformer and sees the same twelve minibatches in a different order. Compare ways of picking those orders. The target is the mean test loss across all 479,001,600 possible orders.</p>
-<div class="bench">
-<div class="choose"><label>Model and task<select id="taskset"><option value="all">All nine settings</option></select></label>
-<label>AdamW at restart<select id="memory"><option value="warm">Keep optimizer state</option><option value="reset">Reset moments and step</option></select></label></div>
-<div class="ruler"><span>Variance at equal cost</span><span>Lower is better</span></div>
-<div id="measures" role="group" aria-label="Measured costs and 95 percent seed intervals"></div>
-<div class="ruler"><span>0</span><span>Dashed line = 1</span><span id="scale"></span></div>
-<div class="finding" aria-live="polite"><span id="delta"></span><span id="estimate"></span></div>
-<p id="message"></p>
-</div>
-<p class="note">Each dot is a mean variance ratio relative to independent shuffles. Lines show 95% bootstrap intervals across 12 paired seeds. Orange marks the comparison chosen in advance. A smaller number means greater precision for a mean. It says nothing about whether one training order makes the model more accurate.</p>
-<details><summary>Which methods were compared?</summary>
-<p>Williams balances adjacent batches as well as their positions. Howell avoids repeating pairs in reflected slots. The primary mixture picks one entire Howell group with probability 8/9, otherwise Williams. It is evaluated from their measured variances. Random mirror uses a two-list construction with randomized orientations. The spherical method ranks orthogonal directions and includes their reverses. Reversal pairs and independent shuffles use estimates from the same recorded groups.</p>
-<p>The main study updates a rank-4 LoRA adapter on the last feed-forward projection, keeping the readout fixed. The warm condition retains the optimizer's moments and step counter. Resetting both changes the next update even though every starting weight is identical.</p></details>
-<details><summary>What if every attention layer adapts?</summary>
-<p>In a separate run, BERT-Tiny learned query and value adapters in both layers alongside its classifier. Across SST-2 and SUBJ the mixture scored 0.235 against 0.367 for Williams. Random mirror did better at 0.200. On SST-2 the mean loss exceeded the uniform predictor's loss, a reminder that a precise measurement can describe a weak classifier.</p>
-<p><a href="https://github.com/chen-Quantum/shuffle-scope/blob/main/docs/attention.md">Inspect the independent replay checks →</a></p></details>
-<p class="resources"><a href="https://github.com/chen-Quantum/shuffle-scope/blob/2a300fb121c1b401006c5dbd156c39b07c24cb2b/docs/transformer-plan.md">Experiment plan →</a> <a href="https://github.com/chen-Quantum/shuffle-scope/blob/main/results/lora.csv">Seed-level data →</a></p>
-</div>
-</section>
-<section class="wrap intro block">
-<div class="eyebrow">02 &nbsp; / &nbsp; The experiment</div>
-<div><h2>A shuffle has more than one moving part.</h2>
-<p>Place the batches around a circle. A rotation moves the starting point and changes every absolute position. A reversal reads the whole sequence backwards. Swapping two batches can change which batches are neighbors.</p>
-<p>Now average the loss over every rotation and its reverse. Each batch visits every position equally often. Every pair appears in both orders equally often. If two circles still have different averages, <strong>no sum of slot effects and pairwise preferences can explain the entire result.</strong></p></div>
-</section>
+<noscript><p class="wrap">Enable JavaScript to use the controls or <a href="#film">watch the short film</a>.</p></noscript>
+<div class="light">
 <section class="wrap experiment" id="lab">
-<div class="eyebrow">03 &nbsp; / &nbsp; Interactive lab</div>
-<h2>Choose an order. Read the actual loss.</h2>
-<p>Explore a complete table of training runs, one checkpoint per setting. Select two letters to swap them. All 720 orders are available in every setting.</p>
+<div class="eyebrow">01 &nbsp; / &nbsp; Six batches</div>
+<h2>Can you land in the top ten?</h2>
+<p>Pick two letters to swap their batches. Each move looks up the held-out loss from an actual run. The lowest loss in this setting ranks first.</p>
 <div class="console">
 <div class="selectors">
 <label>Dataset<select id="ds"><option value="digits">Digits</option><option value="wine">Wine</option><option value="moons">Two moons</option></select></label>
@@ -70,53 +46,58 @@
 <label>Optimizer / step size<select id="opt"><option value="sgd-0.02">SGD · 0.02</option><option value="sgd-0.2">SGD · 0.20</option><option value="sgd-0.8" selected>SGD · 0.80</option><option value="momentum-0.2">Momentum · 0.20</option><option value="adam-0.01">Adam · 0.01</option></select></label>
 </div>
 <div class="work">
-<div class="control"><div class="eyebrow">Training order &nbsp; →</div>
+<div class="control"><div class="eyebrow">Batch order</div>
 <div id="chips"></div>
 <div class="buttons"><button id="rotate">Rotate</button><button id="reverse">Reverse</button><button id="shuffle">Shuffle</button></div>
 <div class="losses" aria-live="polite"><div>Current loss<strong class="mint" id="loss"></strong></div><div>Reversed loss<strong class="orange" id="back"></strong></div></div>
-<div class="caption"><span>Mean of these 12 orders</span><b id="local"></b></div>
-<div class="caption"><span>Mean of all 720 orders</span><b id="global"></b></div>
-<button id="reset">Reset experiment ↺</button>
+<div class="caption"><span>Mean of the 12 shown</span><b id="local"></b></div>
+<div class="caption"><span>Mean of all 720</span><b id="global"></b></div>
+<button id="reset">Reset ↺</button>
 </div>
-<div class="plot"><div class="caption"><span>Six cuts × two directions</span><span>Loss →</span></div>
+<div class="plot"><div class="caption"><span>Rotations and reversals</span><span>Loss →</span></div>
 <div id="cuts"></div><div class="caption"><span id="lo"></span><span id="hi"></span></div>
-<small>Lines join a schedule <span class="mint">●</span> to its reverse <span class="orange">●</span>. The scale covers all 720 orders. Select a row to make it the starting order.</small></div>
+<small>Each line connects an <span class="mint">order</span> to its <span class="orange">reverse</span>. Pick any row to start there.</small></div>
 </div>
 <div class="spectrum">
-<div><span class="eyebrow">Order variance</span><div id="bar"></div><div id="key"></div></div>
-<div><strong id="miss"></strong><p>of variance escapes even the best additive pairwise score fitted on all orders.</p></div>
-</div>
-</div>
-<p class="note">Seed 11 · Every run starts with fresh optimizer buffers. The loss is mean cross-entropy on held-out examples. Lower is better. The live display reads saved outputs from real runs. The plots above it always show the original Digits experiment.</p>
-<details><summary>How the four variance components work</summary><p>Start with centered loss z. Split it into the average and half-difference of a schedule and its reversal. These are the even and odd parts. Average each part over the six rotations to get the circle terms C+ and C−. The remaining variation across cuts gives S+ and S−. The four squared components average to the total variance because the projections are orthogonal.</p>
-<p>C+ gives a lower bound on the residual variance of a combined position and pair model. A zero bound can still hide higher-order effects. The paper derives exact residuals for the two model classes and their sum.</p></details>
+<div class="caption"><span>Your rank</span><strong class="mint" id="rankNow" aria-live="polite"></strong></div>
+<div class="caption"><span>Reverse</span><strong class="orange" id="rankBack"></strong></div>
+<div class="caption"><span>Best so far</span><button id="restore" type="button" title="Restore your best order"></button></div>
+</div></div>
+<p class="note">All 720 orders share one checkpoint per setting. Your best rank resets when you switch settings. A better rank here may not carry over to new examples.</p>
 </section>
-<section id="results" class="wrap block">
-<div class="eyebrow">04 &nbsp; / &nbsp; Evidence</div>
-<div><h2>Where pairwise predictions break down.</h2>
-<p>Fit the strongest linear combination of “A before B” comparisons on the entire population of 720 orders. What fraction of the final loss variance does it miss?</p>
-<div class="bars" id="residuals"></div>
-<p class="note">Mean unexplained variance share over 108 conditions per setting. Each combines three datasets, three models and 12 seeds. This is a best possible fit on the same orders, so a predictor built before training may do worse.</p>
-<p>With small SGD steps, reversing a schedule nearly cancels its deviation from the mean. A larger step can expose effects that survive reversal. In 33 of the 540 conditions, reversal pairing increased the variance of the average compared with two independent runs.</p>
-</div></section>
+<section class="wrap block" id="lora">
+<div class="eyebrow">02 &nbsp; / &nbsp; Transformers</div>
+<div><h2>What if you only have twelve runs?</h2>
+<p>Twelve batches give you 479,001,600 possible orders. Try estimating their average loss with a budget of twelve runs. Choose a pretrained model, then see what changes when you reset the optimizer.</p>
+<div class="bench">
+<div class="choose"><label>Model and task<select id="taskset"></select></label>
+<label>AdamW at restart<select id="memory"><option value="warm">Keep optimizer state</option><option value="reset">Reset moments and step</option></select></label></div>
+<div class="ruler"><span>Sampling strategy</span><span>Relative variance ↓</span></div>
+<div id="measures" role="group" aria-label="Variance ratios with 95 percent bootstrap intervals" aria-live="polite"></div>
+<div class="ruler"><span>0</span><span>Independent = 1</span><span id="scale"></span></div>
+<p id="message">Dots to the left of the dashed line indicate a more precise average than independent shuffles. The lines show 95% bootstrap intervals across 12 seeds.</p>
 </div>
-<section class="wrap block design"><div class="eyebrow">05 &nbsp; / &nbsp; Sampling design</div>
-<div><h2>Six runs, several ways to balance them.</h2>
-<p>Spend the same six runs on different arrangements. Track a letter across the rows. Every batch appears once in each slot and each row comes with its reverse. The designs differ in which neighbors they preserve.</p>
+<p class="note">These short runs update a rank-4 LoRA adapter on the last feed-forward projection. The chart measures the precision of the average. A lower value does not imply higher accuracy.</p>
+</div>
+</section></div>
+<section class="wrap block design" id="design">
+<div class="eyebrow">03 &nbsp; / &nbsp; Batch positions</div>
+<div><h2>Follow a single batch.</h2>
+<p>Pick a letter and change the sampling strategy. Each row is one run. What changes about the batches on either side of your letter?</p>
 <div class="buttons" id="methods"><button data-method="circle">Even rotations</button><button data-method="mirror" aria-pressed="true">Random mirror</button><button data-method="classic">Williams</button></div>
 <div id="matrix"></div><div class="caption"><span id="hint"></span><button id="draw">New draw ↻</button></div>
-<p id="methodInfo"></p></div>
+<p id="methodInfo" aria-live="polite"></p></div>
 </section>
-<div class="paper"><section class="wrap block"><div class="eyebrow">06 &nbsp; / &nbsp; Validation</div>
-<div><h2>Does balancing save runs?</h2>
-<p>Compare the variance of the estimated mean loss at equal evaluation cost. A value of 1 equals independent shuffling. Smaller values give more precise estimates at the same cost.</p>
-<div id="comparison"></div><p id="interpret"></p>
-<p class="note">Each column averages 144 matched conditions using 128 independent groups per design per condition. Normalized costs are estimates. Keeping the number of calls fixed measures sampling precision, not an improvement in a single model’s accuracy.</p>
-<p><a href="paper.pdf">Read the proofs, uncertainty estimates and failure cases →</a></p>
-</div></section></div>
-<section class="wrap block film" id="film"><div class="eyebrow">07 &nbsp; / &nbsp; Film</div><div><h2>The experiment in 42 seconds.</h2>
+<section class="wrap block film" id="film">
+<div class="eyebrow">04 &nbsp; / &nbsp; Silent film</div>
+<div><h2>Six batches in 42 seconds.</h2>
 <video controls preload="none" playsinline poster="poster.jpg" aria-label="Silent illustrated explanation of the digit classifier experiment, using on-screen text"><source src="film.mp4" type="video/mp4"></video>
-<details><summary>Text version of the silent film</summary><p>One digit classifier starts at the same checkpoint for each of the 720 schedules. Rotating six batches and reversing each gives twelve schedules. The correlation of original and reversed log loss is −0.9998 at step size 0.02 and −0.7358 at 0.8. At 0.8 the means of the 60 circles retain 0.91% of the total order variance. Any additive position and pair score would predict the same mean for every circle.</p></details>
+<details><summary>Read the film in words</summary>
+<p>Rotate six batches, then reverse each order. The twelve paths share a starting checkpoint. At a small learning rate, reversing the order almost cancels the change in loss. At a larger rate, the two paths can finish on the same side of the average.</p>
+<p>Grouping all 720 orders this way leaves 60 groups. Their mean losses still vary slightly.</p></details>
 </div></section>
-<footer class="wrap"><div><strong>ShuffleScope</strong><p>Chen Gadi · Research manuscript · 2026</p></div><div class="buttons"><a href="paper.pdf">PDF →</a><a href="overleaf.zip">LaTeX ↓</a><a href="https://github.com/chen-Quantum/shuffle-scope/tree/main/results">Data →</a><a href="https://github.com/chen-Quantum/shuffle-scope">GitHub →</a></div></footer>
-</main></body></html>
+</main>
+<footer class="wrap"><div><strong>ShuffleScope</strong><p>Chen Gadi · Interactive preview</p></div>
+<div class="buttons"><a href="#lab">Back to the lab ↑</a><a href="https://github.com/chen-Quantum/shuffle-scope">GitHub ↗</a></div>
+</footer>
+</body></html>
