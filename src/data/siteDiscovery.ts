@@ -1,4 +1,4 @@
-import studies from "./studies.json";
+import { hasProjectPage } from "./projectOrder";
 import { readingPicks } from "./reading";
 import { getCollection } from "astro:content";
 import { engineeringTutorials } from "./academicYear2026";
@@ -58,7 +58,7 @@ export async function getSiteSearchEntries(): Promise<SiteSearchEntry[]> {
     { title: "Recommended reading", url: "/reading", description: "Research papers, interviews and essays on physics and machine learning.", category: "Academic", keywords: "reading articles recommendations קריאה" },
     { title: "Community events", url: "/quantum-community/events", description: "Upcoming announcements and the archive of quantum community meetings.", category: "Community", keywords: "events calendar אירועים כנסים" },
     { title: "Community gallery", url: "/quantum-community/gallery", description: "Posters and moments from the quantum community event archive.", category: "Community" },
-    { title: "Chen Gadi · Home", url: "/", description: "Physics, teaching, and quantum community at Tel Aviv University.", category: "Academic", keywords: "חן גדי" },
+    { title: "Chen Gadi · Home", url: "/", description: "AI and learning dynamics, quantum computing and error correction, and teaching at Tel Aviv University.", category: "Academic", keywords: "חן גדי" },
   ];
   const [projects, events, courses] = await Promise.all([
     getCollection("projects", ({ data }) => !data.draft),
@@ -99,7 +99,7 @@ export async function getSiteSearchEntries(): Promise<SiteSearchEntry[]> {
       keywords: [session.titleHe, ...session.topics, "calculus hedva חדוא"].join(" "),
     })),
     ...projects.map(({ id, data }) => ({
-      title: data.title, url: Object.hasOwn(studies, id) ? "/projects/" + id + "/" : "/projects#project-" + id,
+      title: data.title, url: hasProjectPage(id) ? "/projects/" + id + "/" : "/projects#project-" + id,
       description: data.description, category: "Projects",
       keywords: [...data.tech, data.status || "", data.repoLabel || "", data.repoNote || ""].join(" "),
     })),

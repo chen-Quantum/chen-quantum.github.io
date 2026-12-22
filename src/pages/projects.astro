@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import studies from "../data/studies.json";
-import { projectRank } from "../data/projectOrder";
+import { hasProjectPage, projectRank } from "../data/projectOrder";
 
 const projects = await getCollection("projects", ({ data }) => !data.draft);
 projects.sort((a, b) => projectRank(a.id) - projectRank(b.id)
@@ -24,13 +24,13 @@ const filters = [
 ];
 ---
 
-<Layout title="Projects" description="Explore Chen Gadi’s standalone projects, research prototypes, public previews, code, and educational tools.">
+<Layout title="Projects" description="Explore Chen Gadi’s learning dynamics experiments, quantum simulations, code, and research notes.">
   <section class="page-intro">
     <div class="mx-auto max-w-6xl px-6">
       <div><p class="edition-label">Research and simulations</p>
       <h1>Projects</h1></div>
       <p>
-        Follow a quantum measurement, change a detector setting or test a classifier. Each project pairs a short film with an interactive experiment.
+        Reorder training batches, follow a quantum measurement or test a classifier. Each project pairs a short film with an interactive experiment.
       </p>
     </div>
   </section>
@@ -68,9 +68,9 @@ const filters = [
                 data-project-entry data-project-availability={availability(project)}
                 data-project-search={[project.data.title, project.data.description, project.data.status, getStudy(project.id)?.lead, ...project.data.tech].join(" ").toLocaleLowerCase("en")}
                 aria-labelledby={`project-title-${project.id}`}>
-                {getStudy(project.id) ? (
+                {hasProjectPage(project.id) ? (
                   <a class="project-media project-film" href={`/projects/${project.id}/`} aria-label={`Watch the film and explore ${project.data.title}`}>
-                    <img src={`/studies/films/${getStudy(project.id).film}.webp`} alt="" width="960" height="540" loading={index<2?"eager":"lazy"} decoding="async"/>
+                    <img src={getStudy(project.id) ? `/studies/films/${getStudy(project.id).film}.webp` : project.data.thumbnail} alt="" width="960" height="540" loading={index<2?"eager":"lazy"} decoding="async"/>
                     <span><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8 3 15Z"/></svg> Film &amp; interactive</span>
                   </a>
                 ) : project.data.thumbnail && (
@@ -84,7 +84,7 @@ const filters = [
                     <span class="project-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     {project.data.status && <span class="project-status">{project.data.status}</span>}
                   </div>
-                  <h2 id={`project-title-${project.id}`}><a href={getStudy(project.id) ? `/projects/${project.id}/` : `#project-${project.id}`}>{getStudy(project.id)?.title ?? project.data.title}</a></h2>
+                  <h2 id={`project-title-${project.id}`}><a href={hasProjectPage(project.id) ? `/projects/${project.id}/` : `#project-${project.id}`}>{getStudy(project.id)?.title ?? project.data.title}</a></h2>
                   <p class="project-description">{getStudy(project.id)?.lead ?? project.data.description}</p>
                   {project.data.tech.length > 0 && (
                     <ul class="project-topics" aria-label="Project topics and tools">
@@ -92,7 +92,7 @@ const filters = [
                     </ul>
                   )}
                   <div class="project-resources">
-                    {getStudy(project.id) && <a class="project-resource project-page" href={`/projects/${project.id}/`}>Explore project <span aria-hidden="true">→</span></a>}
+                    {hasProjectPage(project.id) && <a class="project-resource project-page" href={`/projects/${project.id}/`}>Explore project <span aria-hidden="true">→</span></a>}
                     {project.data.github ? (
                       <a href={project.data.github} target="_blank" rel="noopener noreferrer" class="project-resource"
                         aria-label={`${project.data.repoLabel ?? "View on GitHub"}: ${project.data.title} (opens in a new tab)`}>
