@@ -20,6 +20,23 @@ export interface ReadingPick {
 export const readingEdition = "December 2026";
 export const readingPicks: ReadingPick[] = [
   {
+    title: "Laser intracavity absorption magnetometry for optical quantum sensing",
+    authors: "J. M. Wollenberg, F. Perona, A. Palaci, H. Wenzel, H. Christopher, A. Knigge, W. Knolle, J. M. Bopp and T. Schröder",
+    anchor: "diamond-magnetometry",
+    url: "https://www.nature.com/articles/s41467-026-80051-4",
+    openUrl: "https://www.nature.com/articles/s41467-026-80051-4.pdf",
+    date: "2026-12-17",
+    category: "Quantum sensing",
+    publisher: "Nature Communications",
+    topic: "physics",
+    format: "Research paper",
+    art: "light",
+    featured: true,
+    summary:
+      "The team placed a diamond with nitrogen-vacancy centers inside a laser cavity. At the lasing threshold, magnetic sensitivity improved by a factor of 180 compared with a single pass through the diamond.",
+    why: "Compare Figures 2d and 3c. Why does spin contrast peak at threshold while the sensor detects the weakest fields at 1.18 times the threshold current?",
+  },
+  {
     title: "Fault-tolerant single-shot quantum error correction under general local circuit noise",
     authors: "Yuanchen Zhao, Zhengyi Han and Zi-Wen Liu",
     anchor: "single-shot-circuit-noise",
