@@ -16,14 +16,14 @@ The checked-in MP4s are ready for the static build. Rendering is an offline step
 
 | Directory | Command | Contents |
 |---|---|---|
-| experiments | `python3 render.py` | Stabilizer readout, Second Cut, After the Click and Coupler Atlas. The header lists public files for checking the animations. |
+| experiments | `python3 render.py` | After the Click and Coupler Atlas. The header lists public files for checking the animations. |
 | learning | `python3 render.py` | QEGK, QIFM, QWO and two public video previews. Supply the seven source clips in `originals/`. |
-| structure | `python3 films.py` | XY-QAOA, QBRL, electrostatics, CRISP and visual sequences. Supply the released visual sequence in `assets/sequence_source.mp4`. |
+| structure | `python3 films.py` | XY-QAOA, QBRL, electrostatics and visual sequences. Supply the released visual sequence in `assets/sequence_source.mp4`. |
 
 Review the files before copying the three outputs for each film to the public folder. Keep temporary render frames and local inputs out of the build. Font and codec versions may change the encoded bytes.
 
 ## Data and interpretation
 
-The five-qubit page uses the two policy trees returned by `replay.compile_recovery` for the 19% release of [adaptive-stabilizer-readout](https://github.com/chen-Quantum/adaptive-stabilizer-readout). The browser independently evaluates the parity constraints on each click. Its calibration chart takes the full, fixed, recalibrated and frozen values from `results/replay.csv`.
+The interactive previews use fictional examples and dedicated short films. Keep research data, papers and private implementations separate from these demos.
 
 The other modules document their source tables or model equations alongside the implementation. The QTCL wipe uses public demo 1. The visual sequence viewer uses a six-by-six WebP atlas of the 36 source frames. Regenerate it with `ffmpeg -i assets/sequence_source.mp4 -vf tile=6x6 -frames:v 1 -quality 94 sequence.webp`. The pixel differences use the decoded source, before atlas compression.

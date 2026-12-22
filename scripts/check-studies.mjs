@@ -37,15 +37,14 @@ const previewIds = ["shuffle-scope", "adaptive-stabilizer-readout", "crisp-memor
   "second-cut", "qbrl", "qmeasure-flow", "coupler-atlas", "after-the-click"];
 for (const id of previewIds) {
   const html = text("dist/projects/"+id+"/index.html");
-  assert(!/href\s*=\s*["'][^"']*\.(pdf|tex|zip)(?:[?#][^"']*)?["']/i.test(html),
+  assert(!/href\s*=\s*["'][^"']*\.(pdf|tex|zip|csv|npz|py|ipynb)(?:[?#][^"']*)?["']/i.test(html),
     "Unexpected document link in preview "+id);
 }
 for (const folder of ["projects", "studies", "second-cut"]) {
   const paths = readdirSync(new URL("../dist/"+folder+"/",import.meta.url), {recursive: true});
   for (const path of paths) {
-    if (folder === "second-cut" && path === "Second_Cut_Code.zip") continue; // verified by sync-projects.py
     if (folder === "studies" && !previewIds.some(id => path.toLowerCase().includes(id))) continue;
-    assert(!/\.(pdf|tex|zip)$/i.test(path), "Unexpected preview asset "+path);
+    assert(!/\.(pdf|tex|zip|csv|npz|py|ipynb)$/i.test(path), "Unexpected preview asset "+path);
   }
 }
 console.log("Verified demo pages and checked for manuscript links and downloads.");

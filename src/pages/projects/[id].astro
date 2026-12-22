@@ -23,7 +23,6 @@ const transcript = readFileSync("public"+media+".vtt","utf8").trim().split(/\r?\
   const [h,m,s] = times.split(" ")[0].split(":").map(Number);
   return { time: 3600*h+60*m+s, stamp:times.slice(3,8), line:lines.join(" ") };
 });
-const isQEC = id === "adaptive-stabilizer-readout";
 const preview = /preview/i.test(data.status ?? "");
 const guide = !preview && data.docs.find(d => d.label === "Guide PDF");
 const resources = [
@@ -100,7 +99,7 @@ const cite = preview ? null : "@misc{gadi_" + id.replaceAll("-","_") + ",\n  aut
         <div>
           <p>{page.body}</p>
           {preview
-            ? !isQEC && <p><a class="s-inline" href="#lab">Back to the controls ↑</a></p>
+            ? <p><a class="s-inline" href="#lab">Back to the controls ↑</a></p>
             : <><h3>Scope</h3><p>{page.limit}</p></>}
         </div>
         <figure class="s-evidence"><div class="s-scroll">
@@ -110,7 +109,6 @@ const cite = preview ? null : "@misc{gadi_" + id.replaceAll("-","_") + ",\n  aut
           </table>
         </div>{page.note && <figcaption>{page.note}</figcaption>}</figure>
       </div>
-      {isQEC && <div class="s-lab" data-calibration></div>}
     </section>
     <div class="s-wrap s-section s-grid s-line">
       <section id="resources">

@@ -1,10 +1,10 @@
 ---
 title: "ShuffleScope"
-description: "Swap two of six batches and watch the loss change. Then explore a separate LoRA experiment with twelve batches and three pretrained Transformers."
+description: "Same batches, different order. Swap two targets and follow the paths in this illustration of a question about Transformer fine-tuning."
 date: 2026-12-22
 status: "Research preview"
-thumbnail: "/studies/shuffle-scope.svg"
-tech: ["Transformers", "LoRA", "Batch order", "Optimization"]
+thumbnail: "/projects/shuffle-scope/poster.jpg"
+tech: ["Transformers", "LoRA", "Batch order"]
 live: "https://chengadi.science/projects/shuffle-scope/#lora"
 featured: true
 docs:

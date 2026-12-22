@@ -1,139 +1,118 @@
-'use strict';
-const $=id=>document.getElementById(id);
-const rev=s=>[...s].reverse().join('');
-const rot=(s,i)=>s.slice(i)+s.slice(0,i);
-const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-const perms=s=>s.length?[...s].flatMap(c=>perms(s.replace(c,'')).map(p=>c+p)):[''];
-const orders=perms('ABCDEF'), rank=new Map(orders.map((s,i)=>[s,i]));
-let seq='ABCDEF', pivot=null, best=null;
-function shuffle(s){
-  const a=[...s];
-  for(let i=a.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
-  }
-  return a.join('');
-}
-function show(){
-  const d=runs[[$('ds').value,$('net').value,$('opt').value].join('-')];
-  const f=s=>d.loss[rank.get(s)];
-  const lo=Math.min(...d.loss), hi=Math.max(...d.loss);
-  const at=x=>100*(x-lo)/(hi-lo);
-  const fmt=x=>x.toFixed(hi-lo<.0002?8:6);
-  const positions=[...seq].map((_,i)=>rot(seq,i));
-  $('loss').textContent=fmt(f(seq)); $('back').textContent=fmt(f(rev(seq)));
-  $('lo').textContent=fmt(lo); $('hi').textContent=fmt(hi);
-  $('local').textContent=fmt(mean(positions.flatMap(p=>[f(p),f(rev(p))])));
-  $('global').textContent=fmt(mean(d.loss));
-  $('chips').innerHTML=[...seq].map((c,i)=>'<button data-i="'+i+'" aria-label="Batch '+c+', position '+(i+1)+'" aria-pressed="'+(i===pivot)+'">'+c+'</button>').join('');
-  $('cuts').innerHTML=positions.map((p,i)=>{
-    const a=at(f(p)),b=at(f(rev(p))),label=p+' '+fmt(f(p))+' / '+rev(p)+' '+fmt(f(rev(p)));
-    return '<button data-i="'+i+'" title="'+label+'" aria-label="'+label+'"><span>'+p+'</span><span class="track"><i style="left:'+Math.min(a,b)+'%;width:'+Math.abs(b-a)+'%"></i><b style="left:'+a+'%"></b><b style="left:'+b+'%"></b></span><span>'+rev(p)+'</span></button>';
-  }).join('');
-  const place = order=>1+d.loss.filter(x=>x<f(order)).length;
-  if(!best || f(seq)<f(best)) best=seq;
-  $('rankNow').textContent=place(seq)+' / '+orders.length;
-  $('rankBack').textContent=place(rev(seq))+' / '+orders.length;
-  $('restore').textContent=best+' · #'+place(best);
-  $('restore').setAttribute('aria-label','Restore '+best+', rank '+place(best));
-}
-function change(s){seq=s;pivot=null;show()}
-$('chips').onclick=e=>{
-  if(!e.target.matches('button'))return;
-  const i=+e.target.dataset.i;
-  if(pivot===null){pivot=i;show()}else{
-    const a=[...seq];[a[pivot],a[i]]=[a[i],a[pivot]];change(a.join(''));
-  }
-  $('chips').children[i].focus({preventScroll:true});
-};
-$('cuts').onclick=e=>{
-  const b=e.target.closest('button');
-  if(b){change(rot(seq,+b.dataset.i));$('cuts').children[0].focus({preventScroll:true})}
-};
-$('rotate').onclick=()=>change(rot(seq,1));
-$('reverse').onclick=()=>change(rev(seq));
-$('shuffle').onclick=()=>change(shuffle(seq));
-$('restore').onclick=()=>change(best);
-function reset(order){
-  $('ds').value='digits';$('net').value='mlp';$('opt').value='sgd-0.8';
-  best=null;change(order);
-}
-$('reset').onclick=()=>reset('ABCDEF');
-$('tryPair').onclick=()=>reset($('seq').textContent);
-for(const key of ['ds','net','opt'])$(key).onchange=()=>{best=null;change(seq)};
-show();
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const base = [...'ABCDE'];
+  const start = [250,184];
+  const anchors = {A:[250,28],B:[427,132],C:[356,318],D:[144,318],E:[73,132]};
+  const peach = '#ffc19a', mint = '#99eed4', ink = '#0a292c';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const initial = [...'ACEDB'];
+  let order = initial.slice(), selected = null, animation;
 
-const styles={
-  circle:'Every row keeps the same neighbors around the circle, even when the direction changes.',
-  mirror:'Mirror pairs can trade places. Select New draw to see another arrangement.',
-  classic:'Every batch comes immediately before each of the other five batches exactly once.'
-};
-let method='mirror',tracked='A',base='ABCDEF',rows=[];
-function sample(){
-  const k=3, sigma=shuffle('012');
-  if(method==='classic'){
-    rows=Array.from({length:6},(_,t)=>[0,1,5,2,4,3].map(j=>base[(j+t)%6]).join(''));
-  }else{
-    rows=[0,1,2].map(t=>{
-      if(method==='circle')return rot(base,2*t);
-      const a=[];
-      for(let j=0;j<k;j++){
-        const side=Math.random()<.5?j:5-j;
-        a[side]=base[(t+j)%k];a[5-side]=base[k+(t+Number(sigma[j]))%k];
+  function svg(parent, tag, attrs) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    parent.append(node);
+    return node;
+  }
+
+  const buttons = base.map((letter,i) => {
+    const [x,y] = anchors[letter];
+    svg(byId('targets'),'circle',{cx:x,cy:y,r:21,fill:ink,stroke:'#6d928f','stroke-width':1.4});
+    svg(byId('targets'),'text',{x,y:y+7,fill:'#faf8ef','font-size':21,'font-family':'monospace','text-anchor':'middle'}).textContent=letter;
+    const button=document.createElement('button');
+    button.type='button';
+    button.addEventListener('click',()=>{
+      if(selected===null) {
+        selected=i;
+        labels();
+        byId('status').textContent=order[i]+' selected. Pick a second target.';
+      } else {
+        [order[i],order[selected]]=[order[selected],order[i]];
+        draw(true);
       }
-      return a.join('');
     });
-    rows.push(...rows.map(rev));
-  }
-  for(const b of $('methods').children)b.setAttribute('aria-pressed',b.dataset.method===method);
-  $('matrix').innerHTML=[...rows.join('')].map(c=>'<button aria-label="Track batch '+c+'">'+c+'</button>').join('');
-  $('methodInfo').textContent=styles[method]; track();
-}
-function track(){
-  for(const b of $('matrix').children){
-    b.classList.toggle('on',b.textContent===tracked);
-    b.setAttribute('aria-pressed',b.textContent===tracked);
-  }
-  $('hint').textContent='Following '+tracked+' · Select any letter';
-}
-$('methods').onclick=e=>{if(e.target.dataset.method){method=e.target.dataset.method;sample()}};
-$('matrix').onclick=e=>{if(e.target.matches('button')){tracked=e.target.textContent;track()}};
-$('draw').onclick=()=>{base=shuffle(base);sample()};sample();
+    byId('order').append(button);
+    return button;
+  });
 
-const canvas=$('path'), ctx=canvas.getContext('2d');
-const px=i=>105+i*160;
-const lower=Math.floor(Math.min(...paths.flat())*100)/100,upper=Math.ceil(Math.max(...paths.flat())*100)/100;
-const py=v=>680-630*(v-lower)/(upper-lower);
-const cache=document.createElement('canvas');
-cache.width=canvas.width; cache.height=canvas.height;
-const c=cache.getContext('2d');
-c.font='24px monospace'; c.fillStyle='#b0cacc';c.textAlign='right';
-for(let i=0;i<=4;i++){
-  const val=lower+i*(upper-lower)/4, y=py(val);
-  c.fillText(val.toFixed(3),92,y+7);
-  c.strokeStyle='#34535b';c.beginPath();c.moveTo(105,y);c.lineTo(px(6),y);c.stroke();
-}
-c.textAlign='center';for(let i=0;i<7;i++)c.fillText(i?String(i):'Start',px(i),729);
-function trace(g,a,color,w,end){
-  g.strokeStyle=color;g.lineWidth=w;g.lineJoin='round';g.beginPath();
-  let x=px(0), y=py(a[0]);g.moveTo(x,y);
-  for(let step=1;step<7&&step-1<end;step++){
-    const u=Math.min(1,end-step+1);x=px(step-1+u);y=py(a[step-1]*(1-u)+a[step]*u);g.lineTo(x,y);
+  function labels(){
+    buttons.forEach((b,i)=>{
+      b.textContent=order[i];
+      b.setAttribute('aria-label','Position '+(i+1)+', target '+order[i]);
+      b.setAttribute('aria-pressed',i===selected);
+    });
+    byId('prompt').textContent=selected===null?'Pick two letters to swap':'Swap '+order[selected]+' with another letter';
+    byId('current').textContent=order.join('');
   }
-  g.stroke();
-  if(w>2){g.fillStyle=color;g.beginPath();g.arc(x,y,9,0,2*Math.PI);g.fill()}
-}
-for(const p of paths)trace(c,p,'rgba(137,208,218,0.072)',1.7,6);
-let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed=0,prev=0,animationId;
-function paint(t){
-  if(playing&&prev)elapsed+=Math.min(t-prev,80);prev=t;
-  const k=Math.floor(elapsed/5000)%720,i=(k*199)%720;
-  const end=playing?Math.min(6,elapsed%5000/550):6;
-  ctx.clearRect(0,0,1140,760);ctx.drawImage(cache,0,0);
-  $('seq').textContent=orders[i]; $('inv').textContent=rev(orders[i]);
-  trace(ctx,paths[i],'#80eaca',6,end);trace(ctx,paths[rank.get(rev(orders[i]))],'#ffb37b',5,end);
-  if(playing)animationId=requestAnimationFrame(paint);
-}
-function button(){ $('play').textContent=playing?'Pause':'▷ Play';$('play').setAttribute('aria-label',(playing?'Pause':'Play')+' trajectory animation') }
-$('play').onclick=()=>{playing=!playing;prev=0;button();if(playing)animationId=requestAnimationFrame(paint);else cancelAnimationFrame(animationId)};
-button();paint(0);
+
+  function route(letters,pull) {
+    const points=[start];
+    for(const letter of letters) {
+      const target=anchors[letter];
+      points.push(points.at(-1).map((v,i)=>v+(target[i]-v)*pull));
+    }
+    return points;
+  }
+
+  function paint(points,progress,color,dashed) {
+    const group=byId('routes');
+    const step=Math.min(4,Math.floor(progress));
+    const tip=points[step].map((v,i)=>v+(points[step+1][i]-v)*(progress-step));
+    const trail=[...points.slice(0,step+1),tip];
+    svg(group,'polyline',{
+      points:trail.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,
+      'stroke-width':dashed?3.3:3,'stroke-linejoin':'round','stroke-linecap':'round',
+      'stroke-dasharray':dashed?'5 7':'none'
+    });
+    for(const [x,y] of trail.slice(1,-1)) {
+      svg(group,'circle',{cx:x,cy:y,r:4,fill:ink,stroke:color,'stroke-width':2});
+    }
+    const [cx,cy]=tip;
+    svg(group,'circle',{cx,cy,r:dashed?16:12,fill:color,opacity:.14});
+    svg(group,'circle',{cx,cy,r:dashed?10:6,fill:color,stroke:ink,'stroke-width':2});
+  }
+
+  function draw(animate) {
+    cancelAnimationFrame(animation);
+    selected=null;
+    labels();
+    const pull=Number(byId('pull').value)/100;
+    byId('amount').value=byId('pull').value+'%';
+    const fixed=route(base,pull), custom=route(order,pull);
+    const distance=Math.hypot(...fixed[5].map((v,i)=>v-custom[5][i]));
+    const units=distance>0 && distance<.1?'<0.1':distance.toFixed(1);
+    byId('gap').textContent='Finish gap · '+units+' toy units';
+    byId('fill').style.width=Math.min(100,100*distance/354)+'%';
+    byId('status').textContent='Your order is '+order.join(', ')+'. '+byId('gap').textContent;
+    const begin=performance.now();
+    function frame(t){
+      const progress=animate&&!reduced.matches?Math.min(5,Math.max(0,(t-begin)/270)):5;
+      byId('routes').replaceChildren();
+      paint(fixed,progress,peach,true);
+      paint(custom,progress,mint,false);
+      svg(byId('routes'),'circle',{cx:start[0],cy:start[1],r:5,fill:'#faf8ef',stroke:ink,'stroke-width':1.5});
+      if(progress<5) animation=requestAnimationFrame(frame);
+    }
+    frame(begin);
+  }
+
+  byId('pull').addEventListener('input',()=>draw(false));
+  byId('shuffle').onclick=()=>{
+    const previous=order.join('');
+    do {
+      for(let i=order.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [order[i],order[j]]=[order[j],order[i]];
+      }
+    } while(previous===order.join(''));
+    draw(true);
+  };
+  byId('reset').onclick=()=>{
+    order=initial.slice();
+    byId('pull').value=45;
+    draw(true);
+  };
+  byId('replay').onclick=()=>draw(true);
+  draw(true);
+})();

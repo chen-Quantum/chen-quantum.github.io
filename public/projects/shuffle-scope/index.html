@@ -1,103 +1,101 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShuffleScope | An interactive preview of batch order effects · Chen Gadi</title>
-<meta name="description" content="Swap the batches, compare 720 training paths and explore LoRA fine-tuning on three pretrained Transformers.">
-<link rel="canonical" href="https://chengadi.science/projects/shuffle-scope/">
-<meta property="og:title" content="ShuffleScope · Chen Gadi">
-<meta property="og:image" content="https://chengadi.science/projects/shuffle-scope/poster.jpg">
-<link rel="stylesheet" href="style.css">
-<script defer src="data.js"></script>
-<script defer src="lab.js"></script>
-<script defer src="transfer.js"></script>
-<script defer src="bench.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a292c">
+  <meta name="description" content="Swap five targets in an interactive toy model. Explore a question about order in Transformer fine-tuning with LoRA.">
+  <title>ShuffleScope · Learning dynamics · Chen Gadi</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="lab.js"></script>
 </head>
 <body>
+<a href="#lab" class="skip">Skip to experiment</a>
 <header><nav class="wrap" aria-label="Project">
-<a class="brand" href="https://chengadi.science/">← &nbsp; Chen Gadi</a>
-<div><a href="#lab">Lab</a><a href="#lora">LoRA</a><a href="#film">Film</a><a href="https://github.com/chen-Quantum/shuffle-scope">Code ↗</a></div>
+  <a class="home" href="/">← &nbsp;Chen Gadi</a>
+  <div><a href="#lab">Lab</a><a href="#lora">LoRA</a><a href="#film">Film</a></div>
 </nav></header>
 <main>
-<section class="hero wrap">
-<div><div class="eyebrow"><span class="pulse"></span> Learning dynamics &nbsp; / &nbsp; Interactive preview</div>
-<h1>Shuffle<span>Scope</span></h1>
-<p class="lead">Same six batches.<br>720 ways to train.</p>
-<p>A digit classifier starts from the same checkpoint each time. One path follows the batches forward. The other runs them in reverse. Where will they finish?</p>
-<div class="buttons"><a class="primary" href="#lab" id="tryPair">Try this pair ↓</a><a href="#lora">Explore LoRA</a><a href="#film">▷ 42s film</a></div>
-</div>
-<figure id="heroChart">
-<div class="caption"><span>Held-out log loss</span><button id="play" type="button" aria-label="Pause trajectory animation">Pause</button></div>
-<canvas id="path" width="1140" height="760" role="img" aria-label="All 720 measured loss paths over six training steps, highlighting one batch order and its reverse."></canvas>
-<figcaption><span class="mint" id="seq">ABCDEF</span><span class="orange" id="inv">FEDCBA</span><span>Digits · MLP · SGD 0.8</span></figcaption>
-</figure>
+<section id="lab" class="wrap lab" aria-labelledby="project">
+  <div class="intro">
+    <p class="kicker"><span class="lamp"></span>Learning dynamics <span>/</span> Preview</p>
+    <h1 id="project">Shuffle<span>Scope</span></h1>
+    <h2>Same targets. <br>Different endings.</h2>
+    <p>Start at the center. Move partway toward each letter in turn. How far can you move the finish just by changing the order?</p>
+    <p class="tag">Synthetic illustration · No training data</p>
+  </div>
+  <figure aria-label="Interactive model of order effects">
+    <div class="toolbar"><span>Five moves</span>
+      <button id="replay" type="button">↻ Replay</button>
+    </div>
+    <svg viewBox="0 0 500 365" role="img" aria-labelledby="chartTitle chartText">
+      <title id="chartTitle">Two routes from the same starting point</title>
+      <desc id="chartText">A dashed peach route follows the original order. A solid mint route follows your order.</desc>
+      <defs>
+        <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse">
+          <circle cx="9.5" cy="9.5" r="1" fill="#518083" opacity=".42"/>
+        </pattern>
+        <radialGradient id="glow">
+          <stop stop-color="#357b72" stop-opacity=".29"/>
+          <stop offset="1" stop-color="#357b72" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="500" height="365" fill="url(#glow)"/>
+      <rect x="6" y="8" width="488" height="348" fill="url(#dots)"/>
+      <g fill="none" stroke="#35605f" stroke-width="1">
+        <circle cx="250" cy="184" r="52"/><circle cx="250" cy="184" r="104"/>
+        <circle cx="250" cy="184" r="156"/>
+      </g>
+      <g id="routes"></g>
+      <g id="targets"></g>
+    </svg>
+    <figcaption>
+      <div><span class="key ref"></span>Original <b>ABCDE</b></div>
+      <div><span class="key"></span>Yours <b id="current"></b></div>
+    </figcaption>
+    <div class="distance">
+      <span id="gap"></span>
+      <span class="meter"><i id="fill"></i></span>
+    </div>
+  </figure>
+  <div class="controls">
+    <noscript>Enable JavaScript to move the targets or <a href="#film">watch the film</a>.</noscript>
+    <div class="heading"><span id="prompt">Pick two letters to swap</span><button id="reset" type="button">Reset</button></div>
+    <div id="order" role="group" aria-label="Your target order"></div>
+    <div class="options">
+      <label for="pull">Move <output id="amount" for="pull">45%</output> closer</label>
+      <input type="range" min="5" max="75" value="45" step="5" id="pull">
+      <button type="button" id="shuffle">Shuffle</button>
+    </div>
+    <p class="sr" id="status" role="status"></p>
+  </div>
 </section>
-<noscript><p class="wrap">Enable JavaScript to use the controls or <a href="#film">watch the short film</a>.</p></noscript>
-<div class="light">
-<section class="wrap experiment" id="lab">
-<div class="eyebrow">01 &nbsp; / &nbsp; Six batches</div>
-<h2>Can you land in the top ten?</h2>
-<p>Pick two letters to swap their batches. Each move looks up the held-out loss from an actual run. The lowest loss in this setting ranks first.</p>
-<div class="console">
-<div class="selectors">
-<label>Dataset<select id="ds"><option value="digits">Digits</option><option value="wine">Wine</option><option value="moons">Two moons</option></select></label>
-<label>Network<select id="net"><option value="linear">Linear</option><option value="mlp" selected>MLP · 32 units</option><option value="deep">MLP · 3 hidden layers</option></select></label>
-<label>Optimizer / step size<select id="opt"><option value="sgd-0.02">SGD · 0.02</option><option value="sgd-0.2">SGD · 0.20</option><option value="sgd-0.8" selected>SGD · 0.80</option><option value="momentum-0.2">Momentum · 0.20</option><option value="adam-0.01">Adam · 0.01</option></select></label>
-</div>
-<div class="work">
-<div class="control"><div class="eyebrow">Batch order</div>
-<div id="chips"></div>
-<div class="buttons"><button id="rotate">Rotate</button><button id="reverse">Reverse</button><button id="shuffle">Shuffle</button></div>
-<div class="losses" aria-live="polite"><div>Current loss<strong class="mint" id="loss"></strong></div><div>Reversed loss<strong class="orange" id="back"></strong></div></div>
-<div class="caption"><span>Mean of the 12 shown</span><b id="local"></b></div>
-<div class="caption"><span>Mean of all 720</span><b id="global"></b></div>
-<button id="reset">Reset ↺</button>
-</div>
-<div class="plot"><div class="caption"><span>Rotations and reversals</span><span>Loss →</span></div>
-<div id="cuts"></div><div class="caption"><span id="lo"></span><span id="hi"></span></div>
-<small>Each line connects an <span class="mint">order</span> to its <span class="orange">reverse</span>. Pick any row to start there.</small></div>
-</div>
-<div class="spectrum">
-<div class="caption"><span>Your rank</span><strong class="mint" id="rankNow" aria-live="polite"></strong></div>
-<div class="caption"><span>Reverse</span><strong class="orange" id="rankBack"></strong></div>
-<div class="caption"><span>Best so far</span><button id="restore" type="button" title="Restore your best order"></button></div>
-</div></div>
-<p class="note">All 720 orders share one checkpoint per setting. Your best rank resets when you switch settings. A better rank here may not carry over to new examples.</p>
+
+<section id="lora" class="light">
+  <div class="wrap editorial">
+    <p class="kicker">The question <span>/</span> LoRA</p>
+    <div>
+      <h2>Does the order matter when a Transformer learns?</h2>
+      <p>Picture two copies of a pretrained Transformer. Both see the same batches of examples. Only the order changes.</p>
+      <p>With low-rank adaptation (LoRA), the original weights stay fixed while a small set of extra parameters learns. Each batch meets an adapter already shaped by the batches before it.</p>
+      <p>How much of a difference between the two copies could come from the shuffle alone?</p>
+      <aside>The moving point illustrates this question. It does not simulate a Transformer or show experimental results.</aside>
+    </div>
+  </div>
 </section>
-<section class="wrap block" id="lora">
-<div class="eyebrow">02 &nbsp; / &nbsp; Transformers</div>
-<div><h2>What if you only have twelve runs?</h2>
-<p>Twelve batches give you 479,001,600 possible orders. Try estimating their average loss with a budget of twelve runs. Choose a pretrained model, then see what changes when you reset the optimizer.</p>
-<div class="bench">
-<div class="choose"><label>Model and task<select id="taskset"></select></label>
-<label>AdamW at restart<select id="memory"><option value="warm">Keep optimizer state</option><option value="reset">Reset moments and step</option></select></label></div>
-<div class="ruler"><span>Sampling strategy</span><span>Relative variance ↓</span></div>
-<div id="measures" role="group" aria-label="Variance ratios with 95 percent bootstrap intervals" aria-live="polite"></div>
-<div class="ruler"><span>0</span><span>Independent = 1</span><span id="scale"></span></div>
-<p id="message">Dots to the left of the dashed line indicate a more precise average than independent shuffles. The lines show 95% bootstrap intervals across 12 seeds.</p>
-</div>
-<p class="note">These short runs update a rank-4 LoRA adapter on the last feed-forward projection. The chart measures the precision of the average. A lower value does not imply higher accuracy.</p>
-</div>
-</section></div>
-<section class="wrap block design" id="design">
-<div class="eyebrow">03 &nbsp; / &nbsp; Batch positions</div>
-<div><h2>Follow a single batch.</h2>
-<p>Pick a letter and change the sampling strategy. Each row is one run. What changes about the batches on either side of your letter?</p>
-<div class="buttons" id="methods"><button data-method="circle">Even rotations</button><button data-method="mirror" aria-pressed="true">Random mirror</button><button data-method="classic">Williams</button></div>
-<div id="matrix"></div><div class="caption"><span id="hint"></span><button id="draw">New draw ↻</button></div>
-<p id="methodInfo" aria-live="polite"></p></div>
+<section id="film" class="wrap editorial">
+  <p class="kicker">Short film <span>/</span> Silent</p>
+  <div>
+    <h2>Watch the paths diverge.</h2>
+    <video poster="poster.jpg" aria-label="Silent conceptual illustration of training order" controls preload="metadata" playsinline>
+      <source src="film.mp4" type="video/mp4">
+      <track kind="captions" label="English" srclang="en" src="film.vtt">
+      <a href="film.mp4">Open the short film</a>
+    </video>
+    <p class="caption">A visual analogy for the effect of order. <a href="#lab">Try it yourself ↑</a></p>
+  </div>
 </section>
-<section class="wrap block film" id="film">
-<div class="eyebrow">04 &nbsp; / &nbsp; Silent film</div>
-<div><h2>Six batches in 42 seconds.</h2>
-<video controls preload="none" playsinline poster="poster.jpg" aria-label="Silent illustrated explanation of the digit classifier experiment, using on-screen text"><source src="film.mp4" type="video/mp4"></video>
-<details><summary>Read the film in words</summary>
-<p>Rotate six batches, then reverse each order. The twelve paths share a starting checkpoint. At a small learning rate, reversing the order almost cancels the change in loss. At a larger rate, the two paths can finish on the same side of the average.</p>
-<p>Grouping all 720 orders this way leaves 60 groups. Their mean losses still vary slightly.</p></details>
-</div></section>
 </main>
-<footer class="wrap"><div><strong>ShuffleScope</strong><p>Chen Gadi · Interactive preview</p></div>
-<div class="buttons"><a href="#lab">Back to the lab ↑</a><a href="https://github.com/chen-Quantum/shuffle-scope">GitHub ↗</a></div>
-</footer>
-</body></html>
+<footer class="wrap"><a href="/">← Chen Gadi</a><span>ShuffleScope · Preview</span></footer>
+</body>
+</html>

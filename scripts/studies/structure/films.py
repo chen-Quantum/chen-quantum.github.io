@@ -1,4 +1,4 @@
-"""Regenerate five illustrated project films.
+"""Regenerate four illustrated project films.
 
 Python 3.11+, Pillow, NumPy, ffmpeg with libx264, Inter and DejaVu Sans Mono.
 On other systems put Inter_400Regular.ttf, Inter_700Bold.ttf and
@@ -421,85 +421,6 @@ def structural(t):
     )
 
 
-# One symbol per query, in CSV order (three projection seeds, 16 updates each).
-# Source: crisp-memory-preview/results/processed/paired_updates.csv, cells=21.
-# Y = latest value, O = old value, N = another value.
-runs = [
-    "NYYYYYNYYYYYYYYYYYOYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
-    "YYYYYYYYYYYYYYYYYYOYYYYYYYYYYYYYOYYYYYYYYYYYYYYY",
-    "OYOOOYNYYYOYOOYYYYOOOYOYOYYOYYOYOOOYOOYOYOYYYOYO",
-]
-
-
-def crisp(t):
-    header(
-        "Does memory keep the old answer?",
-        "CRISP  /  21 CELLS",
-        "16 synthetic updates × 3 seeds",
-    )
-    mono(46, 130, "WRITE HISTORY")
-    mono(299, 130, "SPRINT REVIEW  (SEED 0)")
-    mono(559, 130, "ALL 48 TRIALS")
-    mono(916, 130, "CORRECT", grey, "rm")
-    cols = {"Y": aqua, "O": peach, "N": violet}
-    row_names = [
-        ("Once", "Write Zoom"),
-        ("Update", "Replace Teams"),
-        ("Add", "Keep both writes"),
-    ]
-    for j, (label, sub) in enumerate(row_names):
-        y = 193 + 86 * j
-        text(47, y - 11, label, 24, white, "bold")
-        text(47, y + 15, sub, 17, grey)
-        k = smooth((t - 1 - j * 1.5) / 1.25)
-        clr = peach if j == 2 else aqua
-        if j:
-            text(299, y, "Teams", 19, peach, "bold")
-        else:
-            text(299, y, "Empty", 19, grey, "book")
-        line([(370, y), (406, y)], grid, 2)
-        line([(370, y), (370 + k * 36, y)], clr, 2)
-        line([(398, y - 5), (406, y), (398, y + 5)], blend(clr, k, grid), 2)
-        text(423, y, "Zoom" if j != 2 else "Teams", 20, clr, "bold", "lm", k)
-        if j < 2:
-            line([(46, y + 44), (915, y + 44)], grid)
-        for i, res in enumerate(runs[j]):
-            x = 564 + i % 16 * 16.5
-            y0 = y - 16 + 16 * (i // 16)
-            p = smooth((t - 5.9 - j * 1.05 - 0.055 * i) / 0.38)
-            dot(x, y0, 5.7, blend(cols[res], p, grid))
-        text(
-            914,
-            y,
-            str(runs[j].count("Y")) + "/48",
-            22,
-            white,
-            "bold",
-            "rm",
-            smooth((t - 8.8 - j * 1.05) / 0.34),
-        )
-    for x, tt, c in [
-        (49, "Latest answer", aqua),
-        (277, "Old answer", peach),
-        (484, "Other answer", violet),
-    ]:
-        dot(x + 3, 430, 5.5, c)
-        text(x + 19, 430, tt, 17, grey)
-    caption(
-        t,
-        [
-            (0, 3, "Sprint Review moved from Teams to Zoom. What does memory recall?"),
-            (3, 5.9, "With seed 0, just adding Zoom leaves Teams as the answer."),
-            (
-                5.9,
-                9.6,
-                "Each dot is one query. The three histories share the same targets.",
-            ),
-            (9.6, 14, "Subtracting the estimated old binding beats adding alone here."),
-        ],
-    )
-
-
 films = {
     "visual-sequence-teaser": (
         visual,
@@ -540,20 +461,6 @@ films = {
             (6, 10, "The field has equal magnitude everywhere on the sphere."),
             (10, 11.8, "At triple radius, field strength drops to one ninth."),
             (11.8, 14, "Field magnitude times area is constant."),
-        ],
-    ),
-    "crisp-memory-preview": (
-        crisp,
-        12,
-        [
-            (0, 3, "Sprint Review moves from Teams to Zoom."),
-            (3, 5.9, "With seed zero, adding alone still recalls Teams."),
-            (5.9, 9.6, "Each colored dot represents one of 48 trials."),
-            (
-                9.6,
-                14,
-                "At 21 cells, update succeeds 46 times and add succeeds 24 times.",
-            ),
         ],
     ),
 }

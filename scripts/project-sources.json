@@ -1,23 +1,4 @@
 {
-  "second-cut": {
-    "commit": "345f1ab168dab06805a7d38cccf3af4db3c7b29b",
-    "site_folder": "second-cut",
-    "files": {
-      "README.md": "edcfd4d78139ef57f0dd6ad0c975e0c3c0e4607a",
-      "benchmark.py": "31314712ffcc2d6f706a860555468533b618717f",
-      "curves.json": "2e2b8b264b949ed8cfb8e685cd6d344db0be720d",
-      "estimator.py": "e6cea09d96edf0f521117308d8149d849ea6d01f",
-      "quantum.py": "fc74c1769c4db874a3d62a08fc5701150541f932",
-      "replay.csv": "31d4604656d90c93db79b07191b6185db252ecae",
-      "replay.py": "7e43f12ca1690ad8c203754d82efdb4d369fb4f5",
-      "requirements.txt": "871c966c09f89af68c058514f0f7ecce9f1578d3",
-      "results.csv": "64563e15193a856d4ba5e60363ee53606b974da2",
-      "test_decisions.py": "3b788132a4ebf23df730e1590f41893c5b120a27",
-      "test_estimator.py": "4bffbfb61c2e6de124ef248e9b0451f9ad1496ff",
-      "test_quantum.py": "81e9a7748c34a0e8d90ac7675c69478021f5c473",
-      "test_reproduction.py": "2186ab0ed031195af4d13cc6a764897e92559ed9"
-    }
-  },
   "after-the-click": {
     "commit": "f5063dadf2527e0096ed3e35c59a12dbe942eb7d",
     "site_folder": "after-the-click",

@@ -1,9 +1,9 @@
 ---
 title: "CRISP Memory"
-description: "The sprint review moved from Teams to Zoom. Can a small memory recall the new location as reliably as if it had never stored the old one?"
+description: "The meeting moved from Teams to Zoom. What should a memory recall when someone forwards the original invitation?"
 date: 2026-05-28
-thumbnail: "/media/crisp-memory-preview/meeting.svg"
+thumbnail: "/studies/films/crisp-memory-preview.webp"
 status: "Research preview"
-tech: ["Machine learning", "External memory", "Retrieval", "Python", "CPU"]
+tech: ["Machine learning", "Memory", "Retrieval"]
 featured: true
 ---

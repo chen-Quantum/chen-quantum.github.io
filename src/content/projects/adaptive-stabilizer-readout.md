@@ -1,9 +1,9 @@
 ---
 title: "Adaptive Stabilizer Readout"
-description: "You have three checks to diagnose a quantum error. Would you choose them all in advance or let the first answer guide the next check?"
+description: "When you can ask just one more question about a quantum error, should the first clue change what you ask?"
 date: 2026-12-21
 status: "Research preview"
 thumbnail: "/studies/films/adaptive-stabilizer-readout.webp"
-tech: ["Quantum error correction", "QEC", "Amplitude damping", "Dynamic programming", "Semidefinite optimization", "Python"]
+tech: ["Quantum information", "Measurement", "Decision making"]
 featured: true
 ---

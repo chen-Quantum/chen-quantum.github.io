@@ -2,64 +2,64 @@
   "adaptive-stabilizer-readout": {
     "title": "Adaptive Stabilizer Readout",
     "topic": "Quantum error correction",
-    "module": "readout",
-    "lead": "You have three checks to diagnose a quantum error. Would you choose them all in advance or let the first answer guide the next check?",
-    "finding": "What can three checks leave undecided?",
-    "method": "The code has five qubits and 16 possible error syndromes. Each check cuts the possibilities in half. The last two sectors can still share quantum coherence.",
-    "math": "16 → 8 → 4 → 2",
-    "explain": "Each step follows one measurement outcome. The highlighted line connects the two sectors left at the end.",
-    "lab": "Follow a branch",
-    "prompt": "Change the first outcome bit. Watch the next two checks, then try the same record with a fixed policy.",
-    "result": "What if the noise changes?",
-    "body": "Move the damping slider and watch the loss bars. The fixed policy always uses the current damping value. Can you find a setting where recalibration changes which policy you would choose?",
+    "module": "preview",
+    "film": "adaptive-stabilizer-readout",
+    "lead": "When you can ask just one more question about a quantum error, should the first clue change what you ask?",
+    "finding": "What makes a question useful?",
+    "method": "Imagine a lost badge. A witness remembers the drawer it came from. Can you identify the badge with one more clue?",
+    "math": "Shape or pattern?",
+    "explain": "Which detail would tell the badges apart?",
+    "lab": "What would you check next?",
+    "prompt": "Choose a drawer and ask about the missing badge. Then try the other drawer.",
+    "result": "Would you ask the same question twice?",
+    "body": "If you had to choose before hearing the witness, which clue would you want?",
     "table": [
       [
-        "Adaptive policy",
-        "Calibration"
+        "First clue",
+        "Next question"
       ],
       [
-        "Frozen",
-        "Tuned for 19% damping"
+        "Blue drawer",
+        "Which shape?"
       ],
       [
-        "Recalibrated",
-        "Tuned for the current setting"
+        "Gold drawer",
+        "Which pattern?"
       ]
     ],
-    "limit": "This simulation assumes ideal checks and one round of amplitude damping. Real devices also introduce gate errors and delays.",
-    "related": "after-the-click",
-    "film": "adaptive-stabilizer-readout"
+    "limit": "This fictional badge puzzle illustrates a choice between questions. It does not simulate a quantum device.",
+    "related": "after-the-click"
   },
   "second-cut": {
     "title": "Second Cut",
     "topic": "Quantum optimization",
-    "module": "experiments",
-    "lead": "A noisy quantum sample gets a second chance when a classical algorithm repairs it. What happens if a clean sample gets the same search budget?",
-    "finding": "A repair can also improve the score",
-    "method": "Split twelve jobs into two shifts of six. Conflicting jobs should work different shifts. A readout error can move one job to the wrong shift.",
-    "math": "7 jobs · 7 possible moves",
-    "explain": "Moving any job off the crowded shift restores balance. Scoring each possible move gives the algorithm a chance to find a better schedule.",
-    "lab": "Change the comparison",
-    "prompt": "Select a graph and switch the clean circuit from plain sampling to matched search. Watch the gap in success probability over 32 shots.",
-    "result": "Which side of zero?",
-    "body": "A point above zero favors repair. A point below zero favors the clean circuit. Keep the graph seed fixed as you change the baseline.",
+    "module": "preview",
+    "film": "second-cut",
+    "lead": "A scanner puts one job on the wrong shift. If you restore the headcount, have you restored the original schedule?",
+    "finding": "What can a balanced schedule hide?",
+    "method": "Six jobs belong on two shifts of three. Can you spot a single misread job from the shift sizes alone?",
+    "math": "Morning or evening?",
+    "explain": "Which job would you move back?",
+    "lab": "Can you recover the roster?",
+    "prompt": "Choose a job from the longer shift. Compare your choice with the original roster, then try another mixup.",
+    "result": "What would you call a successful fix?",
+    "body": "Would your answer change if every job needed a particular crew?",
     "table": [
       [
-        "Clean circuit",
-        "Extra search"
+        "Goal",
+        "What would you check?"
       ],
       [
-        "Plain sampling",
-        "None"
+        "Balance",
+        "Are the shifts equal?"
       ],
       [
-        "Matched search",
-        "Same scoring budget as repair"
+        "Recovery",
+        "Is each job back in place?"
       ]
     ],
-    "limit": "This demo uses simulated graphs. Matching the number of scores computed does not guarantee equal runtime or hardware cost.",
-    "related": "qaoa-xy-assessment",
-    "film": "second-cut"
+    "limit": "This invented schedule illustrates an ambiguity in a readout. It uses no device data.",
+    "related": "qaoa-xy-assessment"
   },
   "after-the-click": {
     "title": "After the Click",
@@ -172,37 +172,33 @@
   "crisp-memory-preview": {
     "title": "CRISP Memory",
     "topic": "Machine learning · External memory",
-    "module": "structure",
-    "lead": "The sprint review moved from Teams to Zoom. Can a small memory recall the new location as reliably as if it had never stored the old one?",
-    "finding": "One question, three histories",
-    "method": "Ask where the meeting takes place. The memory might have seen only the latest invitation, received an update or kept both invitations.",
-    "math": "Teams → Zoom",
-    "explain": "The correct answer stays the same across all three histories. The old answer is a clue that a previous write still matters.",
-    "lab": "Which answer comes back?",
-    "prompt": "Pick a fact and a seed. Compare the three answers, then change the number of memory cells.",
-    "result": "Can a larger memory keep a stale answer?",
-    "body": "Look for a case where adding a value and updating it produce different answers. Change the seed to see whether that example holds up.",
+    "module": "preview",
+    "film": "crisp-memory-preview",
+    "lead": "The meeting moved from Teams to Zoom. What should a memory recall when someone forwards the original invitation?",
+    "finding": "Which message counts as an update?",
+    "method": "Three messages concern the same Friday meeting. Does the last message in the inbox always carry the latest decision?",
+    "math": "Teams or Zoom?",
+    "explain": "Which link would you send to a colleague?",
+    "lab": "Where is the meeting now?",
+    "prompt": "Move through the inbox one day at a time. Pick a link at each stop.",
+    "result": "What if the old invitation returns?",
+    "body": "How could a reader tell a change of plan from a reminder?",
     "table": [
       [
-        "History",
-        "What gets stored"
+        "Message",
+        "What matters?"
       ],
       [
-        "Once",
-        "Only the final value"
+        "New invitation",
+        "Who changed the plan?"
       ],
       [
-        "Update",
-        "A replacement"
-      ],
-      [
-        "Add",
-        "Both values"
+        "Forwarded copy",
+        "When was it written?"
       ]
     ],
-    "limit": "This replay uses 16 synthetic facts and three random seeds. The cell count excludes the directory and codebook.",
-    "related": "qbrl",
-    "film": "crisp-memory-preview"
+    "limit": "The calendar and messages are fictional. You make the decisions in this illustration.",
+    "related": "qbrl"
   },
   "qaoa-xy-assessment": {
     "title": "QAOA and XY-QAOA",
