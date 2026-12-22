@@ -1,0 +1,33 @@
+<a class="dr-invite" href="/teaching/dr-ai/" lang="he" dir="rtl">
+  <img src="/dr-ai/hint.jpg" width="168" height="95" alt="" loading="lazy" decoding="async" />
+  <div>
+    <strong>דוקטור <bdi>AI</bdi></strong>
+    <p>חמישה סרטונים ופרומפטים שיעזרו לכם לבקש רמז, לבדוק פתרון ולהתכונן למבחן.</p>
+  </div>
+  <span>לסרטונים ולתרגול <b aria-hidden="true">←</b></span>
+</a>
+
+<style>
+  .dr-invite {
+    display:flex;align-items:center;gap:24px;margin-top:24px;padding:17px 19px 17px 26px;
+    border-radius:14px;background:var(--site-soft);border:1px solid var(--site-line);
+    font:400 17px/1.5 Heebo,Arial,sans-serif;color:var(--site-ink);text-align:right;
+  }
+  .dr-invite:hover{border-color:#7fa697}
+  .dr-invite img{border-radius:10px;flex:none;width:168px;height:auto}
+  .dr-invite strong{font-size:25px;line-height:1.25;color:#184c40}
+  .dr-invite p{margin:5px 0 0}
+  .dr-invite span{margin-inline-start:auto;flex:none;font-size:16px;font-weight:600;color:#195343}
+  .dr-invite b{margin-inline-start:8px}
+  @media(max-width:780px){
+    .dr-invite{display:grid;grid-template-columns:1fr auto;gap:7px 14px;padding:16px}
+    .dr-invite img{grid-column:2;grid-row:1;width:104px;align-self:start}
+    .dr-invite div{grid-column:1;grid-row:1}
+    .dr-invite span{grid-column:1/-1;margin:0}
+    .dr-invite p{font-size:16px}
+  }
+  @media(max-width:460px){
+    .dr-invite{grid-template-columns:1fr}
+    .dr-invite img{display:none}
+  }
+</style>
