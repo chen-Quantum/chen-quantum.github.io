@@ -98,3 +98,24 @@ footer p{font-size:14px;margin:8px 0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 p.note{max-width:78ch}
 @media(max-width:480px){#key span{display:flex;flex-direction:column;gap:4px}.buttons a{padding:9px 8px}.selectors select{font-size:16px}}
+#lora{border-bottom:1px solid #cbd3cd}
+.bench{margin:30px 0 16px;background:var(--ink);color:var(--ivory);padding:clamp(15px,3vw,32px);border-radius:16px}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:32px}
+.choose label,.point,.ruler,.finding span+span{font:13px/1.45 Consolas,monospace}
+.choose label{color:var(--mint);min-width:0}
+.ruler,.finding,.resources{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ruler{color:#bed0ce;font-size:12px}
+.ruler:nth-of-type(4){margin:4px 68px 0 146px}
+#measures{margin-top:10px}
+.point{display:grid;grid-template-columns:146px 1fr 68px;align-items:center;color:var(--mint)}
+.point.focus{color:var(--peach)}
+.point span:last-child{text-align:right}
+.point>div{position:relative;height:44px;border-left:1px solid #577074;border-right:1px solid #577074;background:linear-gradient(#375257,#375257) 0 50%/100% 1px no-repeat}
+.point>div:before{content:'';position:absolute;left:var(--unit);height:100%;border-left:1px dashed #adc1bc}
+.point i,.point b{position:absolute;display:block;background:currentColor;top:50%;transform:translateY(-50%);height:3px}
+.point b{transform:translate(-50%,-50%);border-radius:50%;width:10px;height:10px}
+.finding{margin:24px 0 12px;border-top:1px solid var(--hair);padding-top:20px;color:var(--peach);justify-content:start;gap:24px}
+#delta{font:36px/1 Georgia,serif}
+#lora .bench p{color:#cadbd8;font-size:15px;margin:0;max-width:unset}
+.resources{flex-wrap:wrap;justify-content:start;gap:20px;margin:25px 0 0;font-weight:600;font-size:15px}
+@media(max-width:640px){.choose{grid-template-columns:1fr}.point{grid-template-columns:99px 1fr 43px;font-size:11px}.ruler:nth-of-type(4){margin:6px 0 0}.ruler{font-size:10px}.finding{display:block}.finding span{display:block}.finding span+span{margin:10px 0}.point>div{height:39px}.resources{gap:10px}.choose select{font-size:16px}}
