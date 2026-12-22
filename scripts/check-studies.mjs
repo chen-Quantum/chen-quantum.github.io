@@ -1,5 +1,5 @@
 // Run after the Astro build with: node scripts/check-studies.mjs
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, readdirSync } from "node:fs";
 import { strict as assert } from "node:assert";
 
 const text = path => readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -31,3 +31,21 @@ for(const [id,study] of Object.entries(studies)){
   assert(study.table.every(row=>row.length===study.table[0].length),"Inconsistent table in "+id);
 }
 console.log("Verified "+films.size+" project pages, films, interactive modules and discovery links.");
+
+// Check the public preview itself as well as unlinked files copied by Astro.
+const previewIds = ["shuffle-scope", "adaptive-stabilizer-readout", "crisp-memory-preview",
+  "second-cut", "qbrl", "qmeasure-flow", "coupler-atlas", "after-the-click"];
+for (const id of previewIds) {
+  const html = text("dist/projects/"+id+"/index.html");
+  assert(!/href\s*=\s*["'][^"']*\.(pdf|tex|zip)(?:[?#][^"']*)?["']/i.test(html),
+    "Unexpected document link in preview "+id);
+}
+for (const folder of ["projects", "studies", "second-cut"]) {
+  const paths = readdirSync(new URL("../dist/"+folder+"/",import.meta.url), {recursive: true});
+  for (const path of paths) {
+    if (folder === "second-cut" && path === "Second_Cut_Code.zip") continue; // verified by sync-projects.py
+    if (folder === "studies" && !previewIds.some(id => path.toLowerCase().includes(id))) continue;
+    assert(!/\.(pdf|tex|zip)$/i.test(path), "Unexpected preview asset "+path);
+  }
+}
+console.log("Verified demo pages and checked for manuscript links and downloads.");

@@ -1,6 +1,6 @@
 # Research project pages
 
-Astro builds a page at `/projects/<id>/` for each published project with an entry in [studies.json](../../src/data/studies.json). The project collection remains the source of repository, demo and paper links. Legacy index fragments and standalone demos still work.
+Astro builds a page at `/projects/<id>/` for each published project with an entry in [studies.json](../../src/data/studies.json). The project collection defines the public links. Research previews feature short films and interactive demos. Keep draft manuscripts and their source files out of public folders and downloads. Legacy index fragments and standalone demos still work.
 
 ## Add or revise a study
 
@@ -16,7 +16,7 @@ The checked-in MP4s are ready for the static build. Rendering is an offline step
 
 | Directory | Command | Contents |
 |---|---|---|
-| experiments | `python3 render.py` | Stabilizer readout, Second Cut, After the Click and Coupler Atlas. The header names the public data revisions used for the animations. |
+| experiments | `python3 render.py` | Stabilizer readout, Second Cut, After the Click and Coupler Atlas. The header lists public files for checking the animations. |
 | learning | `python3 render.py` | QEGK, QIFM, QWO and two public video previews. Supply the seven source clips in `originals/`. |
 | structure | `python3 films.py` | XY-QAOA, QBRL, electrostatics, CRISP and visual sequences. Supply the released visual sequence in `assets/sequence_source.mp4`. |
 
@@ -24,6 +24,6 @@ Review the files before copying the three outputs for each film to the public fo
 
 ## Data and interpretation
 
-The five-qubit page uses the two policy trees returned by `replay.compile_recovery` for the 19% release of [adaptive-stabilizer-readout](https://github.com/chen-Quantum/adaptive-stabilizer-readout/tree/c9e4c050642e4dd2cc8c3593bce56b1358795759). The browser independently evaluates the parity constraints on each click. Its calibration chart takes the full, fixed, recalibrated and frozen values from `results/replay.csv`. The PDF is the corresponding research note.
+The five-qubit page uses the two policy trees returned by `replay.compile_recovery` for the 19% release of [adaptive-stabilizer-readout](https://github.com/chen-Quantum/adaptive-stabilizer-readout). The browser independently evaluates the parity constraints on each click. Its calibration chart takes the full, fixed, recalibrated and frozen values from `results/replay.csv`.
 
 The other modules document their source tables or model equations alongside the implementation. The QTCL wipe uses public demo 1. The visual sequence viewer uses a six-by-six WebP atlas of the 36 source frames. Regenerate it with `ffmpeg -i assets/sequence_source.mp4 -vf tile=6x6 -frames:v 1 -quality 94 sequence.webp`. The pixel differences use the decoded source, before atlas compression.

@@ -2,9 +2,9 @@
 
 Uses Inter, Space Grotesk and DM Mono, all under SIL Open Font License.
 Set FILM_FONTS to a directory containing the font subdirectories listed below.
-The source snapshots under github.com/chen-Quantum are
-adaptive-stabilizer-readout  c9e4c050642e4dd2cc8c3593bce56b1358795759  docs/method.md, docs/certificate.md
-second-cut                   4d0f4d84aeb428edd16ab332fe1633e63e6edbc9  benchmark.py, README.md
+Public files for checking the examples under github.com/chen-Quantum
+adaptive-stabilizer-readout  cad1527455352fdaf899462cd428238f365650b8  replay.py, results/replay.csv
+second-cut                   345f1ab168dab06805a7d38cccf3af4db3c7b29b  benchmark.py, results.csv
 after-the-click              db4855551f6d507a2339a1f0c2f945632af15c3b  default_sweep.csv, README.md
 coupler-atlas-preview        88d809bffab85f7c0d7ea0c2a9d790ffea87b6b9  index.html
 
