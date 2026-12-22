@@ -75,7 +75,7 @@ panels.forEach((panel, i) => {
   const retry = one("[data-retry]", question);
   const feedback = one("[data-explanation]", question);
   one("[data-reveal]", question).addEventListener("click", () => {
-    one("strong", feedback).textContent = "הסבר.";
+    one("strong", feedback).textContent = "";
     feedback.hidden = false;
     retry.hidden = true;
   });
@@ -93,28 +93,38 @@ restoreEpisode();
 
 const topic = one<HTMLInputElement>("#dr-topic");
 const attempt = one<HTMLTextAreaElement>("#dr-try");
+const scope = one<HTMLInputElement>("#dr-scope");
 const kinds = all<HTMLInputElement>('[name="need"]');
 const result = one("#dr-result");
 function update() {
   const kind = kinds.find(k => k.checked) || kinds[0];
+  topic.placeholder = kind.dataset.placeholder || "";
+  attempt.placeholder = kind.dataset.example || "";
+  one('label[for="dr-try"]').textContent = ({
+    quiz: "באיזה סוג של שאלות אתם מסתבכים?",
+    plan: "כמה זמן נשאר ומה קשה לכם?",
+    check: "איזו תשובה קיבלתם ומה נראה לכם חשוד?",
+    sources: "מה אתם רוצים לוודא?",
+    explain: "איך הייתם מנסחים את ההגדרה?",
+  } as Record<string, string>)[kind.value] || "עד איפה הגעתם?";
   const subject = topic.value.trim();
   const work = attempt.value.trim();
+  const tools = scope.value.trim();
   const example = all("[data-fill]").find(link =>
     kind.value === link.dataset.type && subject === link.dataset.topic && work === link.dataset.attempt);
-  result.textContent = example ? [subject, work, example.dataset.example].join("\n") : [
-    subject ? (subject.endsWith("?") ? subject : "אני רוצה ללמוד על " + subject) : "",
+  result.textContent = [
+    subject,
     work,
-    !subject && !work ? "לפני שנתחיל, שאל אותי על מה נעבוד וחכה לתשובתי." : "",
-    !work && ["proof", "vary", "check"].includes(kind.value)
-      ? "בקש ממני קודם לתאר את הדוגמה או את הניסיון שלי והמתן לתשובה." : "",
-    kind.dataset.body,
+    tools && tools + (/[.!?]$/.test(tools) ? "" : ".") + " תשתמש רק במה שלמדנו. אם חסרה לך הנחה, תשאל אותי.",
+    !subject && !work ? kind.dataset.request : !work ? kind.dataset.detail : "",
+    example?.dataset.example || kind.dataset.body,
   ].filter(Boolean).join("\n");
   one("#dr-tip-text").textContent = kind.dataset.tip || "";
   one(".dr-output [role=status]").textContent = "";
 }
 one(".dr-fields").addEventListener("input", update);
 one("#dr-reset").addEventListener("click", () => {
-  topic.value = attempt.value = "";
+  topic.value = attempt.value = scope.value = "";
   kinds[0].checked = true;
   update();
   topic.focus({preventScroll:true});

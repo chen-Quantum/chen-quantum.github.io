@@ -7,16 +7,16 @@ const clock = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(
 const sample = (item: typeof lessons[number]) => [item.topic, item.attempt, item.prompt].join("\n");
 // Keep signs, ordered pairs and formulas together in right-to-left prose.
 const math = (s: string) => s.replace(
-  /T = 2π√\(g\/L\)|√\(2?h\/g\)|\(1, [−]?1\)|\(2, 0\)|x\(x \+ 2\) = 0|[xy]²? = [−]?(?:[023]x?|x)|h = gt²\/2|f\(x\) = \|x − 2\||\|h\|\/h|−1/g,
+  /T = 2π√\(g\/L\)|t = √\(2h\/g\)|√\(h\/g\)|h = gt²\/2|T\(e₁\) = 0|T\(e₂\) = e₁(?: ≠ 0)?|T\(e₃\) = e₂|T\(u\) = T\(v\)|S\(T\(u\)\) = S\(T\(v\)\)|T\(u − v\) = 0|u − v = 0|u = v|U ∪ W = W|U [∪⊆] W|W ⊆ U|S ∘ T|Im T ⊆ ker T|T³ = 0|g = \(f \+ g\) − f|U,W|2π/g,
   match => "\u2066" + match + "\u2069",
 );
 const sources = [
-  { tag: "תרגול מול מבחן", name: "Bastani et al. · PNAS, 2025", url: "https://doi.org/10.1073/pnas.2422633122",
-    body: "בניסוי במתמטיקה בתיכון, מי שתרגלו עם צ׳אט רגיל הצליחו יותר בתרגול, אך במבחן עצמאי ציוניהם היו נמוכים ב-17% ביחס לקבוצה שתרגלה בלי AI. בחונך שנבנה עם מגבלות ורמזים הפער הצטמצם מאוד." },
-  { tag: "חונך שמכיר את הקורס", name: "Kestin et al. · Scientific Reports, 2025", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/",
-    body: "בשני שיעורי מבוא לפיזיקה בהרווארד, סטודנטים שלמדו עם חונך AI שנבנה לקורס השתפרו בבוחן המיידי יותר ממי שלמדו בלמידה פעילה בכיתה. השאלה כמה זכרו בסוף הסמסטר נשארה פתוחה." },
-  { tag: "לנסות להיזכר", name: "Roediger & Karpicke · Psychological Science, 2006", url: "https://doi.org/10.1111/j.1467-9280.2006.01693.x",
-    body: "בניסויים עם קטעי קריאה, מי שתרגלו שחזור מהזיכרון זכרו יותר אחרי יומיים ואחרי שבוע ממי שקראו שוב. המחקר נערך בלי AI. אפשר ליישם את הרעיון כשמבקשים מהצ׳אט לבחון אותנו ומניחים את הסיכום בצד." },
+  { tag: "מה קורה במבחן עצמו?", name: "Bastani et al. · PNAS, 2025", url: "https://doi.org/10.1073/pnas.2422633122",
+    body: "בניסוי בתיכון, תלמידים שתרגלו מתמטיקה עם צ׳אט רגיל הצליחו יותר בתרגול. כשנבחנו בלי הצ׳אט, הציון שלהם היה נמוך ב-17% ביחס למי שתרגלו בלעדיו. אצל מי שקיבלו חונך שתוכנן לתת רמזים הפער כמעט נעלם." },
+  { tag: "האם משנה איך בנו את הצ׳אט?", name: "Kestin et al. · Scientific Reports, 2025", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/",
+    body: "בהרווארד בנו חונך AI במיוחד לקורס מבוא בפיזיקה. בשני השיעורים שנבדקו, מי שלמדו איתו השתפרו יותר ממי שלמדו בלמידה פעילה בכיתה. הבוחן נערך מיד אחרי השיעור. כמה הם זכרו חודש אחר כך? את זה הניסוי לא בדק." },
+  { tag: "למה לסגור את הסיכום?", name: "Roediger & Karpicke · Psychological Science, 2006", url: "https://doi.org/10.1111/j.1467-9280.2006.01693.x",
+    body: "בניסוי על קטעי קריאה, מי שניסו לשחזר את מה שקראו זכרו יותר אחרי יומיים ואחרי שבוע ממי שקראו שוב. זה מחקר שנעשה בלי AI. ההצעה שלי היא לנסות משהו דומה עם הוכחה. סגרו את הפתרון וכתבו אותה מחדש." },
 ];
 ---
 <Layout title="דוקטור AI | איך ללמוד עם בינה מלאכותית" image="/dr-ai/hint.jpg"
@@ -26,14 +26,14 @@ const sources = [
       <div>
         <a class="dr-back" href="/teaching/">חומרי הוראה</a>
         <h1>דוקטור <bdi>AI</bdi></h1>
-        <p>איך הופכים מודל שפה גדול <bdi dir="ltr">(LLM)</bdi> למורה פרטי שמחכה שתנסו בעצמכם?</p>
+        <p>נניח שנתקעתם באמצע הוכחה. מה כדאי לכתוב לצ׳אט כדי שתוכלו להמשיך לבד?</p>
       </div>
       <nav aria-label="קיצורי דרך במדריך">
         <a class="dr-solid" href="#builder">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4Zm10-10 4 4M3 7h6M6 4v6"/></svg>
-          לבניית פרומפט אישי
+          מה לכתוב לצ׳אט?
         </a>
-        <a class="dr-link" href="#research">מה אומר המחקר?</a>
+        <a class="dr-link" href="#research">מה בדקו במחקרים?</a>
       </nav>
     </header>
 
@@ -44,7 +44,7 @@ const sources = [
             <div class="dr-stage" dir="ltr">
               <video controls playsinline preload="none" width="1280" height="720"
                 aria-label={l.name + " סרטון ללא קול"} aria-describedby={"read-"+l.file}
-                poster={"/dr-ai/"+l.file+".jpg"} src={"/dr-ai/"+l.file+".mp4"}>
+                poster={"/dr-ai/"+l.file+".jpg?v=2"} src={"/dr-ai/"+l.file+".mp4?v=2"}>
                 <a href={"/dr-ai/"+l.file+".mp4"}>לסרטון</a>
               </video>
               <button class="dr-play" type="button" hidden aria-label={"להפעלת הסרטון · "+l.name}>
@@ -60,17 +60,17 @@ const sources = [
         ))}
       </div>
       <div class="dr-queue">
-        <header><h2>סרטוני הדגמה</h2><span>5 פרקים</span></header>
+        <header><h2>איך זה נראה בפועל?</h2><span>5 סרטונים</span></header>
         <ol role="list">
           {lessons.map((l, i) => (
             <li>
               <a href={"#"+l.file} data-select={l.file} aria-current={i === 0 ? "true" : undefined}>
                 <span class="dr-tile" aria-hidden="true">
                   <svg viewBox="0 0 48 44" width="44" height="42">
-                    {i === 0 && <><path d="M5 35h37m-5-5 5 5-5 5M11 40V4l-5 5m5-5 5 5"/><path stroke-dasharray="3 4" d="M11 10h25v25"/><path d="M11 35 36 10H25m11 0v11"/></>}
+                    {i === 0 && <><path d="M10 18a14 14 0 1 1 25 9c-3 3-4 4-4 7H17c0-3-1-5-4-8a14 14 0 0 1-3-8ZM18 39h12M24 33V21l-5-5m5 5 5-5"/></>}
                     {i === 1 && <><path d="M9 5h22l7 7v27H9zM30 5v9h8M15 14h8M16 22h16M17 29h6m4-2 5 5m0-5-5 5"/></>}
                     {i === 2 && <><path d="M11 5h26M24 5l10 23"/><path d="M9 28q8 15 26 6M24 5v28" stroke-dasharray="2 4"/><circle cx="35" cy="31" r="6" fill="currentColor"/></>}
-                    {i === 3 && <><path d="M4 33h40M24 40V4M5 10l19 23 19-23"/><circle cx="24" cy="33" r="3" fill="currentColor"/></>}
+                    {i === 3 && <><path d="M22 7H8v32h31V24M17 24 34 7l6 6-17 17-9 3 3-9ZM30 11l6 6M17 24l6 6"/></>}
                     {i === 4 && <><rect x="7" y="8" width="34" height="31" rx="5"/><path d="M16 4v8M32 4v8M7 17h34M16 27l6 5 10-9"/></>}
                   </svg>
                 </span>
@@ -96,27 +96,27 @@ const sources = [
         </details>
         <div class="dr-duo">
           <section class="dr-sample">
-            <h3>פרומפט לדוגמה</h3>
+            <h3>ככה הייתי שואל את הצ׳אט</h3>
             <p data-copy-source>{math(sample(l))}</p>
             <div class="dr-buttons">
               <button class="dr-copy" type="button" data-copy>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v9a2 2 0 0 0 2 2h1"/></svg>
                 העתקה
               </button>
-              <a class="dr-link" href="#builder" data-fill data-type={l.type} data-topic={l.topic} data-attempt={l.attempt} data-example={l.prompt}>התאמה לתרגיל שלי</a>
+              <a class="dr-link" href="#builder" data-fill data-type={l.type} data-topic={l.topic} data-attempt={l.attempt} data-example={l.prompt}>להתאים לשאלה שלי</a>
               <span role="status" class="dr-status"></span>
             </div>
           </section>
           <section class="dr-practice" data-correct={l.correct}>
-            <h3>עכשיו בלי הצ׳אט</h3>
+            <h3>עכשיו תנסו לבד</h3>
             <p>{math(l.check)}</p>
             <div class="dr-options" role="group" aria-label="בחירת תשובה">
-              {l.options.map((option,n) => <button type="button" aria-pressed="false" data-option={n}>{option}</button>)}
+              {l.options.map((option,n) => <button type="button" aria-pressed="false" data-option={n}>{math(option)}</button>)}
             </div>
             <div role="status" class="dr-feedback">
               <div data-retry hidden>
-                <p><strong>נסו שוב.</strong> {math(l.hint)}</p>
-                <button type="button" class="dr-link" data-reveal>לראות את ההסבר</button>
+                <p><strong>רמז קטן.</strong> {math(l.hint)}</p>
+                <button type="button" class="dr-link" data-reveal>איך פותרים?</button>
               </div>
               <p data-explanation hidden><strong></strong> {math(l.answer)}</p>
             </div>
@@ -135,30 +135,32 @@ const sources = [
     </noscript>
 
     <section id="builder" class="dr-block">
-      <h2>פרומפט לתרגיל שלכם</h2>
-      <p class="dr-intro">בחרו מה אתם צריכים, כתבו מה כבר ניסיתם והדביקו את הפרומפט בשיחה חדשה עם כלי ה-AI שלכם. אם התשובה מגלה יותר מדי, עצרו וכתבו ״תן לי לנסות את הצעד הזה. חכה לתשובה שלי״.</p>
+      <h2>מה לכתוב לצ׳אט?</h2>
+      <p class="dr-intro">אם תכתבו רק ״תעזור לי עם גרעין ותמונה״, קשה לדעת איפה נתקעתם. תוסיפו אפילו שורה אחת מהניסיון שלכם. למשל, ״לקחתי וקטור מהגרעין. איך אני יודע אם התחלתי מהצד הנכון של ההכלה?״</p>
       <aside class="dr-policy">
-        <strong>עובדים על מטלה להגשה?</strong> בדקו קודם מה מותר בסילבוס ובהנחיות המטלה. אם יש ספק, שאלו את צוות הקורס.
-        אל תעלו מידע רגיש או חומרי קורס בלי הרשאה. אמתו חישובים ומקורות, תעדו את השימוש ב-AI והצהירו עליו לפי ההנחיות.
+        <strong>זו מטלה להגשה?</strong> תבדקו בסילבוס ובהנחיות המטלה מה מותר. אם משהו לא ברור, תשאלו את צוות הקורס.
+        אל תעלו מידע אישי או חומרי קורס בלי אישור. בדקו את החישובים ואת המקורות בעצמכם. תעדו את השימוש ב-AI ודווחו עליו לפי הנחיות הקורס.
         <a class="dr-link" href="https://innovative-learning.tau.ac.il/Policy_Use_GenAI_Tools_students">להנחיות אוניברסיטת תל אביב</a>
       </aside>
       <div class="dr-form">
         <div class="dr-fields">
-          <fieldset><legend>מה יעזור לכם כרגע?</legend>
+          <fieldset><legend>מה אתם רוצים לתרגל?</legend>
             <div class="dr-kinds">
               {prompts.map((p,i) => (
                 <label>
-                  <input type="radio" name="need" value={p.id} data-body={p.body} data-tip={p.tip} checked={i === 0} />
+                  <input type="radio" name="need" value={p.id} data-body={p.body} data-tip={p.tip} data-request={p.request} data-detail={"detail" in p ? p.detail : undefined} data-placeholder={p.placeholder} data-example={p.example} checked={i === 0} />
                   <span>{p.title}</span>
                 </label>
               ))}
             </div>
           </fieldset>
-          <label for="dr-topic">נושא או שאלה במילים שלכם</label>
-          <input type="text" id="dr-topic" autocomplete="off" maxlength="240" placeholder="למשל, איך מוצאים בסיס לגרעין של העתקה?" />
-          <label for="dr-try">מה כבר ניסיתם?</label>
-          <textarea id="dr-try" rows="3" maxlength="900" autocomplete="off" placeholder="דירגתי את המטריצה. אני לא יודע איך לעבור מהמשתנים החופשיים לווקטורים."></textarea>
-          <p>הנוסח נבנה בדפדפן. האתר לא שולח את הטקסט למודל ולא שומר אותו.</p>
+          <label for="dr-topic">מה השאלה או הנושא?</label>
+          <input type="text" id="dr-topic" autocomplete="off" maxlength="240" placeholder={prompts[0].placeholder} />
+          <label for="dr-try">עד איפה הגעתם?</label>
+          <textarea id="dr-try" rows="3" maxlength="900" autocomplete="off" placeholder={prompts[0].example}></textarea>
+          <label for="dr-scope">באילו כלים מותר להשתמש? <small>אם זה רלוונטי</small></label>
+          <input type="text" id="dr-scope" autocomplete="off" maxlength="300" placeholder="למשל, למדנו את ההגדרה של בסיס. עדיין לא למדנו ממד." />
+          <p>מה שתכתבו כאן לא נשמר באתר ולא נשלח לצ׳אט. את הפרומפט אפשר להעתיק ולהדביק בכל מודל שפה (LLM).</p>
         </div>
         <div class="dr-output">
           <header><h3>הפרומפט שלכם</h3><button type="button" class="dr-link" id="dr-reset">איפוס</button></header>
@@ -170,21 +172,22 @@ const sources = [
             </button>
             <span role="status" class="dr-status"></span>
           </div>
-          <div class="dr-tip"><strong>אחרי השיחה</strong><p id="dr-tip-text"></p></div>
+          <div class="dr-tip"><strong>אחרי שסוגרים את הצ׳אט</strong><p id="dr-tip-text"></p></div>
         </div>
       </div>
       <noscript>{prompts.map(p => <details><summary>{p.title}</summary><p>{p.body}</p><p>{p.tip}</p></details>)}</noscript>
     </section>
 
     <section id="research" class="dr-block">
-      <h2>מה נשאר כשסוגרים את הצ׳אט?</h2>
-      <p class="dr-intro">המחקרים בדקו כלים שונים ומשימות שונות. הפרומפטים כאן הם הצעות לתרגול, והנוסח המדויק שלהם לא נבדק בניסויים האלה.</p>
+      <h2>למה אני מציע שתנסו שוב לבד?</h2>
+      <p class="dr-intro">כשקוראים פתרון טוב, קל להגיד ״ברור, הבנתי״. נסו מחר לפתור את אותה שאלה מדף ריק. זה גם מה שמעניין אותי במחקרים האלה. מה מצליחים לעשות כשהעזרה כבר לא שם?</p>
       <div class="dr-sources">
         {sources.map(s => <article><h3>{s.tag}</h3><p>{s.body}</p><a dir="ltr" lang="en" href={s.url}>{s.name} <svg aria-hidden="true" style="display:inline-block;vertical-align:middle" viewBox="0 0 16 16" width="14" height="14"><path d="M3 13 13 3M4 3h9v9"/></svg></a></article>)}
       </div>
+      <p class="dr-note">את הפרומפטים בעמוד כתבתי כדוגמאות לתרגול. המחקרים לא בדקו את הנוסח שלהם.</p>
       <p class="dr-further">
         <a href="https://cetli.upenn.edu/resources/generative-ai/supporting-students-in-using-ai-for-learning/" class="dr-link">עוד שיטות תרגול מאוניברסיטת פנסילבניה</a>
-        <a class="dr-solid" href="/teaching/linear-algebra/llm/">לסדנת AI באלגברה לינארית <span aria-hidden="true">←</span></a>
+        <a class="dr-solid" href="/teaching/linear-algebra/llm/">לשמונה תרגילים באלגברה לינארית <span aria-hidden="true">←</span></a>
       </p>
     </section>
   </article>

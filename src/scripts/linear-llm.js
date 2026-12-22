@@ -1,5 +1,7 @@
 const root = document.querySelector("#linear-llm");
 if (root) {
+  const isEnglish = root.dataset.locale === "en";
+  const t = (he, en) => isEnglish ? en : he;
   const data = JSON.parse(
       document.getElementById("llm-workshop-data").textContent,
     ),
@@ -50,7 +52,7 @@ if (root) {
       return true;
     } catch {
       $("llm-journal-status").textContent =
-        "Browser storage is unavailable. Download your records to keep a copy.";
+        t("אי אפשר לשמור בדפדפן הזה. הורידו את המחברת כדי לשמור עותק.", "Browser storage is unavailable. Download your records to keep a copy.");
       return false;
     }
   }
@@ -84,14 +86,14 @@ if (root) {
     e.preventDefault();
     if (save())
       $("llm-journal-status").textContent =
-        "Saved in this browser. This is not a course submission.";
+        t("התרגיל נשמר בדפדפן הזה. השמירה במחברת לא נחשבת להגשה.", "Saved in this browser. This is not a course submission.");
   });
   root.addEventListener("click", async (e) => {
     const copy = e.target.closest("[data-copy]");
     if (copy) {
       const target = $(copy.dataset.copy),
-        text = target.textContent.trim();
-      let status = "Prompt copied. Paste it into your preferred model.";
+        text = target.textContent.replace(/[\u2066\u2069]/g, "").trim();
+      let status = t("הפרומפט הועתק. אפשר להדביק אותו בצ׳אט.", "Prompt copied. Paste it into your preferred model.");
       try {
         await navigator.clipboard.writeText(text);
       } catch {
@@ -100,7 +102,7 @@ if (root) {
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        status = "Text selected. Press Ctrl+C or ⌘C to copy.";
+        status = t("הטקסט מסומן. להעתקה לחצו על Ctrl+C או ⌘C.", "Text selected. Press Ctrl+C or ⌘C to copy.");
       }
       let out = copy.nextElementSibling;
       if (!out || !out.classList.contains("la-copy-status")) {
@@ -133,10 +135,9 @@ if (root) {
     );
     if (!used.length) {
       $("llm-journal-status").textContent =
-        "Add a prediction or a note first, then download your records.";
+        t("כדי להוריד את המחברת, כתבו קודם מה ניסיתם באחד התרגילים.", "Add a prediction or a note first, then download your records.");
       return;
     }
-    const isEnglish = root.dataset.locale === "en";
     const labels = isEnglish
       ? {
           model: "Model and version",
@@ -151,21 +152,21 @@ if (root) {
       : {
           model: "שם המודל והגרסה",
           date: "תאריך",
-          prediction: "ניבוי וניסיון עצמאי",
-          prompt: "ההנחיה המקורית",
+          prediction: "הניסיון שלי",
+          prompt: "הפרומפט הראשון",
           response: "התשובה המקורית",
-          check: "האימות העצמאי",
-          revision: "הנחיה מתוקנת והשוואה",
-          conclusion: "מסקנה ומה נותר לבדוק",
+          check: "איך בדקתי את התשובה",
+          revision: "שאלת המשך ומה השתנה בתשובה",
+          conclusion: "מה הבנתי ומה עוד לא ברור לי",
         };
     const text = [
       isEnglish
         ? "LLM notebook: Linear Algebra, Chen Gadi"
-        : "מחברת LLM: אלגברה לינארית, חן גדי",
+        : "מחברת תרגול · אלגברה לינארית עם AI · חן גדי",
       "https://chengadi.science/teaching/linear-algebra/llm",
       "",
       ...used.flatMap((a) => [
-        `${isEnglish ? "Activity" : "פעילות"}: ${a.title} | ${isEnglish ? "Homework" : "מטלה"} ${a.homework}`,
+        `${isEnglish ? "Activity" : "תרגיל"}: ${a.title} | ${isEnglish ? "Homework" : "מטלה"} ${a.homework}`,
         ...fields.flatMap((f) => [
           `${labels[f]}:`,
           records[a.id][f] || (isEnglish ? "(not recorded)" : "(לא תועד)"),
@@ -184,7 +185,7 @@ if (root) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     $("llm-journal-status").textContent =
-      "Notebook downloaded as text. Attach your plots and code separately.";
+      t("המחברת הורדה כקובץ טקסט.", "Notebook downloaded as text. Attach your plots and code separately.");
   });
   $("llm-print").addEventListener("click", () => window.print());
 }

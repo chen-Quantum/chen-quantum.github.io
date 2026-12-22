@@ -21,7 +21,7 @@
 .dr-back:hover{text-decoration:underline}
 .dr h1{font-size:clamp(52px,5.1vw,74px);letter-spacing:-.036em;margin:7px 0 2px}
 .dr h1 bdi{font:700 .95em Inter,Heebo,sans-serif;color:#2c8069;letter-spacing:-.06em}
-.dr-head p{font-size:clamp(19px,1.6vw,23px);color:var(--muted);line-height:1.5}
+.dr-head p{max-width:710px;text-wrap:pretty;font-size:clamp(19px,1.6vw,23px);color:var(--muted);line-height:1.5}
 .dr-head nav,.dr-buttons{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .dr-head nav{margin-bottom:5px;flex:none}
 .dr .dr-link,.dr-sources a {font-size:16px;font-weight:550;color:var(--pine);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#85a89e}
@@ -69,7 +69,7 @@
 .dr-transcript li+li{border-top:1px solid var(--line)}
 .dr-transcript strong{font-weight:650;margin-inline-end:.5em}
 .dr-transcript button{font:550 15px Inter,Arial,sans-serif;line-height:30px;color:var(--pine);text-decoration:underline;text-underline-offset:4px}
-.dr-transcript bdi{display:block;font-family:Inter,Arial,sans-serif;font-size:16px;overflow-wrap:anywhere}
+.dr-transcript bdi{display:block;white-space:pre-line;font-family:Inter,Arial,sans-serif;font-size:16px;overflow-wrap:anywhere}
 .dr-duo,.dr-form {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .dr-duo {padding-top:16px}
 .dr-duo>section{padding:25px 28px 26px;border-radius:18px;border:1px solid var(--line)}
@@ -122,6 +122,10 @@
 .dr-sources p{font-size:17px;color:#385047;margin-bottom:15px}
 .dr-sources a{font:500 14px/1.65 Inter,Arial,sans-serif;align-self:start;margin-top:auto}
 .dr-further{flex-wrap:wrap}
+.dr .dr-note{color:var(--muted);font-size:16px;margin:0 0 20px}
+.dr-fields small{font-weight:400;color:var(--muted)}
+.dr .dr-fields :is(input,textarea)::placeholder{color:#61746b;opacity:1}
+.dr .dr-output #dr-result{white-space:pre-line}
 @media(max-width:1040px){
   .dr{width:calc(100% - 48px);padding-top:32px}
   .dr-cinema{gap:18px;grid-template-columns:minmax(0,1fr) 312px}
