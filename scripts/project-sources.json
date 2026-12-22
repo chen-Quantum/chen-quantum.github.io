@@ -1,9 +1,9 @@
 {
   "second-cut": {
-    "commit": "4d0f4d84aeb428edd16ab332fe1633e63e6edbc9",
+    "commit": "6d626bb2c3e7f4e4915f6e53469fc713b1848b18",
     "site_folder": "second-cut",
     "files": {
-      "README.md": "d483b02dfad4cc27cb876c183fa4ac55c3db7d89",
+      "README.md": "b2d0cf2cdce94f95c4a25a884bb1562056fc70d6",
       "Second_Cut.pdf": "7581d4c6c79a87916edae07f0d8f1ae94e988a94",
       "Second_Cut.tex": "d852a8f941a1f580b234d37530ca7fca27901c28",
       "benchmark.py": "31314712ffcc2d6f706a860555468533b618717f",
@@ -21,7 +21,7 @@
     }
   },
   "after-the-click": {
-    "commit": "db4855551f6d507a2339a1f0c2f945632af15c3b",
+    "commit": "f5063dadf2527e0096ed3e35c59a12dbe942eb7d",
     "site_folder": "after-the-click",
     "files": {
       "benchmark.py": "b7cd736607f4643f729f01a2905bf072cbeef3bb",
@@ -35,7 +35,7 @@
     }
   },
   "coupler-atlas-preview": {
-    "commit": "88d809bffab85f7c0d7ea0c2a9d790ffea87b6b9",
+    "commit": "c18f2f43bc0547dbc6454858cb54d6bde90c03b7",
     "site_folder": "coupler-atlas",
     "files": {
       "chip.webp": "bca73ab58fb8a25e6c75fac78506f86a55085041",

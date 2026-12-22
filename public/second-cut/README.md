@@ -1,6 +1,8 @@
 # Second Cut
 
-[Try the interactive experiment](https://chengadi.science/second-cut/) · [Read the technical note](Second_Cut.pdf) · [Inspect the 80 graphs](results.csv)
+**[Project page & video](https://chengadi.science/projects/second-cut/)** · **[Interactive demo](https://chengadi.science/projects/second-cut/#lab)** · [Results & scope](https://chengadi.science/projects/second-cut/#results)
+
+[Full graph explorer](https://chengadi.science/second-cut/) · [Read the technical note](Second_Cut.pdf) · [Inspect the 80 graphs](results.csv)
 
 **Can a readout error help solve a graph problem?** I split 12 jobs into two equal shifts and tried to maximize the weight of conflicts avoided. In this simulation, adding 5% independent bit errors and repairing the measured schedule raised the chance of finding an optimum in 32 shots from 48.31% to 61.96%.
 
