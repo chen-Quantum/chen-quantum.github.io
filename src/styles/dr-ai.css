@@ -21,6 +21,7 @@
 .dr-back:hover{text-decoration:underline}
 .dr h1{font-size:clamp(52px,5.1vw,74px);letter-spacing:-.036em;margin:7px 0 2px}
 .dr h1 bdi{font:700 .95em Inter,Heebo,sans-serif;color:#2c8069;letter-spacing:-.06em}
+.dr-author{font-size:15px;color:var(--muted);margin-block:6px 12px;line-height:1.5}
 .dr-head p{max-width:710px;text-wrap:pretty;font-size:clamp(19px,1.6vw,23px);color:var(--muted);line-height:1.5}
 .dr-head nav,.dr-buttons{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .dr-head nav{margin-bottom:5px;flex:none}
