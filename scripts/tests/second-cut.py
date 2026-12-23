@@ -33,9 +33,49 @@ class PreviewTest(unittest.TestCase):
             page.goto(url)
             lab = page.locator("#lab")
             lab.locator("button").first.wait_for(timeout=5000)
+
+            def shifts():
+                self.assertCountEqual(lab.locator(".pv-job").all_text_contents(), "ABCDEF")
+                return [set(tile.locator(".pv-job").all_text_contents())
+                        for tile in lab.locator(".pv-tile").all()]
+
             initial = lab.inner_text()
-            lab.locator("button[data-pick=new]").click()
-            self.assertNotEqual(initial, lab.inner_text())
+            scans = set()
+            for round_id in range(4):
+                scan = shifts()
+                self.assertEqual(sorted(map(len, scan)), [2, 4])
+                scans.add(frozenset(scan[0]))
+                larger = max(scan, key=len)
+                buttons = lab.locator("[role=group] button")
+                self.assertCountEqual(buttons.evaluate_all("bs => bs.map(b => b.dataset.pick)"),
+                                      larger)
+                recovered = 0
+                original = None
+                for job in sorted(larger):
+                    with self.subTest(roster=round_id, job=job):
+                        lab.locator(f"button[data-pick='{job}']").click()
+                        # Each choice starts from the scan, even after a previous move.
+                        moved = shifts()
+                        self.assertEqual(moved, [team ^ {job} for team in scan])
+                        self.assertEqual(lab.locator(".pv-move").all_text_contents(), [job])
+                        self.assertEqual(lab.locator("[aria-pressed=true]").all_text_contents(),
+                                         ["Job " + job])
+                        originals = lab.locator(".pv-tile > span:last-child").all_text_contents()
+                        teams = [set(label.split(" · ")[1].split()) for label in originals]
+                        if original is None:
+                            original = teams
+                        self.assertEqual(teams, original)
+                        correct = moved == teams
+                        recovered += correct
+                        note = lab.get_by_role("status").inner_text()
+                        self.assertIn("returned job" if correct else "scanner misread", note)
+                self.assertEqual(recovered, 1)
+                lab.locator("button[data-pick=reset]").click()
+                self.assertEqual(shifts(), scan)
+                self.assertEqual(lab.locator(".pv-move").count(), 0)
+                lab.locator("button[data-pick=new]").click()
+            self.assertEqual(len(scans), 4)
+            self.assertEqual(lab.inner_text(), initial)
             self.assertEqual(page.locator("a[download]").count(), 0)
             self.assertFalse(errors)
             browser.close()

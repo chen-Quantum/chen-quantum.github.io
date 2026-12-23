@@ -5,8 +5,10 @@ on:
       - ".github/workflows/check-projects.yml"
       - "scripts/project-sources.json"
       - "scripts/sync-projects.py"
-      - "scripts/package-second-cut.py"
       - "scripts/tests/second-cut.py"
+      - "scripts/tests/after-the-click.py"
+      - "public/studies/labs/experiments.js"
+      - "public/studies/labs/preview.js"
       - "public/second-cut/**"
       - "public/after-the-click/**"
       - "public/coupler-atlas/**"
@@ -26,10 +28,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify the pinned files and the download
+      - name: Verify the pinned demo files
         run: python scripts/sync-projects.py
-      - name: Compare the graph explorer with the CPU results
+      - name: Install Chromium for the preview tests
         run: |
           python -m pip install playwright==1.62.0
           python -m playwright install --only-shell chromium
-          python scripts/tests/second-cut.py
+      - name: Check all four Second Cut rosters
+        run: python scripts/tests/second-cut.py
+      - name: Compare After the Click with the detector sweep
+        run: python scripts/tests/after-the-click.py
