@@ -39,9 +39,12 @@ const intlTutorials = intlFeatured.match(/<ol[^>]*data-tutorial-order="newest-fi
 assert.ok(intlTutorials, 'Featured international tutorial list exists');
 assertDescending(numbers(intlTutorials, /data-tutorial-number="(\d+)"/g), 'Featured international tutorial PDFs');
 for (const [html, label] of [[intl, 'International page'], [intlFeatured, 'International feature']]) {
-  assert.ok(html.indexOf('recitation-02-en.pdf') < html.indexOf('recitation-01-en.pdf'), label + ': earlier recitation 2 before 1');
+  // The published reader rewrites source PDF links to /read-teaching/.../.
+  const recitation2 = html.search(/recitation-02-en(?:\.pdf|\/)/);
+  const recitation1 = html.search(/recitation-01-en(?:\.pdf|\/)/);
+  assert.ok(recitation2 >= 0 && recitation1 >= 0 && recitation2 < recitation1, label + ': earlier recitation 2 before 1');
   assert.ok(!/[\u0590-\u05ff]/u.test(html), label + ': English-only content');
-  assert.ok(!html.includes('tutorial-01-he.pdf'), label + ': no Hebrew PDF link');
+  assert.ok(!/tutorial-01-he(?:\.pdf|\/)/.test(html), label + ': no Hebrew material link');
 }
 for (const [html, label] of [[main, 'teaching'], [year, 'year'], [intl, 'international'], [archive, 'archive']]) {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
@@ -57,5 +60,5 @@ const videoSource = readFileSync('src/data/youtubeVideos.ts', 'utf8');
 const ids = [...videoSource.matchAll(/videoId:\s*"([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'No duplicate videoId rows');
 assert.ok(main.includes('data-pdf-code='), 'Existing PDF download gate remains');
-assert.ok(year.includes('tutorial-01-he.pdf'), 'Other courses remain bilingual');
+assert.ok(/tutorial-01-he(?:\.pdf|\/)/.test(year), 'Other courses remain bilingual');
 console.log('PASS: ordering, unique anchors, PDF access and language regression checks');
