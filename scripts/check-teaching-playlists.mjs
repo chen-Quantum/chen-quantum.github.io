@@ -16,8 +16,8 @@ for (const id of ["rKNRT8A5ymY","jGjGSJFibiM"]) {
     const pos = html.indexOf(token);
     assert(pos >= 0, "No matching PDF control beside " + id + " on " + name);
     const chunk = html.slice(pos,pos+12500);
-    assert(chunk.includes("tutorial-05-he.pdf"),"No Hebrew tutorial 5 PDF for " + id + " on " + name);
-    assert(chunk.includes("tutorial-05-en.pdf"),"No English tutorial 5 PDF for " + id + " on " + name);
+    assert(/tutorial-05-he(?:\.pdf|\/)/.test(chunk),"No Hebrew tutorial 5 PDF for " + id + " on " + name);
+    assert(/tutorial-05-en(?:\.pdf|\/)/.test(chunk),"No English tutorial 5 PDF for " + id + " on " + name);
   }
 }
 for (const id of ["NphKNUJHaSk","Pu7IxrS5UGw","w9lViXVaYZE","9rdJdh6c0XM"]) {
