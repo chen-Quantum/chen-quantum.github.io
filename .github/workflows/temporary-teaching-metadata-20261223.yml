@@ -1,0 +1,40 @@
+name: Temporary teaching metadata verification 2026-12-23
+on:
+  push:
+    branches: [teaching-metadata-20261223-evening]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 -m pip install --quiet yt-dlp
+      - run: node scripts/sync-teaching-content.mjs --report-only
+      - name: Verify missing videos
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, urllib.request, urllib.parse
+          report=json.load(open('reports/teaching-sync/latest.json'))
+          print('REPORT',json.dumps(report,ensure_ascii=False))
+          ids={v['videoId'] for p in report['playlists'] if p['ok'] for v in p['newVideos']}
+          ids.update(['W9fhbX-Of_k','ZxPROZnluZM'])
+          for v in sorted(ids):
+              url='https://www.youtube.com/watch?v='+v
+              try:
+                  r=subprocess.run(['yt-dlp','--skip-download','--no-playlist','--dump-single-json','--socket-timeout','10','--retries','0',url],capture_output=True,text=True,timeout=40)
+                  if r.returncode==0:
+                      d=json.loads(r.stdout)
+                      print('DETAIL',json.dumps({k:d.get(k) for k in ['id','title','duration','upload_date','release_date','description','availability','live_status','channel','channel_id']},ensure_ascii=False))
+                  else: print('DETAIL_ERROR',v,r.stderr[-500:])
+              except Exception as e: print('DETAIL_ERROR',v,str(e))
+              try:
+                  with urllib.request.urlopen('https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':url,'format':'json'}),timeout=12) as resp:
+                      d=json.load(resp)
+                      print('OEMBED',v,json.dumps({k:d.get(k) for k in ['title','author_name','author_url']},ensure_ascii=False))
+              except Exception as e: print('OEMBED_ERROR',v,str(e))
+          PY
