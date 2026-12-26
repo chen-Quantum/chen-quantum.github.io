@@ -12,7 +12,7 @@
 <body>
 <a href="#lab" class="skip">Skip to experiment</a>
 <header><nav class="wrap" aria-label="Project">
-  <a class="home" href="/">← &nbsp;Chen Gadi</a>
+  <a class="home" href="https://chengadi.science/">← &nbsp;Chen Gadi</a>
   <div><a href="#lab">Lab</a><a href="#lora">LoRA</a><a href="#film">Film</a></div>
 </nav></header>
 <main>
@@ -51,7 +51,7 @@
     </svg>
     <figcaption>
       <div><span class="key ref"></span>Original <b>ABCDE</b></div>
-      <div><span class="key"></span>Yours <b id="current"></b></div>
+      <div><span class="key"></span><span id="owner">Yours</span> <b id="current"></b></div>
     </figcaption>
     <div class="distance">
       <span id="gap"></span>
@@ -66,6 +66,13 @@
       <label for="pull">Move <output id="amount" for="pull">45%</output> closer</label>
       <input type="range" min="5" max="75" value="45" step="5" id="pull">
       <button type="button" id="shuffle">Shuffle</button>
+    </div>
+    <div class="challenge" hidden id="challenge">
+      <div>
+        <strong id="rank" aria-live="polite" aria-atomic="true"></strong>
+        <span id="goal"></span>
+      </div>
+      <button type="button" id="best">Show best</button>
     </div>
     <p class="sr" id="status" role="status"></p>
   </div>
@@ -96,6 +103,6 @@
   </div>
 </section>
 </main>
-<footer class="wrap"><a href="/">← Chen Gadi</a><span>ShuffleScope · Preview</span></footer>
+<footer class="wrap"><a href="https://chengadi.science/">← Chen Gadi</a><span>ShuffleScope · Preview</span></footer>
 </body>
 </html>

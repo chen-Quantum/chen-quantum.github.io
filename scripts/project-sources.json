@@ -21,5 +21,17 @@
       "index.html": "70a943208b5d897dc6a43bdee6205289f56ce8f2",
       "phase.svg": "854139864fb0d19f9148813864920a93c01f409c"
     }
+  },
+  "shuffle-scope-demo": {
+    "commit": "d476feb3917b4c4f3081fb50368912f04343fcbb",
+    "site_folder": "projects/shuffle-scope",
+    "files": {
+      "film.mp4": "5b7e06ad9fa93c56947c4012ab8f46c826eecfdb",
+      "film.vtt": "76d8f66a1851f9b649bea7b6def36c483a2ec849",
+      "index.html": "be6a8a091618245789f52c282a89fd22dc75cf71",
+      "lab.js": "5036e156bb1e7ee5576c66f75b1b7ad0eb10deca",
+      "poster.jpg": "9aed517539ab41b396b41aaace7a8b873ea85563",
+      "style.css": "4807f90122fd82292db7e4a765f4d59205046028"
+    }
   }
 }
