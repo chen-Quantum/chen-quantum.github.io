@@ -20,6 +20,23 @@ export interface ReadingPick {
 export const readingEdition = "December 2026";
 export const readingPicks: ReadingPick[] = [
   {
+    title: "Critical dynamics governs deep learning, enhancing performance, enabling continual learning and mitigating model collapse",
+    authors: "Simon Vock and Christian Meisel",
+    anchor: "criticality-and-plasticity",
+    url: "https://www.nature.com/articles/s41467-026-79645-9",
+    openUrl: "https://www.nature.com/articles/s41467-026-79645-9.pdf",
+    date: "2026-12-18",
+    category: "Continual learning",
+    publisher: "Nature Communications",
+    topic: "ml",
+    format: "Research paper",
+    art: "network",
+    featured: true,
+    summary:
+      "A convolutional network trained on 2,000 successive pairs of ImageNet classes learned new tasks more reliably when a moderate penalty nudged its dynamics toward criticality. Accuracy on the previous task stayed at chance.",
+    why: "Compare Figure 5c with Supplementary Figure 7. How would you tell whether a network is losing its ability to learn or forgetting what it learned?",
+  },
+  {
     title: "Laser intracavity absorption magnetometry for optical quantum sensing",
     authors: "J. M. Wollenberg, F. Perona, A. Palaci, H. Wenzel, H. Christopher, A. Knigge, W. Knolle, J. M. Bopp and T. Schröder",
     anchor: "diamond-magnetometry",
