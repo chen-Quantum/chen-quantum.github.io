@@ -1,16 +1,16 @@
 {
   "after-the-click": {
-    "commit": "f5063dadf2527e0096ed3e35c59a12dbe942eb7d",
+    "commit": "030d5a175fb4ea6037eb5053ae70a050aaaa692b",
     "site_folder": "after-the-click",
     "files": {
       "benchmark.py": "b7cd736607f4643f729f01a2905bf072cbeef3bb",
       "cavity.webp": "793e52dd2ec3cd8c1540f31a863ee2aaaa999772",
       "default_sweep.csv": "323f31dc41a21d36ad0b996d062f33528172f4af",
-      "index.html": "88d215dbb7d02d465bb3238460cdb15b017b920f",
-      "lab.js": "ecb151dbabb241dd8cc82dd7963626d7673ecea0",
+      "index.html": "53dfbee6176ff83d17b3b50e7c42ee4f446e6b8e",
+      "lab.js": "33b52dc0395d9a369da7b9fcc5106a81284a2d5c",
       "physics.js": "0dfd92614698c896b1dbe1f83e3476a25a8d4a86",
       "ramsey.json": "5db7c5cf92c6361c63a8570c78ebfa7d0f55010c",
-      "style.css": "4fb5dc94fd776de3254a230f3bce7ba269322bad"
+      "style.css": "ec14d98a6d3e49651a90ca6a8afe3a38fa10dcd7"
     }
   },
   "coupler-atlas-preview": {
