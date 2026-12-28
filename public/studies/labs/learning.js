@@ -119,6 +119,8 @@ function vision(el) {
       ]
     },
   )
+  // Keep the main plot usable even when the optional image file is unavailable.
+  import('./qegk-cases.js').then(module => module.browse(el)).catch(console.warn)
 }
 
 function wave(el) {
