@@ -20,6 +20,23 @@ export interface ReadingPick {
 export const readingEdition = "December 2026";
 export const readingPicks: ReadingPick[] = [
   {
+    title: "Long-lived photonic quantum memory at a magic magnetic field",
+    authors: "You-Cai Lv, Yu-Jia Zhu, Zong-Quan Zhou, Chuan-Feng Li and Guang-Can Guo",
+    anchor: "photonic-memory-lifetime",
+    url: "https://www.nature.com/articles/s41467-026-80188-2",
+    openUrl: "https://www.nature.com/articles/s41467-026-80188-2.pdf",
+    date: "2026-12-21",
+    category: "Quantum memory",
+    publisher: "Nature Communications",
+    topic: "physics",
+    format: "Article in press",
+    art: "light",
+    featured: true,
+    summary:
+      "The team stored time-bin qubits encoded in weak light pulses in a europium-doped crystal. After 5.6 seconds, they measured 88.0% fidelity, above the 82.1% classical bound for the same input intensity and 8.2% storage efficiency.",
+    why: "Compare Figures 2d and 4d. The efficiency curve gives a lifetime of 27.6 seconds. What would you need to measure to show that the memory still beats a classical one at that delay?",
+  },
+  {
     title: "Critical dynamics governs deep learning, enhancing performance, enabling continual learning and mitigating model collapse",
     authors: "Simon Vock and Christian Meisel",
     anchor: "criticality-and-plasticity",
