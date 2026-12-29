@@ -41,8 +41,8 @@
   },
   "qegk-vision": {
     "project": "qegk-vision",
-    "commit": "da1d10df03cf35964b1eb1a286de79bdedbb98ba",
-    "lab": "290632528613a56348fe133a530e216e032d11ae",
+    "commit": "f24d4074891dc177047b047430dc236e2899f68a",
+    "lab": "06457930348a80ff61fabeca721a89799bb3081a",
     "assets": {
       "qegk-cases.js": "ae19768b174b62fc5bbca671bca783503a85436e",
       "qegk-views.json": "80b3bd5aa17f62b14fbcf823e2c56d6d2b787ef7"
@@ -60,12 +60,12 @@
   },
   "qtcl-video-teaser": {
     "project": "qtcl-video-teaser",
-    "commit": "0afa5c7d0e13c2911b5433184586099fd9f52991",
+    "commit": "5be3ae519da2068230239b81768a43dfeef30a50",
     "lab": "3aaab577a1c333ad670a9dcc5660ea2c7e3b8808"
   },
   "measurement-learning-teaser": {
     "project": "qmeasure-flow",
-    "commit": "944d6bb2779f0ed2457825b2919744b71655525a",
+    "commit": "79252ea916080536a7a5dc44e141e338295d8057",
     "lab": "ec81bdc2e9e3f479ce750f48ff138a9f57af8561"
   },
   "visual-sequence-teaser": {
