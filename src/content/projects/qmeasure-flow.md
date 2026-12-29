@@ -4,6 +4,8 @@ description: "You have 100 copies of a qubit and two quantities to estimate. How
 date: 2026-05-23
 thumbnail: "/media/qmeasure-flow/gallery.png"
 status: "Research preview"
+github: "https://github.com/chen-Quantum/measurement-learning-teaser"
+repoLabel: "Demo on GitHub"
 repoNote: "The research implementation is private."
 tech:
   - adaptive measurement

@@ -15,13 +15,13 @@ def respond(route):
         route.fulfill(content_type="text/html", body="""
             <div id="lab"></div>
             <script type="module">
-              import {labs, cuts} from "/experiments.js";
+              import {labs, cuts} from "/after-the-click.js";
               labs["after-the-click"](document.getElementById("lab"));
               window.studyRows = cuts;
             </script>""")
-    elif route.request.url == URL + "experiments.js":
+    elif route.request.url == URL + "after-the-click.js":
         # Expose full precision only in this test. The page rounds percentages.
-        source = (ROOT / "studies/labs/experiments.js").read_text(encoding="utf-8")
+        source = (ROOT / "studies/labs/after-the-click.js").read_text(encoding="utf-8")
         route.fulfill(content_type="text/javascript", body=source + "\nexport {cuts};")
     else:
         route.abort()

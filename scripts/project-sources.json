@@ -1,6 +1,6 @@
 {
   "after-the-click": {
-    "commit": "030d5a175fb4ea6037eb5053ae70a050aaaa692b",
+    "commit": "eed20a0eb906406b89e14ead532f6a781ea7a40b",
     "site_folder": "after-the-click",
     "files": {
       "benchmark.py": "b7cd736607f4643f729f01a2905bf072cbeef3bb",
@@ -11,27 +11,102 @@
       "physics.js": "0dfd92614698c896b1dbe1f83e3476a25a8d4a86",
       "ramsey.json": "5db7c5cf92c6361c63a8570c78ebfa7d0f55010c",
       "style.css": "ec14d98a6d3e49651a90ca6a8afe3a38fa10dcd7"
-    }
+    },
+    "project": "after-the-click",
+    "lab": "790b233a1031db8a674a0a7d34c04293fdd75183"
   },
   "coupler-atlas-preview": {
-    "commit": "c18f2f43bc0547dbc6454858cb54d6bde90c03b7",
+    "commit": "680fbd3a186dccc60bc2c9156da534e60285a8b0",
     "site_folder": "coupler-atlas",
     "files": {
       "chip.webp": "bca73ab58fb8a25e6c75fac78506f86a55085041",
       "index.html": "70a943208b5d897dc6a43bdee6205289f56ce8f2",
       "phase.svg": "854139864fb0d19f9148813864920a93c01f409c"
-    }
+    },
+    "project": "coupler-atlas",
+    "lab": "da0b5a81516a8f1f16dee5be6e6217423e972cc7"
   },
   "shuffle-scope-demo": {
-    "commit": "d476feb3917b4c4f3081fb50368912f04343fcbb",
+    "commit": "f8f26f1e8db543c4adfdb80e3e1af8be1dc8f0d3",
     "site_folder": "projects/shuffle-scope",
     "files": {
       "film.mp4": "5b7e06ad9fa93c56947c4012ab8f46c826eecfdb",
       "film.vtt": "76d8f66a1851f9b649bea7b6def36c483a2ec849",
-      "index.html": "be6a8a091618245789f52c282a89fd22dc75cf71",
+      "index.html": "5e0980d65dff438f71625870c2b30739c74ec4eb",
       "lab.js": "5036e156bb1e7ee5576c66f75b1b7ad0eb10deca",
       "poster.jpg": "9aed517539ab41b396b41aaace7a8b873ea85563",
       "style.css": "4807f90122fd82292db7e4a765f4d59205046028"
+    },
+    "project": "shuffle-scope"
+  },
+  "qegk-vision": {
+    "project": "qegk-vision",
+    "commit": "da1d10df03cf35964b1eb1a286de79bdedbb98ba",
+    "lab": "290632528613a56348fe133a530e216e032d11ae",
+    "assets": {
+      "qegk-cases.js": "ae19768b174b62fc5bbca671bca783503a85436e",
+      "qegk-views.json": "80b3bd5aa17f62b14fbcf823e2c56d6d2b787ef7"
     }
+  },
+  "qwave-opt": {
+    "project": "qwave-opt",
+    "commit": "6e03841417e0f30c6e4f3232d240d2a803c06e14",
+    "lab": "f8399a7fa7ec0348d3d63670eb067c24830d50bc"
+  },
+  "qifm": {
+    "project": "qifm",
+    "commit": "ff4f75ab21da8b7feedcb6b68c6df12a38236917",
+    "lab": "e2c58ebf303ebd05ca8959bed1592c690c9feae1"
+  },
+  "qtcl-video-teaser": {
+    "project": "qtcl-video-teaser",
+    "commit": "0afa5c7d0e13c2911b5433184586099fd9f52991",
+    "lab": "3aaab577a1c333ad670a9dcc5660ea2c7e3b8808"
+  },
+  "measurement-learning-teaser": {
+    "project": "qmeasure-flow",
+    "commit": "944d6bb2779f0ed2457825b2919744b71655525a",
+    "lab": "ec81bdc2e9e3f479ce750f48ff138a9f57af8561"
+  },
+  "visual-sequence-teaser": {
+    "project": "qsemantic-progress",
+    "commit": "55dc6028dc1e1cdda335b844ef4e1a62e35fb37d",
+    "lab": "a403e416ca5efdfe092ba8275812e411bb0e5031",
+    "assets": {
+      "sequence.webp": "c0c36ec9eb17bae01841e642c52f91327d75c526"
+    }
+  },
+  "qaoa-xy-assessment": {
+    "project": "qaoa-xy-assessment",
+    "commit": "398cbc4dae01c5f2e1632f72ba7c1ab21e67e5e2",
+    "lab": "0540fa26a06acc5235317622dc70e1cbae87aead"
+  },
+  "qbrl-research-preview": {
+    "project": "qbrl",
+    "commit": "e030a3cba1f4d3758dc139d4c4ca4f1ffe1cf595",
+    "lab": "b3e1eda9958261d86946cb777621c717b12c9bf0"
+  },
+  "structural-response-theory": {
+    "project": "structural-response-theory",
+    "commit": "887c4224b2377784d43d8082cf87d6de76b03a7b",
+    "lab": "a37f19577c7c0c55ceeac7bd7fe6b8bbf3d2e114"
+  },
+  "adaptive-stabilizer-readout-demo": {
+    "project": "adaptive-stabilizer-readout",
+    "commit": "a2e8adef6c0150170e0e43e4936cc6863592be2d",
+    "lab": "8fe91a253a7d516a538cd22cd58426aec5c201fa",
+    "module": "e344de1b3879313cee7cd8616470b647244d33a9"
+  },
+  "second-cut-demo": {
+    "project": "second-cut",
+    "commit": "863bde4659d61a40146ae753f7fa124eb40415c2",
+    "lab": "87755dc0ca9f231df549d3eb1f17c581c169d258",
+    "module": "f85e1f464801e6a02abf43a1ffd60dce511c488b"
+  },
+  "crisp-memory-demo": {
+    "project": "crisp-memory-preview",
+    "commit": "00ce43c9def11286ef35bd1b6786c6686875feab",
+    "lab": "49c3ba17d99bc1ab81073594f18c3f5e42e66137",
+    "module": "ec20e4882295f8c4f69c60dce07a1ae80a02ac66"
   }
 }

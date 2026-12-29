@@ -4,6 +4,8 @@ description: "Four tokens, four experts. Can a perfectly balanced router still m
 date: 2026-05-26
 thumbnail: "/media/qbrl/selected_result_process.png"
 status: "Research preview"
+github: "https://github.com/chen-Quantum/qbrl-research-preview"
+repoLabel: "Demo on GitHub"
 tech:
   - routing
   - mixture of experts

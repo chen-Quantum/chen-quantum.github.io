@@ -21,10 +21,10 @@ class PreviewTest(unittest.TestCase):
                     route.fulfill(content_type="text/html", body=(
                         '<meta name="viewport" content="width=device-width, initial-scale=1">'
                         '<div id="lab"></div><script type="module">'
-                        'import {labs} from "/preview.js";'
+                        'import {labs} from "/second-cut.js";'
                         'labs["second-cut"](document.getElementById("lab"));</script>'))
-                elif route.request.url == url + "preview.js":
-                    route.fulfill(path=ROOT / "studies/labs/preview.js",
+                elif route.request.url == url + "second-cut.js":
+                    route.fulfill(path=ROOT / "studies/labs/second-cut.js",
                                   content_type="text/javascript")
                 else:
                     route.abort()

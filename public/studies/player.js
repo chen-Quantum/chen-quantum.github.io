@@ -69,8 +69,9 @@ if (copy) {
 }
 const lab = $('[data-module]')
 try {
-  const { labs } = await import('./labs/'+lab.dataset.module+'.js')
-  labs[$('[data-study]').dataset.study](lab)
+  const id = $('[data-study]').dataset.study
+  const { labs } = await import('./labs/'+id+'.js')
+  labs[id](lab)
 } catch(error) {
   console.error(error)
   lab.textContent='The interactive view could not load. Try reloading the page or follow the film transcript above.'

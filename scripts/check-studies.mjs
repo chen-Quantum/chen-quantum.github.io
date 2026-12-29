@@ -8,6 +8,12 @@ const index = text("dist/projects/index.html");
 const urls = new Set(JSON.parse(text("dist/search-index.json")).map(r=>r.url));
 const sitemap = text("dist/sitemap.xml");
 const films = new Set();
+const projects = JSON.parse(text("scripts/project-sources.json"));
+for (const [repo, pin] of Object.entries(projects)) {
+  const url = 'href="https://github.com/chen-Quantum/' + repo + '"';
+  assert(index.includes(url), "Missing repository on project index: " + repo);
+  assert(text("dist/projects/"+pin.project+"/index.html").includes(url), "Missing repository for " + pin.project);
+}
 for(const [id,study] of Object.entries(studies)){
   const path = "/projects/"+id+"/";
   const html = text("dist"+path+"index.html");
@@ -26,7 +32,7 @@ for(const [id,study] of Object.entries(studies)){
   for(const section of ["idea","lab","results","resources","cite"]){
     assert(html.includes('id="'+section+'"'),id+" missing "+section);
   }
-  const {labs} = await import("../public/studies/labs/"+study.module+".js");
+  const {labs} = await import("../public/studies/labs/"+id+".js");
   assert.equal(typeof labs[id],"function","Missing interactive for "+id);
   assert(study.table.every(row=>row.length===study.table[0].length),"Inconsistent table in "+id);
 }
