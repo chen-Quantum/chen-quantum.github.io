@@ -95,7 +95,7 @@
     "project": "adaptive-stabilizer-readout",
     "commit": "e76a75c227abb1c452020bf4481f3d51cf7d3059",
     "lab": "12c77ac03fd9cde27717fbd4d2df1b777183c87d",
-    "module": "e344de1b3879313cee7cd8616470b647244d33a9"
+    "module": "67cabbd003a186e70d75842852142ce8a898b044"
   },
   "second-cut-demo": {
     "project": "second-cut",
