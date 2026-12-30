@@ -66,8 +66,8 @@ function mount(el, render) {
 function badge(name, square, striped, selected) {
   const shape = square ? '<rect x="32" y="32" width="56" height="56" rx="7"/>' : '<circle cx="60" cy="60" r="29"/>'
   const pattern = striped ? '<path d="M42 47h36 M35 60h50 M42 73h36" stroke="white" stroke-width="6"/>' : ''
-  return `<div class="pv-badge ${selected?'pv-selected':''}" aria-label="Badge ${name} is a ${striped?'striped':'solid'} ${square?'square':'circle'}">
-    <svg viewBox="0 0 120 115" aria-hidden="true">
+  return `<div class="pv-badge ${selected?'pv-selected':''}">
+    <svg viewBox="0 0 120 115" role="img" aria-label="Badge ${name} is a ${striped?'striped':'solid'} ${square?'square':'circle'}">
       <rect x="6" y="6" width="108" height="102" rx="16" fill="white" stroke="${selected?'#127367':'#c2d2d5'}" stroke-width="${selected?4:1}"/>
       <rect x="44" y="15" width="32" height="6" rx="3" fill="#d2dbdc"/>
       <g fill="#244762">${shape}${pattern}</g>
