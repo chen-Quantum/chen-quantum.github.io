@@ -132,7 +132,7 @@ function clue(el) {
     const solved = gold ? question === 'pattern' : question === 'shape'
     const answer = question === 'shape' ? (gold ? 'A circle' : 'A square') : (gold ? 'Striped' : 'Solid')
     const cards = gold ? badge('C',false,true,solved) + badge('D',false,false,false)
-      : badge('A',false,false,solved) + badge('B',true,false,solved)
+      : badge('A',false,false,false) + badge('B',true,false,solved)
     return [
       modeControls +
       `<div class="pv-grid"><div class="pv-display ${gold?'gold':''}">${cards}</div>
