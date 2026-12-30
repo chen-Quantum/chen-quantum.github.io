@@ -93,8 +93,8 @@
   },
   "adaptive-stabilizer-readout-demo": {
     "project": "adaptive-stabilizer-readout",
-    "commit": "a2e8adef6c0150170e0e43e4936cc6863592be2d",
-    "lab": "8fe91a253a7d516a538cd22cd58426aec5c201fa",
+    "commit": "e76a75c227abb1c452020bf4481f3d51cf7d3059",
+    "lab": "67cabbd003a186e70d75842852142ce8a898b044",
     "module": "e344de1b3879313cee7cd8616470b647244d33a9"
   },
   "second-cut-demo": {

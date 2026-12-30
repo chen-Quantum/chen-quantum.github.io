@@ -75,18 +75,66 @@ function badge(name, square, striped, selected) {
 }
 
 function clue(el) {
-  let gold = false, question = ''
+  let gold = false, question = '', compare = false, comparisonQuestion = ''
   mount(el, action => {
-    if (action === 'blue' || action === 'gold') {
+    if (action === 'compare') {
+      compare = true
+      comparisonQuestion = ''
+    } else if (action === 'blue' || action === 'gold') {
+      compare = false
       gold = action === 'gold'
       question = ''
-    } else if (action) question = action
+    } else if (compare && (action === 'shape' || action === 'pattern')) {
+      comparisonQuestion = action
+    } else if (action) {
+      question = action
+    }
+    const mode = compare ? 'compare' : gold ? 'gold' : 'blue'
+    const modeControls = group('View mode', [
+      ['blue', 'Blue drawer'],
+      ['gold', 'Gold drawer'],
+      ['compare', 'Compare both'],
+    ], mode)
+    if (compare) {
+      const blueAnswer = comparisonQuestion
+        ? comparisonQuestion === 'shape' ? 'Square fits' : 'Both are solid'
+        : 'Ask one question'
+      const goldAnswer = comparisonQuestion
+        ? comparisonQuestion === 'pattern' ? 'Striped fits' : 'Both are circles'
+        : 'Ask one question'
+      const blueCards = badge('A',false,false,false) +
+        badge('B',true,false,comparisonQuestion === 'shape')
+      const goldCards = badge('C',false,true,comparisonQuestion === 'pattern') +
+        badge('D',false,false,false)
+      return [
+        modeControls +
+        '<div class="pv-grid">' +
+          `<div class="pv-tile"><span class="pv-cap">Blue drawer</span>
+            <div class="pv-display">${blueCards}</div>
+            <strong class="pv-title">${blueAnswer}</strong>
+            <span>Shape separates the badges. Pattern does not.</span></div>` +
+          `<div class="pv-tile gold"><span class="pv-cap">Gold drawer</span>
+            <div class="pv-display gold">${goldCards}</div>
+            <strong class="pv-title">${goldAnswer}</strong>
+            <span>Pattern separates the badges. Shape does not.</span></div>` +
+        '</div>' +
+        group('Ask the same question in both drawers', [
+          ['shape', 'Ask about shape'],
+          ['pattern', 'Ask about pattern'],
+        ], comparisonQuestion),
+        !comparisonQuestion
+          ? 'Compare the same question in both drawers. The useful question depends on the first clue.'
+          : comparisonQuestion === 'shape'
+            ? 'Shape resolves the blue drawer, but leaves the gold drawer ambiguous.'
+            : 'Pattern resolves the gold drawer, but leaves the blue drawer ambiguous.'
+      ]
+    }
     const solved = gold ? question === 'pattern' : question === 'shape'
     const answer = question === 'shape' ? (gold ? 'A circle' : 'A square') : (gold ? 'Striped' : 'Solid')
     const cards = gold ? badge('C',false,true,solved) + badge('D',false,false,false)
-      : badge('A',false,false,false) + badge('B',true,false,solved)
+      : badge('A',false,false,solved) + badge('B',true,false,solved)
     return [
-      group('The witness remembers', [['blue','Blue drawer'],['gold','Gold drawer']], gold?'gold':'blue') +
+      modeControls +
       `<div class="pv-grid"><div class="pv-display ${gold?'gold':''}">${cards}</div>
         <div class="pv-tile pv-night"><span class="pv-cap">Witness reply</span>
         <strong class="pv-title">${question?answer:'One question left'}</strong>
@@ -98,6 +146,5 @@ function clue(el) {
     ]
   })
 }
-
 
 export const labs = { 'adaptive-stabilizer-readout': clue }
