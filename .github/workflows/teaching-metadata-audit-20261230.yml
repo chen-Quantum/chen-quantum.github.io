@@ -1,0 +1,46 @@
+name: Temporary teaching metadata audit 2026-12-30
+on:
+  push:
+    branches: [audit/teaching-sync-20261230]
+    paths: ['.github/workflows/teaching-metadata-audit-20261230.yml']
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 -m pip install --quiet yt-dlp
+      - run: node scripts/sync-teaching-content.mjs --report-only
+      - name: Inspect new candidates only
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, urllib.request, urllib.parse
+          from concurrent.futures import ThreadPoolExecutor
+          report=json.load(open('reports/teaching-sync/latest.json'))
+          print('SCAN_REPORT',json.dumps(report,ensure_ascii=False),flush=True)
+          candidates={v['videoId'] for p in report['playlists'] if p['ok'] for v in p['newVideos']}
+          candidates.update(['W9fhbX-Of_k','ZxPROZnluZM'])
+          def inspect(vid):
+            url='https://www.youtube.com/watch?v='+vid
+            r={'id':vid}
+            try:
+              p=subprocess.run(['yt-dlp','--skip-download','--no-playlist','--dump-single-json','--no-warnings',url],capture_output=True,text=True,timeout=55)
+              if p.returncode==0:
+                d=json.loads(p.stdout)
+                r['metadata']={k:d.get(k) for k in ['id','title','duration','upload_date','release_date','description','availability','live_status','channel']}
+              else: r['error']=p.stderr[:700]
+            except Exception as e: r['error']=str(e)
+            try:
+              with urllib.request.urlopen('https://www.youtube.com/oembed?'+urllib.parse.urlencode({'url':url,'format':'json'}),timeout=15) as f:
+                d=json.load(f)
+                r['oembed']={k:d.get(k) for k in ['title','author_name','author_url']}
+            except Exception as e: r['oembed_error']=str(e)
+            return r
+          for r in ThreadPoolExecutor(max_workers=4).map(inspect,sorted(candidates)):
+            print('VIDEO_METADATA',json.dumps(r,ensure_ascii=False),flush=True)
+          PY
