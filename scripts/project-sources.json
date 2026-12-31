@@ -1,12 +1,12 @@
 {
   "after-the-click": {
-    "commit": "ed8a32214f4e83b18dd4e37f6d2fda20139dfb22",
+    "commit": "9f8099e1356d7bab980372a577d4cc6afb552c83",
     "site_folder": "after-the-click",
     "files": {
       "benchmark.py": "b7cd736607f4643f729f01a2905bf072cbeef3bb",
       "cavity.webp": "793e52dd2ec3cd8c1540f31a863ee2aaaa999772",
       "default_sweep.csv": "323f31dc41a21d36ad0b996d062f33528172f4af",
-      "index.html": "fc61319b9282a2cb5b734d482d9e9bbe9eab470c",
+      "index.html": "b9f37703699d538755b165a9b287ed15c1f876c8",
       "lab.js": "bcab8e5c243095f899c43ba4080f8f86f8ccc060",
       "physics.js": "0dfd92614698c896b1dbe1f83e3476a25a8d4a86",
       "ramsey.json": "5db7c5cf92c6361c63a8570c78ebfa7d0f55010c",
