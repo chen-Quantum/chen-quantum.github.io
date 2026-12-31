@@ -1,6 +1,6 @@
 {
   "after-the-click": {
-    "commit": "eed20a0eb906406b89e14ead532f6a781ea7a40b",
+    "commit": "ed8a32214f4e83b18dd4e37f6d2fda20139dfb22",
     "site_folder": "after-the-click",
     "files": {
       "benchmark.py": "b7cd736607f4643f729f01a2905bf072cbeef3bb",
@@ -13,7 +13,7 @@
       "style.css": "ec14d98a6d3e49651a90ca6a8afe3a38fa10dcd7"
     },
     "project": "after-the-click",
-    "lab": "790b233a1031db8a674a0a7d34c04293fdd75183"
+    "lab": "900609b7ee25c1d2f57089077c1bcf2974f58efb"
   },
   "coupler-atlas-preview": {
     "commit": "680fbd3a186dccc60bc2c9156da534e60285a8b0",
