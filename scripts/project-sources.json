@@ -41,8 +41,8 @@
   },
   "qegk-vision": {
     "project": "qegk-vision",
-    "commit": "f24d4074891dc177047b047430dc236e2899f68a",
-    "lab": "06457930348a80ff61fabeca721a89799bb3081a",
+    "commit": "fb8e7122375b39c93f385ba9eee5fe93308fafcf",
+    "lab": "75e45d9c2b94db19f20a1f63fdb3a93bafbdd705",
     "assets": {
       "qegk-cases.js": "ae19768b174b62fc5bbca671bca783503a85436e",
       "qegk-views.json": "80b3bd5aa17f62b14fbcf823e2c56d6d2b787ef7"
