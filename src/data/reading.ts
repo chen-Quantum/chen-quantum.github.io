@@ -17,8 +17,25 @@ export interface ReadingPick {
 }
 
 // An explicitly dated editorial selection, not an automatically refreshed feed.
-export const readingEdition = "December 2026";
+export const readingEdition = "January 2027";
 export const readingPicks: ReadingPick[] = [
+  {
+    title: "Agent-driven discovery of a competitive weak lensing inference pipeline",
+    authors: "Thomas Borrett, Licong Xu, Andy Nilipour, Boris Bolliet, Sebastien Pierre, Erwan Allys, Celia Lecat, Biwei Dai, Po-Wen Chang and Wahid Bhimji",
+    anchor: "weak-lensing-generalization",
+    url: "https://www.nature.com/articles/s44488-026-00040-w",
+    openUrl: "https://www.nature.com/articles/s44488-026-00040-w.pdf",
+    date: "2026-12-15",
+    category: "AI for science",
+    publisher: "Communications AI & Computing",
+    topic: "ml",
+    format: "Research paper",
+    art: "probability",
+    featured: true,
+    summary:
+      "With human guidance, AI agents built a model that ranked first on new simulated weak lensing maps drawn from the 101 cosmologies used in training. On 10 unseen cosmologies, its estimates suffered where the training examples were sparse.",
+    why: "Look at Figure 2a before reading the scores in 2b. Can you predict which cosmology will give the model the most trouble just by looking at the gaps in the training grid?",
+  },
   {
     title: "Long-lived photonic quantum memory at a magic magnetic field",
     authors: "You-Cai Lv, Yu-Jia Zhu, Zong-Quan Zhou, Chuan-Feng Li and Guang-Can Guo",
